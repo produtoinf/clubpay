@@ -59,8 +59,12 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
         poster="${asset('video/clubpay-demo-poster.jpg', base)}" aria-describedby="video-desc">
         <source src="${asset('video/clubpay-demo.mp4', base)}" type="video/mp4">
       </video>
+      <button type="button" class="video-sound" data-video-sound hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Assistir com narração
+      </button>
       <figcaption>
-        <details id="video-desc"><summary>Descrição completa do vídeo (sem áudio)</summary>
+        <details id="video-desc"><summary>Descrição completa do vídeo (texto da narração)</summary>
           <p>Guia para donos de negócio em 5 passos. O problema: o cartão de papel se perde e o cliente esquece de voltar.
           Passo 1: no painel, você define nome, logo, cores e a regra (por exemplo, 1 compra = 1 selo; 10 selos = 1 café grátis).
           Passo 2: o cliente lê o QR no balcão, faz um cadastro rápido e guarda o cartão na Apple Wallet ou Google Wallet, sem baixar aplicativo.

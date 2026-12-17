@@ -38,6 +38,16 @@
 
   // ---------- Vídeo: toca sozinho (mudo) quando aparece na tela e pausa ao sair ----------
   var demo = document.querySelector('video[data-autoplay]');
+  var soundBtn = document.querySelector('[data-video-sound]');
+  if (demo && soundBtn) {
+    // o navegador só deixa tocar sozinho sem som: o botão recomeça o vídeo com narração
+    soundBtn.hidden = false;
+    soundBtn.addEventListener('click', function () {
+      demo.muted = false; demo.currentTime = 0;
+      var pr = demo.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+    demo.addEventListener('volumechange', function () { soundBtn.hidden = !demo.muted; });
+  }
   if (demo) {
     if (reduceMotion) {
       demo.removeAttribute('loop');

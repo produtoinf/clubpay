@@ -1,0 +1,23 @@
+{
+  "_comentario": "Roteiro da narração, uma fala por cena (s1…s9). 'texto' é o que aparece na descrição; 'fala' é o mesmo texto escrito como se pronuncia, para a voz sintética ler certo os nomes em inglês.",
+  "falas": [
+    { "texto": "Quer que seus clientes voltem mais vezes? Veja como o ClubPay funciona, em cinco passos.",
+      "fala": "Quer que seus clientes voltem mais vezes? Veja como o Clâb Pêi funciona, em cinco passos." },
+    { "texto": "O cartão de papel se perde. E, sem um lembrete, o cliente esquece de voltar. Você nem sabe quem são seus clientes fiéis.",
+      "fala": "O cartão de papel se perde. E, sem um lembrete, o cliente esquece de voltar. Você nem sabe quem são seus clientes fiéis." },
+    { "texto": "Passo um: no painel, você cria o seu programa. Escolhe nome, logo e cores, e define a regra. Por exemplo: dez selos valem um café grátis.",
+      "fala": "Passo um: no painel, você cria o seu programa. Escolhe nome, logo e cores, e define a regra. Por exemplo: dez selos valem um café grátis." },
+    { "texto": "Passo dois: deixe o QR Code no balcão. O cliente aponta a câmera, faz um cadastro rápido e guarda o cartão na carteira do celular, sem baixar aplicativo.",
+      "fala": "Passo dois: deixe o quê érre códe no balcão. O cliente aponta a câmera, faz um cadastro rápido e guarda o cartão na carteira do celular, sem baixar aplicativo." },
+    { "texto": "Passo três: no caixa, sua equipe lê o cartão e registra a compra. O novo selo aparece no celular do cliente na mesma hora.",
+      "fala": "Passo três: no caixa, sua equipe lê o cartão e registra a compra. O novo selo aparece no celular do cliente na mesma hora." },
+    { "texto": "Passo quatro: com a cartela completa, o cliente gera um código que vale uma única vez. O atendente confirma a entrega, sem risco de fraude.",
+      "fala": "Passo quatro: com a cartela completa, o cliente gera um código que vale uma única vez. O atendente confirma a entrega, sem risco de fraude." },
+    { "texto": "Passo cinco: acompanhe clientes, selos e resgates no painel, e envie avisos para trazer o cliente de volta.",
+      "fala": "Passo cinco: acompanhe clientes, selos e resgates no painel, e envie avisos para trazer o cliente de volta." },
+    { "texto": "Sem aplicativo, sem papel, com segurança e com dados para decidir melhor.",
+      "fala": "Sem aplicativo, sem papel, com segurança, e com dados para decidir melhor." },
+    { "texto": "Cadastre-se no ClubPay e crie hoje o seu programa de fidelidade digital.",
+      "fala": "Cadastre-se no Clâb Pêi, e crie hoje o seu programa de fidelidade digital." }
+  ]
+}

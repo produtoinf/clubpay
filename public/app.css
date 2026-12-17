@@ -679,3 +679,13 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .how-list span { color: var(--muted); font-size: .93rem; line-height: 1.5; margin-top: 2px; }
 .video-split figcaption { text-align: left; }
 @media (max-width: 1000px) { .video-split { grid-template-columns: 1fr; } .video-explain { order: -1; max-width: 640px; margin-inline: auto; } }
+
+/* Vídeo: botão para ouvir a narração */
+.video-frame { position: relative; }
+.video-sound { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.94); color: #2a1366;
+  font: 600 .92rem/1 var(--font-display); cursor: pointer; box-shadow: 0 8px 24px rgba(20,10,50,.28);
+  transition: transform .2s ease, background .2s ease; }
+.video-sound:hover { transform: translateY(-1px); background: #fff; }
+.video-sound:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+@media (max-width: 560px) { .video-sound { left: 10px; top: 10px; padding: 8px 12px; font-size: .82rem; } }

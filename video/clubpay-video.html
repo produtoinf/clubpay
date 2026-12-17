@@ -166,7 +166,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   <div class="steps" id="steps"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
 
   <!-- 1. Abertura -->
-  <section class="scene" data-start="0" data-end="5.5">
+  <section class="scene" data-start="0" data-end="6.8">
     <div class="art">
       <img class="bigmark" src="../public/logo-mark.svg" alt="" data-at="0.1" data-fx="pop">
       <div class="toast" style="left:10px;top:400px" data-at="1.2" data-fx="left"><span class="ic">★</span><span>+1 selo<small>Compra registrada no caixa</small></span></div>
@@ -180,7 +180,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 2. O problema -->
-  <section class="scene" data-start="5.5" data-end="12">
+  <section class="scene" data-start="6.8" data-end="15.7">
     <div class="art">
       <div class="paper" data-at="0.1" data-fx="pop">
         <small>CARTÃO FIDELIDADE</small><h5>Café da Esquina</h5>
@@ -197,7 +197,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 3. Passo 1: monte o programa -->
-  <section class="scene" data-start="12" data-end="19.5" data-step="1">
+  <section class="scene" data-start="15.7" data-end="26.2" data-step="1">
     <div class="art">
       <div class="win" style="left:0;top:40px;width:600px;height:430px" data-at="0.1" data-fx="up">
         <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Programa de fidelidade</span></div>
@@ -228,7 +228,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 4. Passo 2: QR no balcão -->
-  <section class="scene" data-start="19.5" data-end="27" data-step="2">
+  <section class="scene" data-start="26.2" data-end="36.8" data-step="2">
     <div class="art">
       <div class="stand" data-at="0.1" data-fx="up">
         <img src="../public/logo-mark.svg" alt="">
@@ -265,7 +265,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 5. Passo 3: caixa -->
-  <section class="scene" data-start="27" data-end="34.5" data-step="3">
+  <section class="scene" data-start="36.8" data-end="45.2" data-step="3">
     <div class="art">
       <div class="win" style="left:0;top:50px;width:440px;height:430px" data-at="0.1" data-fx="up">
         <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Caixa</span></div>
@@ -297,7 +297,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 6. Passo 4: resgate seguro -->
-  <section class="scene" data-start="34.5" data-end="42" data-step="4">
+  <section class="scene" data-start="45.2" data-end="54.3" data-step="4">
     <div class="art">
       <div class="ph" style="left:10px;top:60px" data-at="0.1" data-fx="up"><div class="scr"><div class="isl"></div>
         <div class="view" style="padding:50px 16px 0;text-align:center">
@@ -327,7 +327,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 7. Passo 5: painel e avisos -->
-  <section class="scene" data-start="42" data-end="49" data-step="5">
+  <section class="scene" data-start="54.3" data-end="61.5" data-step="5">
     <div class="art">
       <div class="win" style="left:0;top:40px;width:540px;height:420px" data-at="0.1" data-fx="up">
         <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Visão geral</span></div>
@@ -356,7 +356,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 8. Resumo -->
-  <section class="scene" data-start="49" data-end="54.5">
+  <section class="scene" data-start="61.5" data-end="67">
     <div class="art"><div class="list">
       <div class="li" data-at="0.5" data-fx="left"><b>📱</b>Sem aplicativo e sem cartão de papel</div>
       <div class="li" data-at="0.9" data-fx="left"><b>💳</b>Cartão sempre no celular do cliente</div>
@@ -371,7 +371,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   </section>
 
   <!-- 9. Final -->
-  <section class="scene" data-start="54.5" data-end="60">
+  <section class="scene" data-start="67" data-end="72">
     <div class="outro">
       <div class="logo" data-at="0.1" data-fx="up"><img src="../public/logo-mark.svg" alt=""><span>Club<em>Pay</em></span></div>
       <h2 data-at="0.4" data-fx="up">Cadastre-se no <em>ClubPay</em></h2>
@@ -386,7 +386,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   'use strict';
   var W = window.innerWidth, H = window.innerHeight;
   document.body.className = W >= H ? 'land' : 'port';
-  var DURATION = 60, FADE = .45;
+  var FADE = .45;
   var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   var back = function (x) { x = clamp(x); var c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
@@ -418,6 +418,9 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
     return { el: s, a: Number(s.getAttribute('data-start')), b: Number(s.getAttribute('data-end')), step: Number(s.getAttribute('data-step') || 0) };
   });
   var stepBars = all(document, '#steps b');
+  var DURATION = Math.max.apply(null, scenes.map(function (s) { return s.b; }));
+  var stepScenes = scenes.filter(function (s) { return s.step; });
+  var STEP_A = stepScenes[0].a, STEP_B = stepScenes[stepScenes.length - 1].b;
 
   function fx(p, kind) {
     var e = ease(p), k = back(p);
@@ -471,9 +474,33 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
     });
     // Barra de passos: visível só durante os passos 1–5
     var steps = document.getElementById('steps');
-    steps.style.opacity = Math.min(clamp((t - 11.55) / FADE), clamp((49.45 - t) / FADE));
-    stepBars.forEach(function (b, i) { b.style.width = (i + 1 < curStep || t >= 49 ? 100 : i + 1 === curStep ? stepProg * 100 : 0) + '%'; });
+    steps.style.opacity = Math.min(clamp((t - STEP_A + FADE) / FADE), clamp((STEP_B + FADE - t) / FADE));
+    stepBars.forEach(function (b, i) { b.style.width = (i + 1 < curStep || t >= STEP_B ? 100 : i + 1 === curStep ? stepProg * 100 : 0) + '%'; });
   };
+
+  /** Momentos dos efeitos sonoros, tirados da própria animação (usado por video/audio.py). */
+  window.soundEvents = function () {
+    var ev = [];
+    scenes.forEach(function (s, i) {
+      if (i > 0) ev.push({ t: s.a - .25, kind: 'whoosh' });
+      all(s.el, '[data-click]').forEach(function (el) { ev.push({ t: s.a + Number(el.getAttribute('data-click')), kind: 'click' }); });
+      all(s.el, '[data-type]').forEach(function (el) {
+        var txt = el.getAttribute('data-type'), at = Number(el.getAttribute('data-at')), dur = Number(el.getAttribute('data-dur') || 1);
+        for (var k = 0; k < txt.length; k++) if (txt[k] !== ' ') ev.push({ t: s.a + at + dur * k / txt.length, kind: 'key' });
+      });
+      all(s.el, '[data-at]').forEach(function (el) {
+        var t0 = s.a + Number(el.getAttribute('data-at'));
+        if (el.classList.contains('toast') || el.classList.contains('notif')) ev.push({ t: t0 + .05, kind: 'notify' });
+        else if (el.classList.contains('ok')) ev.push({ t: t0 + .05, kind: 'success' });
+        else if (el.getAttribute('data-fx') === 'pop' || el.classList.contains('li') || el.classList.contains('found')) ev.push({ t: t0 + .05, kind: 'pop' });
+      });
+      all(s.el, '[data-plus]').forEach(function (el) { ev.push({ t: s.a + Number(el.getAttribute('data-plus')), kind: 'stamp' }); });
+      all(s.el, '[data-scan]').forEach(function (el) { var r = el.getAttribute('data-scan').split(' ').map(Number); ev.push({ t: s.a + r[1], kind: 'beep' }); });
+      all(s.el, '[data-on]').forEach(function (el) { ev.push({ t: s.a + Number(el.getAttribute('data-on')), kind: 'click' }); });
+    });
+    return ev.sort(function (a, b) { return a.t - b.t; });
+  };
+  window.sceneTimes = function () { return scenes.map(function (s) { return { a: s.a, b: s.b }; }); };
   window.DURATION = DURATION;
   window.render(0);
 })();
