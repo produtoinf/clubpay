@@ -51,7 +51,7 @@ async function renderOne(browser, { width, height, file, poster }) {
   const browser = await chromium.launch();
   try {
     await renderOne(browser, { width: 1280, height: 720, file: path.join(outDir, 'clubpay-demo.mp4'),
-      poster: { at: 20.5, file: path.join(outDir, 'clubpay-demo-poster.jpg') } });
+      poster: { at: 31.5, file: path.join(outDir, 'clubpay-demo-poster.jpg') } });
     await renderOne(browser, { width: 720, height: 1280, file: path.join(outDir, 'clubpay-demo-vertical.mp4') });
   } finally {
     await browser.close();

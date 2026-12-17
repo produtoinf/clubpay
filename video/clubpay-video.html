@@ -2,11 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>ClubPay — vídeo de apresentação (fonte da animação)</title>
+<title>ClubPay — vídeo explicativo para donos de negócio (fonte da animação)</title>
 <!--
   Fonte da animação do vídeo do ClubPay. Cada quadro é desenhado por render(t) (t em segundos),
-  sem animações CSS, para que a gravação quadro a quadro seja exata. Gerar o MP4: npm run video
-  Arte, textos e roteiro originais do ClubPay.
+  sem animações CSS, para que a gravação quadro a quadro seja exata. Gerar os MP4: npm run video
+
+  Animação declarativa (tempos em segundos, contados a partir do início da cena):
+    data-at / data-out  entra / sai        data-fx   up | pop | left | right | fade
+    data-type + data-dur  digita o texto   data-count + data-dur  conta até o número
+    data-on   ganha a classe "on"          data-click  "aperta" o botão
+    data-grow  barra cresce                data-show / data-hide  aparece / some sem animação
+  Arte, textos e roteiro originais do ClubPay. Números do painel são ilustrativos.
 -->
 <style>
 @font-face { font-family: "Plus Jakarta Sans"; src: url("../public/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; }
@@ -15,206 +21,362 @@
 html, body { width: 100%; height: 100%; overflow: hidden; background: #050409; }
 body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 .stage { position: absolute; inset: 0; overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 0%, rgba(124, 58, 237, .32), transparent 70%), radial-gradient(50% 40% at 85% 100%, rgba(167, 139, 250, .16), transparent 70%), linear-gradient(180deg, #050409, #0d0a17 60%, #120c22); }
-.grid { position: absolute; inset: -60px; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background: radial-gradient(60% 50% at 50% 0%, rgba(124, 58, 237, .3), transparent 70%), radial-gradient(50% 40% at 85% 100%, rgba(167, 139, 250, .14), transparent 70%), linear-gradient(180deg, #050409, #0d0a17 60%, #120c22); }
+.grid { position: absolute; inset: -60px; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
   background-size: 56px 56px; -webkit-mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); }
-.scene { position: absolute; inset: 0; opacity: 0; }
-/* Layout: paisagem = texto à esquerda e arte à direita; retrato = arte em cima e texto embaixo */
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
 .art { position: absolute; width: 600px; height: 600px; }
 .cap { position: absolute; }
-.land .art { right: 90px; top: 50%; margin-top: -300px; }
-.land .cap { left: 96px; top: 50%; transform: translateY(-50%); width: 500px; }
-.port .art { left: 50%; margin-left: -300px; top: 230px; }
-.port .cap { left: 60px; right: 60px; top: 880px; text-align: center; }
-.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
-  font: 600 20px/1 Inter, sans-serif; color: #e9e3ff; margin-bottom: 24px; }
-.chip b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; font-size: 17px; }
-.chip.solo { padding: 10px 18px; }
-h2 { font: 800 60px/1.04 "Plus Jakarta Sans", sans-serif; letter-spacing: -.045em; }
+.land .art { right: 80px; top: 50%; margin-top: -300px; }
+.land .cap { left: 90px; top: 50%; transform: translateY(-50%); width: 500px; }
+.port .art { left: 50%; margin-left: -300px; top: 200px; }
+.port .cap { left: 56px; right: 56px; top: 860px; text-align: center; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+  font: 600 19px/1 Inter, sans-serif; color: #e9e3ff; margin-bottom: 22px; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 0 4px rgba(167,139,250,.2); }
+h2 { font: 800 50px/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.04em; }
 h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa 45%, #e9d5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cap p { font-size: 25px; line-height: 1.45; color: rgba(255,255,255,.72); margin-top: 18px; }
-.port h2 { font-size: 64px; }
-.port #toastB { right: -16px; }
-.port .cap p { font-size: 28px; }
+.cap p { font-size: 22px; line-height: 1.5; color: rgba(255,255,255,.74); margin-top: 18px; }
+.port h2 { font-size: 54px; }
+.port .cap p { font-size: 25px; }
+/* barra de passos */
+.steps { position: absolute; left: 50%; top: 34px; display: flex; gap: 8px; transform: translateX(-50%); }
+.steps i { width: 54px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.14); overflow: hidden; }
+.steps i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8b5cf6, #c4b5fd); }
+.port .steps { top: 70px; }
 
-/* ----- Cena 1: o café ----- */
-.counter { position: absolute; left: 40px; right: 40px; bottom: 70px; height: 120px; border-radius: 26px; background: linear-gradient(180deg, #2a1d4f, #1a1233); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
-.cupwrap { position: absolute; left: 50%; top: 110px; width: 330px; height: 330px; margin-left: -165px; }
-.cupwrap svg { width: 100%; height: 100%; }
-.steam path { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 7; stroke-linecap: round; }
-.heart { position: absolute; font-size: 44px; }
-.sign { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); padding: 10px 22px; border-radius: 14px; border: 2px solid rgba(196,181,253,.5); color: #ddd6fe; font: 700 24px/1 "Plus Jakarta Sans"; letter-spacing: .02em; }
+/* ---------- peças de interface ---------- */
+.win { position: absolute; border-radius: 22px; overflow: hidden; background: #f6f5fb; color: #120c2c; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 40px 80px -30px rgba(0,0,0,.85); }
+.win-bar { height: 40px; background: #ebe8f4; display: flex; align-items: center; gap: 7px; padding: 0 16px; font: 600 13px/1 Inter; color: #6b6785; }
+.win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #d4cfe3; }
+.win-bar span { margin-left: 12px; }
+.win-body { display: flex; height: calc(100% - 40px); }
+.side { width: 54px; background: linear-gradient(180deg, #1e0b4b, #120830); display: flex; flex-direction: column; align-items: center; padding-top: 14px; gap: 14px; }
+.side img { width: 34px; }
+.side i { width: 22px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.2); }
+.side i.on { background: #a78bfa; }
+.main { flex: 1; padding: 20px 22px; min-width: 0; }
+.main h4 { font: 800 21px/1.1 "Plus Jakarta Sans"; letter-spacing: -.02em; margin-bottom: 14px; }
+.fld { margin-bottom: 11px; }
+.fld label { display: block; font: 600 12px/1 Inter; color: #4b4766; margin-bottom: 6px; }
+.inp { height: 38px; border-radius: 10px; border: 1.5px solid #ddd8ea; background: #fff; padding: 0 12px; display: flex; align-items: center; font: 500 15px/1 Inter; color: #120c2c; white-space: nowrap; overflow: hidden; }
+.inp.focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.seg { display: flex; border-radius: 10px; background: #ebe8f4; padding: 3px; gap: 3px; }
+.seg span { flex: 1; height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 14px/1 Inter; color: #6b6785; }
+.seg span.on { background: #fff; color: #6d28d9; box-shadow: 0 2px 6px rgba(46,16,101,.15); }
+.sw { display: flex; gap: 8px; }
+.sw b { width: 30px; height: 30px; border-radius: 9px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 11px; font: 700 15px/1 "Plus Jakarta Sans"; color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #8b5cf6); box-shadow: 0 8px 20px -8px rgba(109,40,217,.7); }
+.ok { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #dcfce7; color: #14532d; font: 700 15px/1.25 "Plus Jakarta Sans"; }
+.ok b { width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+.ok small { display: block; font: 500 13px/1.3 Inter; color: #166534; }
+.found { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #e4e0f0; margin-bottom: 12px; }
+.found .av { width: 40px; height: 40px; border-radius: 50%; background: #ede9fe; color: #6d28d9; display: grid; place-items: center; font: 800 17px/1 "Plus Jakarta Sans"; flex: none; }
+.found b { display: block; font: 700 16px/1.2 "Plus Jakarta Sans"; }
+.found small { font: 500 13px/1.3 Inter; color: #6b6785; }
+.found .bal { margin-left: auto; text-align: right; font: 500 11px/1.2 Inter; color: #6b6785; }
+.found .bal strong { display: block; font: 800 22px/1 "Plus Jakarta Sans"; color: #120c2c; }
 
-/* ----- Cena 2: o calendário ----- */
-.cal { position: absolute; left: 50%; top: 70px; width: 480px; margin-left: -240px; padding: 26px; border-radius: 28px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
-.cal-h { display: flex; justify-content: space-between; align-items: center; font: 700 26px/1 "Plus Jakarta Sans"; margin-bottom: 20px; }
-.cal-h span { font: 600 18px/1 Inter; color: rgba(255,255,255,.55); }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
-.days i { aspect-ratio: 1; border-radius: 12px; background: rgba(255,255,255,.07); display: grid; place-items: center; font: 600 17px/1 Inter; font-style: normal; color: rgba(255,255,255,.5); }
-.days i.past { background: rgba(255,255,255,.14); color: rgba(255,255,255,.32); text-decoration: line-through; }
-.days i.visit { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
-.away { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-radius: 20px; background: #fff; color: #120c2c; font: 700 24px/1 "Plus Jakarta Sans"; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); white-space: nowrap; }
-.away small { display: block; font: 500 17px/1.3 Inter; color: #6b6785; margin-top: 4px; }
-.away .dot { width: 44px; height: 44px; border-radius: 14px; background: #fee2e2; display: grid; place-items: center; font-size: 24px; }
-
-/* ----- Cena 3: a solução ----- */
-.tiles { position: absolute; left: 50%; top: 50%; display: flex; gap: 26px; transform: translate(-50%, -50%); }
-.tile { width: 160px; height: 190px; border-radius: 30px; display: grid; place-items: center; background: linear-gradient(160deg, #3b1784, #1e0b4b); border: 1px solid rgba(196,181,253,.3);
-  font: 800 92px/1 "Plus Jakarta Sans"; color: #fff; box-shadow: 0 30px 60px -30px rgba(124,58,237,.8); }
-
-/* ----- Celular (cenas 4–6) ----- */
-.phone { position: absolute; left: 50%; top: 0; width: 300px; height: 600px; margin-left: -150px; border-radius: 48px; padding: 10px;
-  background: linear-gradient(150deg, #2b2440, #0d0a16 45%, #241d36); box-shadow: 0 0 0 2px #3a3350, 0 40px 80px -30px rgba(0,0,0,.8); }
-.screen { position: relative; width: 100%; height: 100%; border-radius: 39px; overflow: hidden; background: #f4f1fb; color: #120c2c; }
-.island { position: absolute; left: 50%; top: 10px; width: 92px; height: 26px; margin-left: -46px; border-radius: 20px; background: #000; z-index: 5; }
-.status { position: absolute; left: 26px; right: 22px; top: 14px; display: flex; justify-content: space-between; font: 700 14px/1 Inter; z-index: 4; }
-.cam { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 45%, #3a3150, #120d1d); }
-.qrcard { position: absolute; left: 50%; top: 150px; width: 200px; margin-left: -100px; padding: 16px 16px 12px; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 20px 40px -10px rgba(0,0,0,.5); }
-.qrcard small { display: block; font: 700 11px/1 Inter; letter-spacing: .12em; color: #6d28d9; margin-bottom: 10px; }
-.qrcard svg { width: 168px; height: 168px; display: block; }
-.qrcard span { display: block; margin-top: 8px; font: 600 12px/1 Inter; color: #6b6785; }
-.frame { position: absolute; left: 50%; top: 130px; width: 240px; height: 270px; margin-left: -120px; }
-.frame i { position: absolute; width: 38px; height: 38px; border-color: #fff; border-style: solid; border-width: 0; }
-.frame i:nth-child(1) { left: 0; top: 0; border-left-width: 5px; border-top-width: 5px; border-top-left-radius: 14px; }
-.frame i:nth-child(2) { right: 0; top: 0; border-right-width: 5px; border-top-width: 5px; border-top-right-radius: 14px; }
-.frame i:nth-child(3) { left: 0; bottom: 0; border-left-width: 5px; border-bottom-width: 5px; border-bottom-left-radius: 14px; }
-.frame i:nth-child(4) { right: 0; bottom: 0; border-right-width: 5px; border-bottom-width: 5px; border-bottom-right-radius: 14px; }
-.scanline { position: absolute; left: 12px; right: 12px; height: 4px; border-radius: 4px; background: #a78bfa; box-shadow: 0 0 22px 6px rgba(167,139,250,.7); }
-.okbadge { position: absolute; left: 50%; top: 440px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 16px; background: #fff; font: 700 17px/1 "Plus Jakarta Sans"; white-space: nowrap; }
-.okbadge b { width: 28px; height: 28px; border-radius: 50%; background: #22c55e; color: #fff; display: grid; place-items: center; font-size: 16px; }
-.wallet-title { position: absolute; left: 22px; top: 60px; font: 800 30px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
-.ghost { position: absolute; left: 14px; right: 14px; height: 70px; border-radius: 18px; }
-.pass { position: absolute; left: 14px; right: 14px; top: 108px; border-radius: 22px; padding: 14px 14px 16px; color: #fff;
-  background: radial-gradient(90% 60% at 100% 0%, rgba(167,139,250,.45), transparent 60%), linear-gradient(165deg, #3b1784, #1e0b4b 70%); box-shadow: 0 18px 40px -18px rgba(46,16,101,.8); }
-.pass-head { display: flex; align-items: center; gap: 10px; }
-.pass-head .av { width: 42px; height: 42px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
-.pass-head .av svg { width: 100%; height: 100%; }
-.pass-head b { display: block; font: 750 16px/1.1 "Plus Jakarta Sans"; }
-.pass-head small { font: 500 11px/1.4 Inter; opacity: .75; }
-.pass-head .gift { margin-left: auto; width: 34px; height: 34px; border-radius: 11px; background: #fff; display: grid; place-items: center; }
-.stamps { display: grid; grid-template-columns: repeat(5, 40px); justify-content: center; gap: 9px 10px; margin: 16px 0 10px; }
-.st { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #8b5cf6; display: grid; place-items: center; color: #7c3aed; }
+.ph { position: absolute; width: 230px; height: 470px; border-radius: 40px; padding: 8px; background: linear-gradient(150deg, #2b2440, #0d0a16 45%, #241d36); box-shadow: 0 0 0 2px #3a3350, 0 40px 80px -30px rgba(0,0,0,.85); }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #f4f1fb; color: #120c2c; }
+.isl { position: absolute; left: 50%; top: 9px; width: 74px; height: 21px; margin-left: -37px; border-radius: 20px; background: #000; z-index: 9; }
+.view { position: absolute; inset: 0; }
+.cam { background: radial-gradient(80% 60% at 50% 45%, #3a3150, #120d1d); }
+.qr { display: block; }
+.scan { position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 3px; background: #a78bfa; box-shadow: 0 0 18px 5px rgba(167,139,250,.7); }
+.frm i { position: absolute; width: 28px; height: 28px; border-color: #fff; border-style: solid; border-width: 0; }
+.ptitle { position: absolute; left: 18px; top: 50px; font: 800 23px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
+.pass { position: absolute; left: 10px; right: 10px; border-radius: 18px; padding: 11px 11px 12px; color: #fff;
+  background: radial-gradient(90% 60% at 100% 0%, rgba(167,139,250,.45), transparent 60%), linear-gradient(165deg, #3b1784, #1e0b4b 70%); box-shadow: 0 14px 30px -14px rgba(46,16,101,.8); }
+.pass-h { display: flex; align-items: center; gap: 8px; }
+.pass-h .cup { width: 32px; height: 32px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+.pass-h b { display: block; font: 750 13px/1.1 "Plus Jakarta Sans"; }
+.pass-h small { font: 500 9.5px/1.3 Inter; opacity: .75; }
+.stamps { display: grid; grid-template-columns: repeat(5, 30px); justify-content: center; gap: 7px 8px; margin: 12px 0 8px; }
+.stamps.sm { grid-template-columns: repeat(5, 26px); gap: 6px; }
+.st { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #8b5cf6; display: grid; place-items: center; color: #7c3aed; }
+.stamps.sm .st { width: 26px; height: 26px; }
+.st svg { width: 16px; height: 16px; opacity: 0; }
 .st.on { background: #fff; border-color: #fff; }
-.st svg { width: 22px; height: 22px; opacity: 0; }
 .st.on svg { opacity: 1; }
-.count { text-align: center; font: 500 13px/1 Inter; opacity: .9; margin-bottom: 10px; }
-.bar { height: 7px; border-radius: 9px; background: rgba(255,255,255,.16); overflow: hidden; }
-.bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a78bfa, #c4b5fd); }
-.pfields { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); }
-.pfields small { display: block; font: 700 9px/1 Inter; letter-spacing: .08em; color: #c4b5fd; margin-bottom: 5px; }
-.pfields span { font: 600 13px/1 Inter; }
-.toast { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; background: #fff; color: #120c2c; white-space: nowrap;
-  box-shadow: 0 24px 50px -18px rgba(0,0,0,.65); font: 700 18px/1.2 "Plus Jakarta Sans"; }
-.toast small { display: block; font: 500 14px/1.3 Inter; color: #6b6785; }
-.toast .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 20px; background: linear-gradient(135deg, #7c3aed, #a855f7); flex: none; }
+.pcount { text-align: center; font: 500 11px/1 Inter; opacity: .9; }
+.toast { position: absolute; display: flex; align-items: center; gap: 11px; padding: 11px 16px 11px 11px; border-radius: 16px; background: #fff; color: #120c2c; white-space: nowrap;
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.65); font: 700 16px/1.2 "Plus Jakarta Sans"; }
+.toast small { display: block; font: 500 13px/1.3 Inter; color: #6b6785; }
+.toast .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 17px; background: linear-gradient(135deg, #7c3aed, #a855f7); flex: none; }
 .toast .ic.g { background: linear-gradient(135deg, #16a34a, #22c55e); }
-.notif { position: absolute; left: 12px; right: 12px; top: 50px; z-index: 6; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 14px 30px -10px rgba(0,0,0,.35); display: flex; gap: 10px; }
-.notif .ic { width: 36px; height: 36px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #7c3aed, #a855f7); display: grid; place-items: center; color: #fff; font-size: 18px; }
-.notif b { display: block; font: 700 13px/1.2 "Plus Jakarta Sans"; }
-.notif span { font: 500 12px/1.35 Inter; color: #4b4766; }
-.confetti i { position: absolute; width: 10px; height: 16px; border-radius: 3px; }
+.notif { position: absolute; left: 8px; right: 8px; top: 40px; z-index: 8; padding: 10px 11px; border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 12px 26px -10px rgba(0,0,0,.4); display: flex; gap: 9px; }
+.notif .ic { width: 30px; height: 30px; border-radius: 9px; flex: none; background: linear-gradient(135deg, #7c3aed, #a855f7); display: grid; place-items: center; color: #fff; font-size: 15px; }
+.notif b { display: block; font: 700 11.5px/1.2 "Plus Jakarta Sans"; }
+.notif span { font: 500 11px/1.35 Inter; color: #4b4766; }
 
-/* ----- Cena 7: final ----- */
+/* papel (problema) */
+.paper { position: absolute; left: 90px; top: 120px; width: 420px; height: 250px; border-radius: 18px; padding: 22px 24px; color: #4a3b2a;
+  background: linear-gradient(160deg, #f5ecd9, #eadcbf); box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
+.paper h5 { font: 800 22px/1 "Plus Jakarta Sans"; letter-spacing: -.02em; margin-top: 6px; }
+.paper small { font: 600 13px/1 Inter; letter-spacing: .1em; color: #8a7559; }
+.pstamps { display: grid; grid-template-columns: repeat(5, 54px); gap: 12px 16px; margin-top: 22px; }
+.pstamps span { width: 54px; height: 54px; border-radius: 50%; border: 2.5px dashed #b9a27f; display: grid; place-items: center; font: 800 13px/1 "Plus Jakarta Sans"; color: #b42318; }
+.pstamps span.ink { border-style: solid; border-color: rgba(180,35,24,.55); transform: rotate(-12deg); }
+.bubble { position: absolute; padding: 16px 20px; border-radius: 20px 20px 20px 4px; background: #fff; color: #120c2c; font: 600 19px/1.3 Inter; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
+.tag { position: absolute; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font: 600 17px/1.3 Inter; color: #f1edff; white-space: nowrap; }
+.tag b { font-size: 22px; }
+
+/* balcão */
+.stand { position: absolute; left: 30px; top: 110px; width: 260px; height: 390px; border-radius: 22px 22px 10px 10px; padding: 22px; text-align: center; color: #120c2c;
+  background: linear-gradient(170deg, #ffffff, #efeaf9); box-shadow: 0 40px 70px -30px rgba(0,0,0,.85); }
+.stand::after { content: ""; position: absolute; left: -16px; right: -16px; bottom: -22px; height: 24px; border-radius: 8px; background: #2a1d4f; }
+.stand img { width: 64px; }
+.stand h5 { font: 800 22px/1.15 "Plus Jakarta Sans"; margin: 8px 0 4px; letter-spacing: -.02em; }
+.stand p { font: 500 14px/1.35 Inter; color: #6b6785; }
+.stand .qrbox { margin: 14px auto 0; width: 150px; height: 150px; }
+
+/* dashboard */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tile { border-radius: 14px; background: #fff; border: 1.5px solid #ebe8f4; padding: 12px; }
+.tile small { display: block; font: 600 11.5px/1.2 Inter; color: #6b6785; margin-bottom: 7px; }
+.tile strong { font: 800 26px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
+.chart { height: 150px; border-radius: 14px; background: #fff; border: 1.5px solid #ebe8f4; padding: 14px 14px 10px; display: flex; align-items: flex-end; gap: 8px; }
+.chart i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #a78bfa, #6d28d9); transform-origin: 50% 100%; }
+.illus { font: 500 11px/1 Inter; color: #8b87a3; margin-top: 8px; }
+
+/* resumo */
+.list { position: absolute; left: 20px; right: 20px; top: 70px; display: grid; gap: 16px; }
+.li { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font: 700 23px/1.25 "Plus Jakarta Sans"; }
+.li b { width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, #6d28d9, #a855f7); }
+
+/* final */
 .outro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 60px; }
-.logo { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
-.logo img { width: 110px; height: 80px; }
-.logo span { font: 800 64px/1 "Plus Jakarta Sans"; letter-spacing: -.04em; }
+.logo { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
+.logo img { width: 104px; height: 76px; }
+.logo span { font: 800 60px/1 "Plus Jakarta Sans"; letter-spacing: -.04em; }
 .logo span em { font-style: normal; color: #a78bfa; }
-.outro h2 { font-size: 70px; }
-.outro p { font-size: 26px; color: rgba(255,255,255,.72); margin-top: 20px; max-width: 30ch; line-height: 1.45; }
-.cta { margin-top: 42px; display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 18px; font: 700 26px/1 "Plus Jakarta Sans";
+.outro h2 { font-size: 66px; }
+.outro p { font-size: 25px; color: rgba(255,255,255,.74); margin-top: 18px; max-width: 32ch; line-height: 1.45; }
+.cta { margin-top: 38px; display: inline-flex; align-items: center; gap: 12px; padding: 19px 32px; border-radius: 18px; font: 700 25px/1 "Plus Jakarta Sans";
   background: linear-gradient(135deg, #6d28d9, #8b5cf6); box-shadow: 0 18px 50px -12px rgba(139,92,246,.85); }
-.port .outro h2 { font-size: 66px; }
+.bigmark { position: absolute; left: 150px; top: 110px; width: 300px; filter: drop-shadow(0 30px 50px rgba(124,58,237,.45)); }
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage">
   <div class="grid" id="grid"></div>
+  <div class="steps" id="steps"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
 
-  <!-- 1. O cliente ama o seu café -->
-  <section class="scene" id="s1">
+  <!-- 1. Abertura -->
+  <section class="scene" data-start="0" data-end="5.5">
     <div class="art">
-      <div class="sign">CAFÉ DA ESQUINA</div>
-      <div class="counter"></div>
-      <div class="cupwrap" id="cup">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <g class="steam" id="steam"><path d="M78 52c-10-12 10-18 0-32"/><path d="M100 48c-10-12 10-18 0-32"/><path d="M122 52c-10-12 10-18 0-32"/></g>
-          <ellipse cx="96" cy="176" rx="74" ry="12" fill="#2d1f55"/>
-          <path d="M40 78h112v36c0 34-25 56-56 56s-56-22-56-56z" fill="#f5f2fb"/>
-          <path d="M152 88c26 0 26 44 0 44" fill="none" stroke="#f5f2fb" stroke-width="12"/>
-          <ellipse cx="96" cy="78" rx="56" ry="13" fill="#6b3f1d"/>
-          <ellipse cx="96" cy="78" rx="56" ry="13" fill="none" stroke="#e9e2f7" stroke-width="5"/>
-          <path d="M70 120c8 10 44 10 52 0" fill="none" stroke="#c4b5fd" stroke-width="6" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <span class="heart" id="h1" style="left:120px;top:170px">💜</span>
-      <span class="heart" id="h2" style="left:430px;top:150px">💜</span>
-      <span class="heart" id="h3" style="left:470px;top:300px">💜</span>
+      <img class="bigmark" src="../public/logo-mark.svg" alt="" data-at="0.1" data-fx="pop">
+      <div class="toast" style="left:10px;top:400px" data-at="1.2" data-fx="left"><span class="ic">★</span><span>+1 selo<small>Compra registrada no caixa</small></span></div>
+      <div class="toast" style="right:0;top:470px" data-at="1.7" data-fx="right"><span class="ic g">✓</span><span>Cartão na carteira<small>Apple Wallet · Google Wallet</small></span></div>
     </div>
-    <div class="cap"><h2>Seu cliente <em>ama</em> o seu café.</h2><p>Ele aparece, elogia e promete voltar.</p></div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Para donos de negócio</span>
+      <h2 data-at="0.4" data-fx="up">Como o ClubPay faz seus clientes <em>voltarem</em></h2>
+      <p data-at="0.8" data-fx="up">Um guia rápido, em 5 passos, de como funciona o seu programa de fidelidade digital.</p>
+    </div>
   </section>
 
-  <!-- 2. Mas esquece de voltar -->
-  <section class="scene" id="s2">
+  <!-- 2. O problema -->
+  <section class="scene" data-start="5.5" data-end="12">
     <div class="art">
-      <div class="cal"><div class="cal-h">Março <span>sem visitas</span></div><div class="days" id="days"></div></div>
-      <div class="away" id="away"><span class="dot">⏳</span><span><span id="awayN">0</span> dias sem voltar<small>e o concorrente fica logo ali</small></span></div>
-    </div>
-    <div class="cap"><h2>Mas a rotina aperta e ele <em>esquece</em> de voltar.</h2><p>Sem um motivo para lembrar de você, a visita fica para depois.</p></div>
-  </section>
-
-  <!-- 3. A solução -->
-  <section class="scene" id="s3">
-    <div class="art"><div class="tiles"><div class="tile" id="t1">1</div><div class="tile" id="t2">2</div><div class="tile" id="t3">3</div></div></div>
-    <div class="cap"><span class="chip solo">✦ A solução</span><h2>Fidelidade digital em <em>3 passos</em>.</h2><p>Sem aplicativo para instalar e sem cartão de papel para perder.</p></div>
-  </section>
-
-  <!-- 4–6. Celular -->
-  <section class="scene" id="s4">
-    <div class="art"><div class="phone" id="phone"><div class="screen">
-      <div class="island"></div><div class="status"><span>9:41</span><span>▮▮ ◔</span></div>
-      <!-- câmera -->
-      <div id="camView">
-        <div class="cam"></div>
-        <div class="qrcard"><small>CARTÃO FIDELIDADE</small><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg><span>Café da Esquina</span></div>
-        <div class="frame"><i></i><i></i><i></i><i></i><div class="scanline" id="scan"></div></div>
-        <div class="okbadge" id="ok"><b>✓</b>Cartão encontrado</div>
+      <div class="paper" data-at="0.1" data-fx="pop">
+        <small>CARTÃO FIDELIDADE</small><h5>Café da Esquina</h5>
+        <div class="pstamps"><span class="ink">OK</span><span class="ink">OK</span><span class="ink">OK</span><span class="ink">OK</span><span class="ink">OK</span><span class="ink">OK</span><span></span><span></span><span></span><span></span></div>
       </div>
-      <!-- carteira -->
-      <div id="walletView" style="position:absolute;inset:0;background:#f4f1fb">
-        <div class="wallet-title">Carteira</div>
-        <div class="ghost" style="top:112px;background:#cbd5e1"></div>
-        <div class="ghost" style="top:126px;background:#94a3b8"></div>
-        <div class="pass" id="pass">
-          <div class="pass-head"><span class="av"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e9e2f7"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f5f2fb" stroke="#d9cfee"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d9cfee" stroke-width="2"/></svg></span>
-            <span><b>Café da Esquina</b><small>Cartão Fidelidade</small></span>
-            <span class="gift"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.5 0-4.5-1-4.5-2.6C7.5 3 9.6 2.4 12 7zm0 0c2.5 0 4.5-1 4.5-2.6C16.5 3 14.4 2.4 12 7z" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linejoin="round"/></svg></span></div>
-          <div class="stamps" id="stamps"></div>
-          <div class="count" id="count">0 de 10 selos</div>
-          <div class="bar"><span id="bar" style="width:0%"></span></div>
-          <div class="pfields"><div><small>MEMBRO</small><span>Lucas Andrade</span></div><div style="text-align:right"><small>PRÊMIO</small><span>Café grátis</span></div></div>
+      <div class="bubble" style="left:60px;top:420px" data-at="2.4" data-fx="up">“Esqueci meu cartão em casa…”</div>
+      <div class="tag" style="right:20px;top:500px" data-at="3.4" data-fx="up"><b>⏳</b>Cliente sem voltar há 24 dias</div>
+    </div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>O problema</span>
+      <h2 data-at="0.4" data-fx="up">Cartão de papel se perde. E o cliente <em>esquece</em>.</h2>
+      <p data-at="0.9" data-fx="up">Sem um lembrete, quem gostou da sua loja demora a voltar. E o carimbo no papel não mostra quem são seus clientes fiéis.</p>
+    </div>
+  </section>
+
+  <!-- 3. Passo 1: monte o programa -->
+  <section class="scene" data-start="12" data-end="19.5" data-step="1">
+    <div class="art">
+      <div class="win" style="left:0;top:40px;width:600px;height:430px" data-at="0.1" data-fx="up">
+        <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Programa de fidelidade</span></div>
+        <div class="win-body"><div class="side"><img src="../public/logo-mark.svg" alt=""><i></i><i class="on"></i><i></i><i></i></div>
+          <div class="main"><h4>Seu programa</h4>
+            <div class="fld"><label>Nome do programa</label><div class="inp focus" data-type="Clube Café da Esquina" data-at="0.7" data-dur="1.2"></div></div>
+            <div class="row2">
+              <div class="fld"><label>Tipo</label><div class="seg"><span>Pontos</span><span data-on="2.1">Selos</span></div></div>
+              <div class="fld"><label>Cores</label><div class="sw"><b style="background:#3b1784"></b><b style="background:#fff;box-shadow:inset 0 0 0 1px #ddd8ea"></b><b style="background:#c4b5fd"></b></div></div>
+            </div>
+            <div class="row2">
+              <div class="fld"><label>Regra</label><div class="inp" data-type="1 compra = 1 selo" data-at="2.5" data-dur=".9"></div></div>
+              <div class="fld"><label>Recompensa</label><div class="inp" data-type="Café grátis · 10 selos" data-at="3.4" data-dur="1"></div></div>
+            </div>
+            <div class="btn" data-at="4.2" data-fx="fade" data-click="4.8">Salvar programa</div>
+          </div></div>
+      </div>
+      <div class="pass" style="left:auto;right:-30px;top:340px;width:250px" data-at="5.1" data-fx="pop">
+        <div class="pass-h"><span class="cup" data-cup></span><span><b>Café da Esquina</b><small>Prévia do cartão</small></span></div>
+        <div class="stamps" data-stamps="0"></div><div class="pcount">0 de 10 selos</div>
+      </div>
+    </div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Passo 1 de 5</span>
+      <h2 data-at="0.4" data-fx="up">Monte seu <em>programa</em> no painel</h2>
+      <p data-at="0.9" data-fx="up">Escolha nome, logo e cores e defina a regra. Por exemplo: cada compra vale 1 selo e 10 selos dão um café grátis.</p>
+    </div>
+  </section>
+
+  <!-- 4. Passo 2: QR no balcão -->
+  <section class="scene" data-start="19.5" data-end="27" data-step="2">
+    <div class="art">
+      <div class="stand" data-at="0.1" data-fx="up">
+        <img src="../public/logo-mark.svg" alt="">
+        <h5>Ganhe selos a cada visita</h5><p>Aponte a câmera e guarde o cartão no celular</p>
+        <svg class="qr qrbox" data-qr="11" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+      </div>
+      <div class="ph" style="right:20px;top:70px" data-at="0.5" data-fx="up"><div class="scr"><div class="isl"></div>
+        <div class="view cam" data-hide="2.6">
+          <svg class="qr" data-qr="11" viewBox="0 0 25 25" shape-rendering="crispEdges" style="position:absolute;left:45px;top:130px;width:124px;height:124px;background:#fff;padding:6px;border-radius:10px"></svg>
+          <div class="frm" style="position:absolute;left:30px;top:115px;width:154px;height:154px"><i style="left:0;top:0;border-left-width:4px;border-top-width:4px;border-top-left-radius:10px"></i><i style="right:0;top:0;border-right-width:4px;border-top-width:4px;border-top-right-radius:10px"></i><i style="left:0;bottom:0;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:10px"></i><i style="right:0;bottom:0;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:10px"></i>
+            <div class="scan" data-scan="1.1 2.4"></div></div>
         </div>
-        <div class="notif" id="notif"><span class="ic">🎁</span><div><b>Café da Esquina · agora</b><span>Parabéns! Seu café grátis está liberado. Mostre o cartão no caixa.</span></div></div>
-      </div>
-    </div></div>
-    <div class="toast" id="toastA" style="left:20px;top:380px"><span class="ic">★</span><span>+1 selo<small>Compra registrada no caixa</small></span></div>
-    <div class="toast" id="toastB" style="right:-70px;top:230px"><span class="ic g">✓</span><span>Cartão adicionado<small>Apple Wallet · Google Wallet</small></span></div>
-    <div class="confetti" id="confetti"></div>
+        <div class="view" style="background:#f4f1fb;padding:46px 16px 0" data-show="2.6" data-hide="4.9">
+          <div style="font:800 19px/1.15 'Plus Jakarta Sans';margin-bottom:14px">Clube Café da Esquina</div>
+          <div class="fld"><label>Seu nome</label><div class="inp focus" style="height:34px;font-size:14px" data-type="Lucas Andrade" data-at="2.8" data-dur=".9"></div></div>
+          <div class="fld"><label>E-mail</label><div class="inp" style="height:34px;font-size:14px" data-type="lucas@email.com" data-at="3.7" data-dur=".7"></div></div>
+          <div class="btn" style="width:100%;height:38px;font-size:13px;margin-top:6px;background:#111" data-click="4.6">Adicionar à carteira</div>
+        </div>
+        <div class="view" style="background:#f4f1fb" data-show="4.9">
+          <div class="ptitle">Carteira</div>
+          <div class="pass" style="top:92px" data-at="4.9" data-fx="up">
+            <div class="pass-h"><span class="cup" data-cup></span><span><b>Café da Esquina</b><small>Cartão Fidelidade</small></span></div>
+            <div class="stamps sm" data-stamps="0"></div><div class="pcount">0 de 10 selos</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="toast" style="right:-40px;top:470px" data-at="5.4" data-fx="pop"><span class="ic g">✓</span><span>Cartão adicionado<small>Sem baixar aplicativo</small></span></div>
     </div>
-    <div class="cap" id="cap4">
-      <div class="capx" id="c1"><span class="chip"><b>1</b>Lê o QR no balcão</span><h2>Uma leitura com a <em>câmera</em>.</h2><p>O cliente aponta o celular para o QR e faz o cadastro em segundos.</p></div>
-      <div class="capx" id="c2"><span class="chip"><b>2</b>Guarda na carteira</span><h2>O cartão vai para a <em>carteira</em> do celular.</h2><p>Apple Wallet ou Google Wallet, sempre à mão, sem baixar aplicativo.</p></div>
-      <div class="capx" id="c3"><span class="chip"><b>3</b>Ganha selos</span><h2>Cada visita vale um <em>selo</em>.</h2><p>O cartão se atualiza sozinho e avisa quando o prêmio chega.</p></div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Passo 2 de 5</span>
+      <h2 data-at="0.4" data-fx="up">Deixe o <em>QR</em> no balcão</h2>
+      <p data-at="0.9" data-fx="up">O cliente lê com a câmera, faz um cadastro rápido e guarda o cartão na Apple Wallet ou Google Wallet. Sem baixar aplicativo.</p>
     </div>
   </section>
 
-  <!-- 7. Final -->
-  <section class="scene" id="s7">
+  <!-- 5. Passo 3: caixa -->
+  <section class="scene" data-start="27" data-end="34.5" data-step="3">
+    <div class="art">
+      <div class="win" style="left:0;top:50px;width:440px;height:430px" data-at="0.1" data-fx="up">
+        <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Caixa</span></div>
+        <div class="win-body"><div class="side"><img src="../public/logo-mark.svg" alt=""><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="main"><h4>Caixa</h4>
+            <div class="fld"><label>Cartão do cliente (leitura do QR)</label><div class="inp focus" data-type="K7P2QX8M" data-at="0.6" data-dur=".6"></div></div>
+            <div class="found" data-at="1.3" data-fx="up"><span class="av">L</span><span><b>Lucas Andrade</b><small>Cartão K7P2QX8M</small></span>
+              <span class="bal">Saldo<strong><span data-hide="3.6">6</span><span data-show="3.6">7</span></strong>selos</span></div>
+            <div class="fld" data-at="1.6" data-fx="fade"><label>Valor da compra (R$)</label><div class="inp" data-type="18,00" data-at="1.9" data-dur=".5"></div></div>
+            <div class="btn" data-at="1.6" data-fx="fade" data-click="3.1" data-out="3.5">Registrar compra</div>
+            <div class="ok" style="margin-top:-40px" data-at="3.5" data-fx="pop"><b>✓</b><span>Compra registrada: +1 selo</span></div>
+          </div></div>
+      </div>
+      <div class="ph" style="right:-40px;top:110px;width:200px;height:410px" data-at="0.5" data-fx="up"><div class="scr"><div class="isl"></div>
+        <div class="ptitle" style="font-size:20px;top:44px">Carteira</div>
+        <div class="pass" style="top:80px;left:8px;right:8px">
+          <div class="pass-h"><span class="cup" data-cup></span><span><b>Café da Esquina</b><small>Cartão Fidelidade</small></span></div>
+          <div class="stamps sm" data-stamps="6" data-plus="3.8"></div>
+          <div class="pcount"><span data-hide="3.8">6 de 10 selos</span><span data-show="3.8">7 de 10 selos</span></div>
+        </div>
+      </div></div>
+      <div class="toast" style="right:-50px;top:480px" data-at="4" data-fx="pop"><span class="ic">★</span><span>+1 selo no celular<small>Atualizado na hora</small></span></div>
+    </div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Passo 3 de 5</span>
+      <h2 data-at="0.4" data-fx="up">Registre a compra no <em>caixa</em></h2>
+      <p data-at="0.9" data-fx="up">Sua equipe lê o cartão do cliente e registra a compra. O novo selo aparece no celular dele na mesma hora.</p>
+    </div>
+  </section>
+
+  <!-- 6. Passo 4: resgate seguro -->
+  <section class="scene" data-start="34.5" data-end="42" data-step="4">
+    <div class="art">
+      <div class="ph" style="left:10px;top:60px" data-at="0.1" data-fx="up"><div class="scr"><div class="isl"></div>
+        <div class="view" style="padding:50px 16px 0;text-align:center">
+          <div style="font:700 11px/1 Inter;letter-spacing:.1em;color:#6d28d9">CÓDIGO DE RESGATE</div>
+          <div style="font:800 19px/1.2 'Plus Jakarta Sans';margin:8px 0 14px">Café grátis</div>
+          <div style="font:800 32px/1 'Plus Jakarta Sans';letter-spacing:.05em;color:#120c2c">4821 7730</div>
+          <svg class="qr" data-qr="23" viewBox="0 0 25 25" shape-rendering="crispEdges" style="width:120px;height:120px;margin:18px auto 12px"></svg>
+          <div style="font:500 12px/1.4 Inter;color:#6b6785">Válido por 10 minutos e uma única vez</div>
+        </div>
+      </div></div>
+      <div class="win" style="right:0;top:140px;width:360px;height:330px" data-at="0.7" data-fx="up">
+        <div class="win-bar"><i></i><i></i><i></i><span>Validar resgate</span></div>
+        <div class="main" style="padding:18px">
+          <div class="fld"><label>Código do cliente</label><div class="inp focus" data-type="4821 7730" data-at="1.3" data-dur=".7"></div></div>
+          <div class="found" data-at="2.2" data-fx="up" style="margin-bottom:10px"><span class="av">✓</span><span><b>Código válido</b><small>Café grátis · Lucas Andrade</small></span></div>
+          <div class="btn" data-at="2.4" data-fx="fade" data-click="3.6" data-out="4">Confirmar entrega</div>
+          <div class="ok" style="margin-top:-40px" data-at="4" data-fx="pop"><b>✓</b><span>Entregue<small>10 selos descontados · código encerrado</small></span></div>
+        </div>
+      </div>
+      <div class="tag" style="right:10px;top:510px" data-at="4.6" data-fx="up"><b>🔒</b>Código de uso único: sem fraude</div>
+    </div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Passo 4 de 5</span>
+      <h2 data-at="0.4" data-fx="up">Resgate <em>seguro</em>, sem fraude</h2>
+      <p data-at="0.9" data-fx="up">Ao completar a cartela, o cliente gera um código que vale uma única vez. O atendente confirma a entrega e os selos são descontados.</p>
+    </div>
+  </section>
+
+  <!-- 7. Passo 5: painel e avisos -->
+  <section class="scene" data-start="42" data-end="49" data-step="5">
+    <div class="art">
+      <div class="win" style="left:0;top:40px;width:540px;height:420px" data-at="0.1" data-fx="up">
+        <div class="win-bar"><i></i><i></i><i></i><span>Painel ClubPay · Visão geral</span></div>
+        <div class="win-body"><div class="side"><img src="../public/logo-mark.svg" alt=""><i></i><i></i><i></i><i class="on"></i></div>
+          <div class="main"><h4>Visão geral</h4>
+            <div class="tiles">
+              <div class="tile"><small>Clientes</small><strong data-count="248" data-at="0.6" data-dur="1.4">0</strong></div>
+              <div class="tile"><small>Selos dados</small><strong data-count="1932" data-at="0.7" data-dur="1.5">0</strong></div>
+              <div class="tile"><small>Resgates</small><strong data-count="87" data-at="0.8" data-dur="1.4">0</strong></div>
+            </div>
+            <div class="chart" id="chart"></div>
+            <div class="illus">Números ilustrativos</div>
+          </div></div>
+      </div>
+      <div class="ph" style="right:-40px;top:190px;width:200px;height:400px" data-at="2.3" data-fx="up"><div class="scr" style="background:linear-gradient(180deg,#2e1065,#120830)"><div class="isl"></div>
+        <div style="position:absolute;left:0;right:0;top:110px;text-align:center;color:#fff;font:300 54px/1 Inter">16:12</div>
+        <div class="notif" style="top:200px" data-at="3.2" data-fx="up"><span class="ic">☕</span><div><b>Café da Esquina · agora</b><span>Sexta tem selo em dobro! Passe para tomar o seu.</span></div></div>
+      </div></div>
+      <div class="toast" style="left:10px;top:490px" data-at="3.9" data-fx="pop"><span class="ic">📣</span><span>Campanha enviada<small>Só para quem aceitou receber avisos</small></span></div>
+    </div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Passo 5 de 5</span>
+      <h2 data-at="0.4" data-fx="up">Acompanhe e traga o cliente de <em>volta</em></h2>
+      <p data-at="0.9" data-fx="up">Veja clientes, selos e resgates no painel, exporte relatórios e envie avisos para quem aceitou receber.</p>
+    </div>
+  </section>
+
+  <!-- 8. Resumo -->
+  <section class="scene" data-start="49" data-end="54.5">
+    <div class="art"><div class="list">
+      <div class="li" data-at="0.5" data-fx="left"><b>📱</b>Sem aplicativo e sem cartão de papel</div>
+      <div class="li" data-at="0.9" data-fx="left"><b>💳</b>Cartão sempre no celular do cliente</div>
+      <div class="li" data-at="1.3" data-fx="left"><b>🛡️</b>Equipe com permissões e proteção antifraude</div>
+      <div class="li" data-at="1.7" data-fx="left"><b>📊</b>Relatórios para decidir com dados</div>
+    </div></div>
+    <div class="cap">
+      <span class="chip" data-at="0.2" data-fx="up"><i></i>Resumo</span>
+      <h2 data-at="0.4" data-fx="up">O que muda no seu <em>negócio</em></h2>
+      <p data-at="0.9" data-fx="up">Mais motivos para o cliente voltar, menos trabalho no balcão e tudo acompanhado no painel.</p>
+    </div>
+  </section>
+
+  <!-- 9. Final -->
+  <section class="scene" data-start="54.5" data-end="60">
     <div class="outro">
-      <div class="logo" id="logo"><img src="../public/logo-mark.svg" alt=""><span>Club<em>Pay</em></span></div>
-      <h2 id="o1">Cadastre-se no <em>ClubPay</em></h2>
-      <p id="o2">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
-      <div class="cta" id="o3">Começar agora →</div>
+      <div class="logo" data-at="0.1" data-fx="up"><img src="../public/logo-mark.svg" alt=""><span>Club<em>Pay</em></span></div>
+      <h2 data-at="0.4" data-fx="up">Cadastre-se no <em>ClubPay</em></h2>
+      <p data-at="0.8" data-fx="fade">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
+      <div class="cta" data-at="1.2" data-fx="pop">Começar agora →</div>
     </div>
   </section>
 </div>
@@ -224,118 +386,93 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa
   'use strict';
   var W = window.innerWidth, H = window.innerHeight;
   document.body.className = W >= H ? 'land' : 'port';
-  var $ = function (id) { return document.getElementById(id); };
+  var DURATION = 60, FADE = .45;
   var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-  var back = function (x) { x = clamp(x); var c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-  var prog = function (t, a, b) { return clamp((t - a) / (b - a)); };
-  var set = function (el, o, tf) { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
-
-  // Cenas: [início, fim] em segundos (com 0,5 s de transição)
-  var S = { s1: [0, 4.2], s2: [4.2, 8.6], s3: [8.6, 11.6], s4: [11.6, 24.2], s7: [24.2, 29] };
-  var DURATION = 29;
+  var back = function (x) { x = clamp(x); var c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  var num = function (n) { return Math.round(n).toLocaleString('pt-BR'); };
+  var all = function (root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
 
   // QR decorativo (padrão fixo, não codifica nada)
-  var qr = $('qr'), cells = '', seed = 7;
-  var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-  var finder = function (x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; };
-  for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) {
-    var inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
-    if (!inF && rnd() > .52) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+  function qrSvg(seed) {
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var f = function (x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; };
+    var c = '';
+    for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) {
+      var inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+      if (!inF && rnd() > .52) c += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<g fill="#111">' + c + f(0, 0) + f(18, 0) + f(0, 18) + '</g>';
   }
-  qr.innerHTML = '<g fill="#111">' + cells + finder(0, 0) + finder(18, 0) + finder(0, 18) + '</g>';
-
-  // Calendário
-  var days = $('days'), dh = '';
-  for (var d = 1; d <= 28; d++) dh += '<i data-d="' + d + '">' + d + '</i>';
-  days.innerHTML = dh;
-  var dayEls = days.querySelectorAll('i');
-
-  // Selos
+  all(document, '[data-qr]').forEach(function (el) { el.innerHTML = qrSvg(Number(el.getAttribute('data-qr'))); });
+  var cup = '<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e9e2f7"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f5f2fb" stroke="#d9cfee"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d9cfee" stroke-width="2"/></svg>';
+  all(document, '[data-cup]').forEach(function (el) { el.innerHTML = cup; });
   var star = '<svg viewBox="-1 -1 2 2"><path d="M0,-.95 L.22,-.3 .9,-.29 .36,.12 .56,.77 0,.38 -.56,.77 -.36,.12 -.9,-.29 -.22,-.3Z" fill="currentColor"/></svg>';
-  var sh = ''; for (var i = 0; i < 10; i++) sh += '<span class="st">' + star + '</span>'; $('stamps').innerHTML = sh;
-  var stEls = $('stamps').querySelectorAll('.st');
+  all(document, '[data-stamps]').forEach(function (el) { var h = ''; for (var i = 0; i < 10; i++) h += '<span class="st">' + star + '</span>'; el.innerHTML = h; });
+  var bars = [38, 52, 44, 61, 57, 72, 66, 80, 74, 92];
+  document.getElementById('chart').innerHTML = bars.map(function (h, i) { return '<i style="height:' + h + '%" data-grow="' + (1 + i * .08) + '"></i>'; }).join('');
+  all(document, '[data-type]').forEach(function (el) { el.textContent = ''; });
+  all(document, '[data-at]').forEach(function (el) { el.__base = el.style.transform || ''; });
 
-  // Confete
-  var cf = $('confetti'), colors = ['#a78bfa', '#c4b5fd', '#22c55e', '#f472b6', '#facc15', '#fff'], conf = [];
-  for (var k = 0; k < 34; k++) { var c = document.createElement('i'); c.style.background = colors[k % colors.length]; cf.appendChild(c);
-    conf.push({ el: c, x: 300 + (rnd() - .5) * 120, vx: (rnd() - .5) * 700, vy: -300 - rnd() * 420, r: rnd() * 720 }); }
+  var scenes = all(document, '.scene').map(function (s) {
+    return { el: s, a: Number(s.getAttribute('data-start')), b: Number(s.getAttribute('data-end')), step: Number(s.getAttribute('data-step') || 0) };
+  });
+  var stepBars = all(document, '#steps b');
 
-  function sceneAlpha(t, name) {
-    var a = S[name][0], b = S[name][1], f = .45;
-    return Math.min(clamp((t - a) / f + (a === 0 ? 1 : 0)), clamp((b - t) / f + (b === DURATION ? 1 : 0)));
+  function fx(p, kind) {
+    var e = ease(p), k = back(p);
+    return kind === 'pop' ? 'scale(' + (.86 + .14 * k) + ')' : kind === 'left' ? 'translateX(' + (1 - e) * -34 + 'px)'
+      : kind === 'right' ? 'translateX(' + (1 - e) * 34 + 'px)' : kind === 'fade' ? '' : 'translateY(' + (1 - e) * 26 + 'px)';
   }
+  function pressed(el, L) { var c = el.getAttribute('data-click'); return c !== null && L >= Number(c) && L < Number(c) + .22 ? ' scale(.94)' : ''; }
 
   window.render = function (t) {
-    $('grid').style.transform = 'translateY(' + (-(t * 6) % 56) + 'px)';
-    ['s1', 's2', 's3', 's4', 's7'].forEach(function (n) { var a = sceneAlpha(t, n); $(n).style.opacity = a; $(n).style.visibility = a > 0 ? 'visible' : 'hidden'; });
-
-    // 1
-    var p1 = t - S.s1[0];
-    set($('cup'), 1, 'translateY(' + (1 - back(p1 / .9)) * 60 + 'px) scale(' + (.85 + .15 * back(p1 / .9)) + ')');
-    var stm = $('steam').children; for (var i = 0; i < 3; i++) { var ph = (p1 * .9 + i * .33) % 1; stm[i].style.opacity = Math.sin(ph * Math.PI) * .9; stm[i].style.transform = 'translateY(' + (-ph * 14) + 'px)'; }
-    ['h1', 'h2', 'h3'].forEach(function (id, j) { var q = prog(p1, 1 + j * .45, 1.6 + j * .45); set($(id), q * (1 - prog(p1, 3.4, 4)), 'translateY(' + (-q * 30) + 'px) scale(' + back(q) + ')'); });
-    var cap1 = $('s1').querySelector('.cap'); set(cap1, ease(prog(p1, .3, 1.1)));
-
-    // 2
-    var p2 = t - S.s2[0], passed = Math.floor(prog(p2, .6, 3.4) * 24);
-    for (var d = 0; d < dayEls.length; d++) { var e = dayEls[d]; e.className = d === 2 ? 'visit' : (d > 2 && d <= 2 + passed ? 'past' : ''); }
-    $('awayN').textContent = Math.max(0, passed);
-    set($('away'), ease(prog(p2, .5, 1.1)), 'translate(-50%, ' + (1 - back(prog(p2, .5, 1.1))) * 30 + 'px)');
-    set($('s2').querySelector('.cap'), ease(prog(p2, .2, 1)));
-
-    // 3
-    var p3 = t - S.s3[0];
-    ['t1', 't2', 't3'].forEach(function (id, j) { var q = prog(p3, .2 + j * .25, .75 + j * .25); set($(id), clamp(q * 2), 'translateY(' + (1 - back(q)) * 80 + 'px) rotate(' + (1 - ease(q)) * (j - 1) * 14 + 'deg)'); });
-    set($('s3').querySelector('.cap'), ease(prog(p3, .1, .8)));
-
-    // 4–6: passo 1 (0–3,8), passo 2 (3,8–7,4), passo 3 (7,4–12,6)
-    var p4 = t - S.s4[0];
-    set($('phone'), 1, 'translateY(' + (1 - back(prog(p4, 0, .9))) * 120 + 'px)');
-    var step = p4 < 3.8 ? 1 : p4 < 7.4 ? 2 : 3;
-    ['c1', 'c2', 'c3'].forEach(function (id, j) {
-      var a = j + 1 === step ? 1 : 0, start = [0, 3.8, 7.4][j], end = [3.8, 7.4, 99][j];
-      var o = Math.min(ease(prog(p4, start + .1, start + .6)), 1 - ease(prog(p4, end - .3, end)));
-      var land = document.body.className === 'land';
-      $(id).style.position = 'absolute'; $(id).style.left = 0; $(id).style.right = 0; $(id).style.top = land ? '50%' : '0';
-      set($(id), a ? o : 0, 'translateY(calc(' + (land ? '-50%' : '0px') + ' + ' + (1 - o) * 24 + 'px))');
+    document.getElementById('grid').style.transform = 'translateY(' + (-(t * 6) % 56) + 'px)';
+    var curStep = 0, stepProg = 0;
+    scenes.forEach(function (s) {
+      var alpha = Math.min(clamp((t - s.a) / FADE + (s.a === 0 ? 1 : 0)), clamp((s.b - t) / FADE + (s.b === DURATION ? 1 : 0)));
+      s.el.style.opacity = alpha; s.el.style.visibility = alpha > 0 ? 'visible' : 'hidden';
+      if (s.step && t >= s.a && t < s.b) { curStep = s.step; stepProg = (t - s.a) / (s.b - s.a); }
+      if (alpha <= 0) return;
+      var L = t - s.a;
+      all(s.el, '[data-at]:not([data-type]):not([data-count])').forEach(function (el) {
+        var at = Number(el.getAttribute('data-at')), out = el.getAttribute('data-out');
+        var p = clamp((L - at) / .55), o = ease(p);
+        if (out !== null) o *= 1 - ease((L - Number(out)) / .3);
+        el.style.opacity = o;
+        el.style.transform = (el.__base + ' ' + fx(p, el.getAttribute('data-fx') || 'up') + pressed(el, L)).trim();
+      });
+      all(s.el, '[data-click]:not([data-at])').forEach(function (el) { el.style.transform = pressed(el, L).trim(); });
+      all(s.el, '[data-type]').forEach(function (el) {
+        var txt = el.getAttribute('data-type'), at = Number(el.getAttribute('data-at')), dur = Number(el.getAttribute('data-dur') || 1);
+        var n = Math.floor(clamp((L - at) / dur) * txt.length), typing = L >= at - .3 && L < at + dur + .4;
+        el.textContent = txt.slice(0, n) + (typing && Math.floor(L * 2.4) % 2 === 0 ? '|' : '');
+      });
+      all(s.el, '[data-count]').forEach(function (el) {
+        var to = Number(el.getAttribute('data-count')), at = Number(el.getAttribute('data-at')), dur = Number(el.getAttribute('data-dur') || 1);
+        el.textContent = num(to * ease((L - at) / dur));
+      });
+      all(s.el, '[data-on]').forEach(function (el) { el.classList.toggle('on', L >= Number(el.getAttribute('data-on'))); });
+      all(s.el, '[data-show]').forEach(function (el) { var h = el.getAttribute('data-hide'); el.style.display = L >= Number(el.getAttribute('data-show')) && (h === null || L < Number(h)) ? '' : 'none'; });
+      all(s.el, '[data-hide]:not([data-show])').forEach(function (el) { el.style.display = L < Number(el.getAttribute('data-hide')) ? '' : 'none'; });
+      all(s.el, '[data-stamps]').forEach(function (el) {
+        var n = Number(el.getAttribute('data-stamps')), plus = el.getAttribute('data-plus');
+        var added = plus !== null && L >= Number(plus), filled = n + (added ? 1 : 0);
+        all(el, '.st').forEach(function (st, i) {
+          st.classList.toggle('on', i < filled);
+          st.style.transform = added && i === n ? 'scale(' + (.4 + .6 * back((L - Number(plus)) / .35)) + ')' : '';
+        });
+      });
+      all(s.el, '[data-scan]').forEach(function (el) {
+        var r = el.getAttribute('data-scan').split(' ').map(Number), p = clamp((L - r[0]) / (r[1] - r[0]));
+        el.style.top = (6 + Math.abs(Math.sin(p * Math.PI * 2)) * 140) + 'px'; el.style.opacity = L >= r[0] && L <= r[1] ? 1 : 0;
+      });
+      all(s.el, '[data-grow]').forEach(function (el) { el.style.transform = 'scaleY(' + ease((L - Number(el.getAttribute('data-grow'))) / .8) + ')'; });
     });
-    // câmera
-    var scanP = prog(p4, .8, 2.6);
-    $('scan').style.top = (12 + Math.abs(Math.sin(scanP * Math.PI * 2)) * 240) + 'px';
-    $('scan').style.opacity = scanP > 0 && p4 < 2.7 ? 1 : 0;
-    set($('ok'), ease(prog(p4, 2.7, 3.1)), 'translateX(-50%) scale(' + (.8 + .2 * back(prog(p4, 2.7, 3.1))) + ')');
-    $('camView').style.opacity = 1 - ease(prog(p4, 3.6, 4.1));
-    // carteira
-    var wv = ease(prog(p4, 3.6, 4.1)); $('walletView').style.opacity = wv;
-    set($('pass'), 1, 'translateY(' + (1 - back(prog(p4, 4.1, 5))) * 420 + 'px)');
-    var tb = prog(p4, 5.2, 5.7); set($('toastB'), ease(tb) * (1 - ease(prog(p4, 7, 7.4))), 'translateY(' + (1 - back(tb)) * 20 + 'px)');
-    // selos: chegam a 9 aos poucos e o 10º libera o prêmio
-    var filled = p4 < 7.6 ? 0 : Math.min(10, 1 + Math.floor((p4 - 7.6) / (3 / 9)));
-    for (var s = 0; s < 10; s++) {
-      var on = s < filled; stEls[s].className = 'st' + (on ? ' on' : '');
-      var since = p4 - (7.6 + (s < 9 ? s * (3 / 9) : 3));
-      stEls[s].style.transform = on ? 'scale(' + (since < .35 ? back(since / .35) : 1) + ')' : 'scale(1)';
-    }
-    $('count').textContent = filled + ' de 10 selos';
-    $('bar').style.width = filled * 10 + '%';
-    // "+1 selo" aparece com o primeiro selo, dá um pulinho a cada novo selo e some antes do prêmio
-    var lastStamp = 7.6 + Math.max(0, filled - 1) * (3 / 9);
-    var bump = 1 + .06 * Math.sin(clamp((p4 - lastStamp) / .3) * Math.PI);
-    var tA = Math.min(ease(prog(p4, 7.6, 8)), 1 - ease(prog(p4, 10.6, 10.9)));
-    set($('toastA'), tA, 'translateY(' + (1 - tA) * 16 + 'px) scale(' + bump + ')');
-    var nq = prog(p4, 10.9, 11.4); set($('notif'), ease(nq), 'translateY(' + (1 - back(nq)) * -70 + 'px)');
-    var ct = p4 - 10.9;
-    conf.forEach(function (c) { if (ct < 0) { c.el.style.opacity = 0; return; }
-      c.el.style.opacity = 1 - clamp((ct - 1.1) / .5);
-      c.el.style.transform = 'translate(' + (c.x + c.vx * ct) + 'px,' + (260 + c.vy * ct + 900 * ct * ct) + 'px) rotate(' + (c.r + ct * 540) + 'deg)'; });
-
-    // 7
-    var p7 = t - S.s7[0];
-    set($('logo'), ease(prog(p7, .1, .7)), 'translateY(' + (1 - back(prog(p7, .1, .7))) * 30 + 'px)');
-    set($('o1'), ease(prog(p7, .4, 1.1)), 'translateY(' + (1 - ease(prog(p7, .4, 1.1))) * 30 + 'px)');
-    set($('o2'), ease(prog(p7, .8, 1.5)));
-    set($('o3'), ease(prog(p7, 1.2, 1.8)), 'scale(' + (.8 + .2 * back(prog(p7, 1.2, 1.8))) * (1 + Math.sin(Math.max(0, p7 - 2) * 3) * .02) + ')');
+    // Barra de passos: visível só durante os passos 1–5
+    var steps = document.getElementById('steps');
+    steps.style.opacity = Math.min(clamp((t - 11.55) / FADE), clamp((49.45 - t) / FADE));
+    stepBars.forEach(function (b, i) { b.style.width = (i + 1 < curStep || t >= 49 ? 100 : i + 1 === curStep ? stepProg * 100 : 0) + '%'; });
   };
   window.DURATION = DURATION;
   window.render(0);
