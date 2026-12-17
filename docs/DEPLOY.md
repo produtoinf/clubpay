@@ -12,6 +12,18 @@ O repositório já traz os arquivos de configuração:
 > **Por que não GitHub Pages?** O Pages hospeda apenas arquivos estáticos. O ClubPay precisa de um servidor
 > em execução (login, banco de dados e as chamadas que o iPhone e a Google Wallet fazem para atualizar os cartões).
 
+## Página de apresentação no GitHub Pages
+
+O branch `gh-pages` contém a versão estática da página inicial (sem cadastro, painel ou carteiras).
+Para atualizá-la depois de mudar o visual:
+
+```bash
+npm run build:pages
+```
+
+e publique o conteúdo de `dist-pages/` no branch `gh-pages`. Quando o app estiver publicado num servidor,
+gere com `APP_URL=https://seu-app npm run build:pages` para o botão “Começar agora” levar ao cadastro real.
+
 ## Qual escolher
 
 | | Render | Fly.io |

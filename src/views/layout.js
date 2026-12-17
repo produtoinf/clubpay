@@ -7,11 +7,11 @@ const { html, raw } = require('./html');
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 const assetVersion = {};
-const asset = (name) => {
+const asset = (name, base = '/static/') => {
   if (!assetVersion[name]) {
     assetVersion[name] = crypto.createHash('sha256').update(fs.readFileSync(path.join(PUBLIC_DIR, name))).digest('hex').slice(0, 10);
   }
-  return `/static/${name}?v=${assetVersion[name]}`;
+  return `${base}${name}?v=${assetVersion[name]}`;
 };
 
 const logoMark = html`<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -22,7 +22,7 @@ const logoMark = html`<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="tr
 
 const brand = html`<span class="brand">${logoMark}<span>ClubPay</span></span>`;
 
-function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.' } = {}) {
+function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -31,10 +31,10 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#1e1b4b">
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<script src="${asset('js-flag.js')}"></script>
-<link rel="stylesheet" href="${asset('app.css')}">
-<script src="${asset('app.js')}" defer></script>
+<link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
+<script src="${asset('js-flag.js', assetBase)}"></script>
+<link rel="stylesheet" href="${asset('app.css', assetBase)}">
+<script src="${asset('app.js', assetBase)}" defer></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
@@ -44,22 +44,28 @@ const flashBox = (flash) => flash
   ? html`<div class="flash flash-${flash.type || 'ok'}" role="${flash.type === 'error' ? 'alert' : 'status'}">${flash.message}</div>`
   : '';
 
-/** Layout das páginas públicas (site, cadastro, login). */
-function publicPage(title, body, { user = null, bodyClass = 'site' } = {}) {
-  return html`${head(title, { bodyClass })}
+/**
+ * Layout das páginas públicas (site, cadastro, login).
+ * staticSite: versão estática para o GitHub Pages (caminhos relativos e sem login/cadastro).
+ */
+function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro' } = {}) {
+  const home = staticSite ? './' : '/';
+  const sec = (id) => (staticSite ? `#${id}` : `/#${id}`);
+  return html`${head(title, { bodyClass, assetBase: staticSite ? './static/' : '/static/' })}
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="container nav">
-    <a href="/" aria-label="ClubPay — página inicial">${brand}</a>
+    <a href="${home}" aria-label="ClubPay — página inicial">${brand}</a>
     <nav aria-label="Principal" class="nav-links">
-      <a href="/#como-funciona">Como funciona</a>
-      <a href="/#recursos">Recursos</a>
-      <a href="/#carteiras">Carteiras</a>
-      <a href="/#seguranca">Segurança</a>
+      <a href="${sec('como-funciona')}">Como funciona</a>
+      <a href="${sec('recursos')}">Recursos</a>
+      <a href="${sec('carteiras')}">Carteiras</a>
+      <a href="${sec('seguranca')}">Segurança</a>
     </nav>
     <div class="nav-actions">
       ${user ? html`<a class="btn btn-primary btn-sm" href="/app">Abrir painel</a>`
-        : html`<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a><a class="btn btn-primary btn-sm" href="/cadastro">Começar agora</a>`}
+        : staticSite ? html`<a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`
+        : html`<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a><a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`}
     </div>
   </div>
 </header>

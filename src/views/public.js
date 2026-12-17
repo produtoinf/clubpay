@@ -5,7 +5,12 @@ const { csrfField, passCard, iphoneMockup, androidMockup } = require('./componen
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
 
-function landing({ user }) {
+/**
+ * Página inicial. Com staticSite (GitHub Pages), o botão leva a `appUrl` se houver um app publicado;
+ * sem ele, leva à seção "Em breve", porque o cadastro precisa do servidor do ClubPay.
+ */
+function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '' } = {}) {
+  const cta = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : '#em-breve') : '/cadastro';
   const pass = (p) => passCard({ ...demo, ...p });
   const phone = iphoneMockup(html`<div class="wallet-stack">
       <div class="stack-peek peek-1" aria-hidden="true"></div>
@@ -34,7 +39,7 @@ function landing({ user }) {
       <h1 id="hero-title" class="reveal">Cadastre-se no <span class="grad">ClubPay</span></h1>
       <p class="lead reveal">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
       <div class="hero-cta reveal">
-        <a class="btn btn-primary btn-lg" href="${user ? '/app' : '/cadastro'}">Começar agora</a>
+        <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
         <a class="btn btn-ghost btn-lg" href="#como-funciona">Ver como funciona</a>
       </div>
       <ul class="hero-points reveal" aria-label="Destaques">
@@ -105,13 +110,17 @@ function landing({ user }) {
   </div>
 </section>
 
-<section class="section cta-final">
+<section class="section cta-final" id="em-breve">
   <div class="container reveal">
     <h2>Pronto para fidelizar seus clientes?</h2>
+    ${staticSite && !appUrl ? html`
+    <p class="lead">O cadastro de empresas abre em breve. Esta página é uma apresentação: o ClubPay precisa de um servidor para funcionar.</p>
+    ${repoUrl ? html`<a class="btn btn-primary btn-lg" href="${repoUrl}">Ver o projeto no GitHub</a>` : ''}`
+    : html`
     <p class="lead">Configure seu programa hoje e comece a emitir cartões digitais.</p>
-    <a class="btn btn-primary btn-lg" href="${user ? '/app' : '/cadastro'}">Começar agora</a>
+    <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>`}
   </div>
-</section>`, { user });
+</section>`, { user, staticSite, ctaHref: cta });
 }
 
 function authShell(title, subtitle, inner, flash) {

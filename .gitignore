@@ -7,3 +7,4 @@ secrets/
 *.cer
 google-service-account*.json
 *.log
+dist-pages/
