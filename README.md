@@ -148,14 +148,14 @@ Dockerfile, render.yaml, fly.toml   publicação
 
 ## Vídeo de apresentação
 
-A página inicial mostra um vídeo explicativo original para donos de negócio (cerca de 1min10, com narração,
+A página inicial mostra um vídeo explicativo original para donos de negócio (cerca de 1min15, com narração,
 efeitos sonoros e música), em `public/video/`: `clubpay-demo.mp4` (paisagem, usado no site) e
 `clubpay-demo-vertical.mp4` (720×1280, para Reels e Stories). No site ele começa mudo (regra dos navegadores)
 e o botão **Assistir com narração** recomeça com som.
 
 - `video/clubpay-video.html`: a animação, gravada quadro a quadro com `npm run video`.
 - `video/narracao.json`: o texto de cada cena. `video/narrate.py` gera `video/narracao/s1.wav … s9.wav`
-  (voz Piper offline, ou ElevenLabs com `ELEVENLABS_API_KEY`); também dá para gravar sua própria voz nesses arquivos.
+  (a versão publicada usa a voz Raquel da ElevenLabs; também funciona com a voz Piper offline); também dá para gravar sua própria voz nesses arquivos.
 - `video/audio.py`: sintetiza cliques, digitação, notificações e música, e mistura com a narração.
   Antes de gravar, a duração de cada cena é ajustada à fala.
 
