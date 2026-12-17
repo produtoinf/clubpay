@@ -665,3 +665,17 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .video-frame summary { cursor: pointer; font-weight: 600; color: var(--ink-2); text-align: center; }
 .video-frame details p { margin-top: 10px; line-height: 1.6; }
 @media (max-width: 560px) { .demo-video { border-radius: 18px; } }
+
+/* Vídeo + explicação lado a lado */
+.video-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+.video-split .video-frame { max-width: none; margin: 0; }
+.video-explain h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.12; letter-spacing: -.03em; margin-bottom: 12px; }
+.video-explain > .muted { margin-bottom: 20px; }
+.how-list { list-style: none; padding: 0; margin: 0 0 26px; counter-reset: how; display: grid; gap: 14px; }
+.how-list li { counter-increment: how; display: grid; grid-template-columns: 34px 1fr; column-gap: 14px; align-items: start; }
+.how-list li::before { content: counter(how); grid-row: span 2; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  font: 800 .95rem/1 var(--font-display); color: #fff; background: linear-gradient(135deg, var(--brand), var(--violet)); box-shadow: 0 6px 16px -6px rgba(109, 40, 217, .6); }
+.how-list b { font-family: var(--font-display); font-weight: 750; color: var(--ink); line-height: 1.3; }
+.how-list span { color: var(--muted); font-size: .93rem; line-height: 1.5; margin-top: 2px; }
+.video-split figcaption { text-align: left; }
+@media (max-width: 1000px) { .video-split { grid-template-columns: 1fr; } .video-explain { order: -1; max-width: 640px; margin-inline: auto; } }

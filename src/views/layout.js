@@ -140,4 +140,4 @@ function customerPage(title, body, program, { bodyClass = 'customer' } = {}) {
 </body></html>`;
 }
 
-module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor };
+module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor, asset };

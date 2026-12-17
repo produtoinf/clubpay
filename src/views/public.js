@@ -1,6 +1,6 @@
 'use strict';
 const { html } = require('./html');
-const { publicPage, flashBox } = require('./layout');
+const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard, iphoneMockup, androidMockup, appMockup, walletStampPass } = require('./components');
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
@@ -53,17 +53,14 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
 </section>
 
 <section id="video" class="section video-section" aria-labelledby="video-title">
-  <div class="container">
-    <header class="section-head center reveal"><p class="eyebrow">Veja em ação</p>
-      <h2 id="video-title">Como o ClubPay funciona no seu negócio</h2>
-      <p class="muted">Em 1 minuto: monte o programa, convide clientes pelo QR no balcão, registre compras no caixa e acompanhe tudo no painel.</p></header>
+  <div class="container video-split">
     <figure class="video-frame reveal">
       <video class="demo-video" data-autoplay muted loop playsinline controls preload="metadata" width="1280" height="720"
-        poster="${base}video/clubpay-demo-poster.jpg" aria-describedby="video-desc">
-        <source src="${base}video/clubpay-demo.mp4" type="video/mp4">
+        poster="${asset('video/clubpay-demo-poster.jpg', base)}" aria-describedby="video-desc">
+        <source src="${asset('video/clubpay-demo.mp4', base)}" type="video/mp4">
       </video>
       <figcaption>
-        <details id="video-desc"><summary>Descrição do vídeo (sem áudio)</summary>
+        <details id="video-desc"><summary>Descrição completa do vídeo (sem áudio)</summary>
           <p>Guia para donos de negócio em 5 passos. O problema: o cartão de papel se perde e o cliente esquece de voltar.
           Passo 1: no painel, você define nome, logo, cores e a regra (por exemplo, 1 compra = 1 selo; 10 selos = 1 café grátis).
           Passo 2: o cliente lê o QR no balcão, faz um cadastro rápido e guarda o cartão na Apple Wallet ou Google Wallet, sem baixar aplicativo.
@@ -74,6 +71,19 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
         </details>
       </figcaption>
     </figure>
+    <div class="video-explain reveal" style="--d:120ms">
+      <p class="eyebrow">Veja em ação</p>
+      <h2 id="video-title">Como o ClubPay funciona no seu negócio</h2>
+      <p class="muted">Seu cartão fidelidade passa a viver no celular do cliente. Você configura uma vez e o resto acontece no balcão.</p>
+      <ol class="how-list">
+        <li><b>Monte o programa</b><span>Nome, logo, cores e a regra. Ex.: 10 selos = 1 café grátis.</span></li>
+        <li><b>Deixe o QR no balcão</b><span>O cliente lê com a câmera e guarda o cartão na Apple Wallet ou Google Wallet.</span></li>
+        <li><b>Registre a compra no caixa</b><span>A equipe lê o cartão e o selo aparece no celular do cliente na hora.</span></li>
+        <li><b>Entregue o prêmio com segurança</b><span>O resgate usa um código de uso único, confirmado pelo atendente.</span></li>
+        <li><b>Acompanhe e chame de volta</b><span>Veja clientes e resgates no painel e envie avisos a quem aceitou receber.</span></li>
+      </ol>
+      <a class="btn btn-primary" href="${cta}">Começar agora <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
