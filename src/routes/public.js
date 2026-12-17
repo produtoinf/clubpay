@@ -1,0 +1,83 @@
+'use strict';
+const express = require('express');
+const dbm = require('../db');
+const sec = require('../security');
+const loyalty = require('../services/loyalty');
+const views = require('../views/public');
+
+const router = express.Router();
+
+const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Muitas tentativas de login. Aguarde 15 minutos.' });
+const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: 'Muitos cadastros a partir deste endereço. Tente mais tarde.' });
+
+router.get('/', (req, res) => res.send(String(views.landing({ user: req.user }))));
+
+router.get('/cadastro', (req, res) => {
+  if (req.user) return res.redirect('/app');
+  res.send(String(views.signup(res)));
+});
+
+router.post('/cadastro', signupLimiter, sec.verifyCsrf, (req, res, next) => {
+  const b = req.body || {};
+  try {
+    if (!b.accept) throw new loyalty.DomainError('É necessário aceitar os termos de uso.');
+    const { companyId, userId } = loyalty.createCompany({
+      companyName: b.company_name, ownerName: b.owner_name, email: b.email, password: b.password,
+    });
+    const user = dbm.get().prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    sec.audit(req, 'company.created', 'company', companyId, { email: user.email }, companyId);
+    sec.createSession(res, user, req);
+    res.flash('ok', 'Conta criada! Configure seu programa de fidelidade.');
+    res.redirect('/app/programa');
+  } catch (e) {
+    if (!e.expose) return next(e);
+    res.status(400).send(String(views.signup(res, { values: b, error: e.message })));
+  }
+});
+
+router.get('/entrar', (req, res) => {
+  if (req.user) return res.redirect('/app');
+  res.send(String(views.login(res, { next: safeNext(req.query.next) })));
+});
+
+router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
+  const db = dbm.get();
+  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 254);
+  const password = String(req.body.password || '');
+  const next = safeNext(req.body.next);
+  const user = db.prepare(`SELECT u.*, c.status AS company_status FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = ?`).get(email);
+  const fail = (msg = 'E-mail ou senha incorretos.') => res.status(401).send(String(views.login(res, { email, error: msg, next })));
+
+  if (!user) { sec.verifyPassword(password, sec.DUMMY_HASH); return fail(); }
+  if (user.locked_until && new Date(user.locked_until + 'Z') > new Date()) {
+    return fail('Conta bloqueada temporariamente após várias tentativas. Tente novamente em 15 minutos.');
+  }
+  if (!sec.verifyPassword(password, user.password_hash)) {
+    const attempts = user.failed_logins + 1;
+    db.prepare(`UPDATE users SET failed_logins = ?, locked_until = CASE WHEN ? >= 5 THEN datetime('now','+15 minutes') ELSE locked_until END WHERE id = ?`)
+      .run(attempts >= 5 ? 0 : attempts, attempts, user.id);
+    sec.audit(req, attempts >= 5 ? 'auth.locked' : 'auth.failed', 'user', user.id, null, user.company_id);
+    return fail();
+  }
+  if (!user.active || user.company_status !== 'active') return fail('Acesso desativado. Fale com o administrador da empresa.');
+  db.prepare(`UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = datetime('now') WHERE id = ?`).run(user.id);
+  // remove sessões expiradas do usuário
+  db.prepare('DELETE FROM sessions WHERE user_id = ? AND expires_at < ?').run(user.id, Date.now());
+  sec.createSession(res, user, req);
+  sec.audit(req, 'auth.login', 'user', user.id, null, user.company_id);
+  res.redirect(next || '/app');
+});
+
+router.post('/sair', sec.verifyCsrf, (req, res) => {
+  if (req.user) sec.audit(req, 'auth.logout', 'user', req.user.id);
+  sec.destroySession(req, res);
+  res.redirect('/');
+});
+
+/** Só permite redirecionar para caminhos internos do painel. */
+function safeNext(v) {
+  const s = String(v || '');
+  return /^\/app(\/[\w\-/?=&%.]*)?$/.test(s) ? s : '';
+}
+
+module.exports = router;

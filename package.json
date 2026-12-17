@@ -1,0 +1,21 @@
+{
+  "name": "clubpay",
+  "version": "1.0.0",
+  "description": "ClubPay — SaaS de cartões de fidelidade digitais (Apple Wallet e Google Wallet)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.22.3",
+    "node-forge": "^1.4.5",
+    "qrcode": "^1.5.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  }
+}

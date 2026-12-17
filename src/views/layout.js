@@ -1,0 +1,124 @@
+'use strict';
+const { html, raw } = require('./html');
+
+const logoMark = html`<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <rect x="2" y="6" width="28" height="20" rx="6" fill="currentColor" opacity=".18"/>
+  <rect x="5" y="3" width="22" height="20" rx="5" fill="currentColor"/>
+  <circle cx="16" cy="13" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/>
+</svg>`;
+
+const brand = html`<span class="brand">${logoMark}<span>ClubPay</span></span>`;
+
+function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.' } = {}) {
+  return html`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
+<meta name="description" content="${description}">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/js-flag.js"></script>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body class="${bodyClass}">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
+}
+
+const flashBox = (flash) => flash
+  ? html`<div class="flash flash-${flash.type || 'ok'}" role="${flash.type === 'error' ? 'alert' : 'status'}">${flash.message}</div>`
+  : '';
+
+/** Layout das páginas públicas (site, cadastro, login). */
+function publicPage(title, body, { user = null, bodyClass = 'site' } = {}) {
+  return html`${head(title, { bodyClass })}
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+<header class="site-header">
+  <div class="container nav">
+    <a href="/" aria-label="ClubPay — página inicial">${brand}</a>
+    <nav aria-label="Principal" class="nav-links">
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/#recursos">Recursos</a>
+      <a href="/#carteiras">Carteiras</a>
+      <a href="/#seguranca">Segurança</a>
+    </nav>
+    <div class="nav-actions">
+      ${user ? html`<a class="btn btn-primary btn-sm" href="/app">Abrir painel</a>`
+        : html`<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a><a class="btn btn-primary btn-sm" href="/cadastro">Começar agora</a>`}
+    </div>
+  </div>
+</header>
+<main id="conteudo">${body}</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>${brand}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
+    <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
+      O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
+  </div>
+</footer>
+</body></html>`;
+}
+
+const NAV = [
+  { href: '/app', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10', perm: null },
+  { href: '/app/caixa', label: 'Caixa', icon: 'M4 7h16v12H4zM4 11h16M8 15h3', perm: ['transactions.earn', 'transactions.redeem'] },
+  { href: '/app/clientes', label: 'Clientes', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6z', perm: ['customers.view'] },
+  { href: '/app/programa', label: 'Programa', icon: 'M4 6h16v12H4zM8 10h8M8 14h5', perm: ['program.edit'] },
+  { href: '/app/recompensas', label: 'Recompensas', icon: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z', perm: ['program.edit'] },
+  { href: '/app/campanhas', label: 'Campanhas', icon: 'M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 010 6', perm: ['notifications.send'] },
+  { href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
+  { href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
+  { href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
+  { href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
+];
+
+const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Layout do painel administrativo. */
+function appPage(req, res, title, body, { active = '' } = {}) {
+  const user = req.user;
+  const items = NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
+  return html`${head(title, { bodyClass: 'app' })}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
+    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${brand}</a></div>
+    <div class="tenant"><span class="tenant-label">Empresa</span><strong>${user.company.name}</strong></div>
+    <nav><ul>
+      ${items.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
+    </ul></nav>
+    <div class="sidebar-foot">
+      <div class="me"><span class="avatar" aria-hidden="true">${user.name.slice(0, 1).toUpperCase()}</span>
+        <span><strong>${user.name}</strong><small>${user.email}</small></span></div>
+      <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
+        <button class="btn btn-ghost btn-sm btn-block" type="submit">Sair</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
+        ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
+      <h1>${title}</h1>
+      <a class="btn btn-ghost btn-sm" href="/c/${user.company.slug}" target="_blank" rel="noopener">Página de cadastro do cliente ↗</a>
+    </header>
+    <main id="conteudo" class="content">
+      ${flashBox(res.locals.flash)}
+      ${body}
+    </main>
+  </div>
+</div>
+</body></html>`;
+}
+
+/** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
+function customerPage(title, body, program) {
+  return html`${head(title, { bodyClass: 'customer' })}
+<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#1e1b4b'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#c7d2fe'}">
+  ${body}
+</main>
+<footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>
+</body></html>`;
+}
+
+module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, logoMark };
