@@ -14,14 +14,17 @@ O repositório já traz os arquivos de configuração:
 
 ## Página de apresentação no GitHub Pages
 
-O branch `gh-pages` contém a versão estática da página inicial (sem cadastro, painel ou carteiras).
-Para atualizá-la depois de mudar o visual:
+O `index.html` na raiz do repositório é a versão estática da página inicial (sem cadastro, painel ou carteiras),
+publicada pelo GitHub Pages com a fonte **main / (root)**. O arquivo `.nojekyll` faz o Pages publicar esse
+`index.html` em vez de transformar o README em página.
+
+Depois de mudar o visual (CSS, JS ou textos da página inicial), gere de novo e faça commit:
 
 ```bash
 npm run build:pages
 ```
 
-e publique o conteúdo de `dist-pages/` no branch `gh-pages`. Quando o app estiver publicado num servidor,
+O `npm test` falha se o `index.html` estiver desatualizado. Quando o app estiver publicado num servidor,
 gere com `APP_URL=https://seu-app npm run build:pages` para o botão “Começar agora” levar ao cadastro real.
 
 ## Qual escolher

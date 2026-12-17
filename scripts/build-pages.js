@@ -1,7 +1,8 @@
 'use strict';
 /**
  * Gera a versão estática da página inicial para o GitHub Pages.
- *   node scripts/build-pages.js [pasta-de-saída]
+ *   node scripts/build-pages.js           -> index.html na raiz do repositório (Pages publicando o branch main)
+ *   node scripts/build-pages.js <pasta>   -> site completo numa pasta (index.html + static/), p. ex. para o branch gh-pages
  * Variáveis opcionais:
  *   APP_URL   endereço do ClubPay publicado num servidor; o botão "Começar agora" passa a levar ao cadastro
  *   REPO_URL  link do repositório exibido na seção "Em breve"
@@ -11,18 +12,27 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { landing } = require('../src/views/public');
 
-const out = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist-pages'));
-const publicDir = path.join(__dirname, '..', 'public');
-
-fs.mkdirSync(path.join(out, 'static'), { recursive: true });
-const page = landing({
+const root = path.join(__dirname, '..');
+const publicDir = path.join(root, 'public');
+const outArg = process.argv[2];
+const opts = {
   staticSite: true,
   appUrl: process.env.APP_URL || '',
   repoUrl: process.env.REPO_URL || 'https://github.com/produtoinf/clubpay',
-});
-fs.writeFileSync(path.join(out, 'index.html'), String(page));
-for (const f of ['app.css', 'app.js', 'js-flag.js', 'favicon.svg']) {
-  fs.copyFileSync(path.join(publicDir, f), path.join(out, 'static', f));
+};
+
+if (outArg) {
+  const out = path.resolve(outArg);
+  fs.mkdirSync(path.join(out, 'static'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'index.html'), String(landing(opts)));
+  for (const f of ['app.css', 'app.js', 'js-flag.js', 'favicon.svg']) {
+    fs.copyFileSync(path.join(publicDir, f), path.join(out, 'static', f));
+  }
+  fs.writeFileSync(path.join(out, '.nojekyll'), '');
+  console.log(`Página estática gerada em ${out}`);
+} else {
+  // Na raiz: reaproveita public/ como pasta de arquivos estáticos
+  fs.writeFileSync(path.join(root, 'index.html'), String(landing({ ...opts, assetBase: './public/' })));
+  fs.writeFileSync(path.join(root, '.nojekyll'), ''); // sem Jekyll: o Pages publica o index.html em vez do README
+  console.log('Página estática gerada em index.html (raiz). Faça commit de index.html e .nojekyll.');
 }
-fs.writeFileSync(path.join(out, '.nojekyll'), ''); // publica os arquivos como estão, sem processamento do Jekyll
-console.log(`Página estática gerada em ${out}`);

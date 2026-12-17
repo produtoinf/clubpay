@@ -48,10 +48,10 @@ const flashBox = (flash) => flash
  * Layout das páginas públicas (site, cadastro, login).
  * staticSite: versão estática para o GitHub Pages (caminhos relativos e sem login/cadastro).
  */
-function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro' } = {}) {
+function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null } = {}) {
   const home = staticSite ? './' : '/';
   const sec = (id) => (staticSite ? `#${id}` : `/#${id}`);
-  return html`${head(title, { bodyClass, assetBase: staticSite ? './static/' : '/static/' })}
+  return html`${head(title, { bodyClass, assetBase: assetBase || (staticSite ? './static/' : '/static/') })}
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="container nav">

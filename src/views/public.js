@@ -9,7 +9,7 @@ const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', m
  * Página inicial. Com staticSite (GitHub Pages), o botão leva a `appUrl` se houver um app publicado;
  * sem ele, leva à seção "Em breve", porque o cadastro precisa do servidor do ClubPay.
  */
-function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '' } = {}) {
+function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', assetBase = null } = {}) {
   const cta = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : '#em-breve') : '/cadastro';
   const pass = (p) => passCard({ ...demo, ...p });
   const phone = iphoneMockup(html`<div class="wallet-stack">
@@ -120,7 +120,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '' } 
     <p class="lead">Configure seu programa hoje e comece a emitir cartões digitais.</p>
     <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>`}
   </div>
-</section>`, { user, staticSite, ctaHref: cta });
+</section>`, { user, staticSite, ctaHref: cta, assetBase });
 }
 
 function authShell(title, subtitle, inner, flash) {
