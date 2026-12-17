@@ -36,6 +36,26 @@
     update();
   }
 
+  // ---------- Cabeçalho: estado "rolado" e link da seção atual ----------
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var setScrolled = function () { header.classList.toggle('is-scrolled', window.scrollY > 16); };
+    window.addEventListener('scroll', setScrolled, { passive: true });
+    setScrolled();
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href*="#"]'));
+    if (navLinks.length && 'IntersectionObserver' in window) {
+      var byId = {};
+      navLinks.forEach(function (a) { byId[a.getAttribute('href').split('#')[1]] = a; });
+      var no = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          navLinks.forEach(function (a) { a.classList.toggle('is-current', a === byId[e.target.id]); });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) no.observe(el); });
+    }
+  }
+
   // ---------- Indicador da seção atual ----------
   var dots = $$('[data-dot]');
   if (dots.length && 'IntersectionObserver' in window) {
