@@ -1,7 +1,7 @@
 'use strict';
 const { html } = require('./html');
 const { publicPage, flashBox } = require('./layout');
-const { csrfField, passCard, iphoneMockup, androidMockup, appMockup } = require('./components');
+const { csrfField, passCard, iphoneMockup, androidMockup, appMockup, walletStampPass } = require('./components');
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
 
@@ -83,12 +83,12 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <p class="muted">Prévias ilustrativas. O visual final é desenhado por cada carteira digital a partir dos dados do seu programa.</p></header>
     <div class="wallet-demo">
       <div class="reveal">
-        ${iphoneMockup(html`<div class="wallet-stack single">${pass({ bg: '#0f766e', fg: '#ffffff', label: '#ccfbf1', programName: 'Clube Verde', companyName: 'Empório Verde', points: 1240, nextLabel: 'RECOMPENSAS', nextValue: '2 disponíveis', serial: 'P3M8WQ2KX7HD' })}</div>`, { label: 'Ilustração: cartão de fidelidade em um iPhone, no estilo Apple Wallet' })}
+        ${iphoneMockup(html`<div class="wallet-stack single">${walletStampPass()}</div>`, { label: 'Ilustração: cartão de selos Café Premium (4 de 5 selos) em um iPhone, no estilo Apple Wallet' })}
         <h3 class="demo-title">Apple Wallet</h3>
         <p class="muted small">Passe assinado com o certificado da sua conta Apple Developer, atualizado por notificação push.</p>
       </div>
       <div class="reveal" style="--d:120ms">
-        ${androidMockup({ ...demo, programName: 'Clube Verde', companyName: 'Empório Verde', points: 1240, bg: '#0f766e' })}
+        ${androidMockup({ programName: 'Café Premium', companyName: 'Café Premium', memberName: 'Charles Souza', points: 4, bg: '#3b1784', unit: { title: 'Selos' } })}
         <h3 class="demo-title">Google Wallet</h3>
         <p class="muted small">Cartão emitido pela Google Wallet API, com saldo e mensagens atualizados automaticamente.</p>
       </div>

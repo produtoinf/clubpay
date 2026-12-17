@@ -570,3 +570,23 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .mode-opt span { display: grid; gap: 2px; }
 .mode-opt small { color: var(--muted, #6b6785); font-size: .82rem; line-height: 1.35; }
 @media (max-width: 560px) { .mode-pick { grid-template-columns: 1fr; } }
+
+/* ---------- Passe de selos na carteira (landing) ---------- */
+.wpass { border-radius: 18px; overflow: hidden; color: #fff; font-family: var(--font); position: relative;
+  background: radial-gradient(90% 60% at 100% 0%, rgba(167, 139, 250, .45), transparent 60%), linear-gradient(165deg, #3b1784, #1e0b4b 70%);
+  box-shadow: 0 18px 40px -18px rgba(46, 16, 101, .7); padding: 16px 16px 18px; }
+.wpass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .1), transparent 35%); pointer-events: none; }
+.wpass-card { padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.wpass { text-align: left; }
+.wpass .cp-stamps .st { border-color: #8b5cf6; }
+.wpass .cp-stamps .st.on { border-color: #fff; }
+.wpass-fields > div { min-width: 0; }
+.wpass-fields .pass-label { letter-spacing: .04em; white-space: nowrap; }
+.wpass-fields > div:first-child { flex: none; }
+.wpass-fields .pass-value { white-space: nowrap; }
+.wpass-fields .pass-value.small { white-space: normal; }
+.wpass-fields { display: flex; justify-content: space-between; gap: 12px; padding: 12px 2px 4px; --pass-label: #c4b5fd; }
+.wpass-fields .ta-r { text-align: right; }
+.wpass-fields .pass-value { font-size: 15px; font-weight: 600; }
+.wpass-fields .pass-value.small { font-size: 12.5px; font-weight: 500; opacity: .92; }
+.wpass .pass-qr { margin-top: 12px; }

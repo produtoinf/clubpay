@@ -102,12 +102,41 @@ const ICONS = {
 };
 const star = html`<svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0,-.95 L.22,-.3 .9,-.29 .36,.12 .56,.77 0,.38 -.56,.77 -.36,.12 -.9,-.29 -.22,-.3Z" fill="currentColor"/></svg>`;
 
+const cupAvatar = html`<span class="cp-avatar"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e9e2f7"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f5f2fb" stroke="#d9cfee"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d9cfee" stroke-width="2"/></svg></span>`;
+
+/** Cabeçalho + cartela de selos (usado no mockup do app e no passe da carteira). */
+function stampCardInner({ program, stamps, total }) {
+  const pct = Math.round((stamps / total) * 100);
+  return html`<div class="cp-card-head">
+          ${cupAvatar}
+          <span class="cp-card-title"><b>${program}</b><small>Cartão Fidelidade</small></span>
+          <span class="cp-gift">${ico(ICONS.gift)}</span>
+        </div>
+        <div class="cp-stamps">${Array.from({ length: total }, (_, i) => (i < stamps ? html`<span class="st on">${star}</span>` : html`<span class="st"></span>`))}</div>
+        <p class="cp-count">${stamps} de ${total} selos</p>
+        <div class="cp-bar"><span style="width:${pct}%"></span></div>`;
+}
+
+/**
+ * Passe de selos no estilo de cartão de carteira digital (ilustração para a landing).
+ * O passe real é desenhado pela carteira a partir dos campos do pass.json / objeto Google.
+ */
+function walletStampPass({ program = 'Café Premium', stamps = 4, total = 5, member = 'Charles Souza', reward = 'Café grátis', serial = 'P3M8WQ2KX7HD' } = {}) {
+  return html`<div class="wpass">
+  <div class="wpass-card">${stampCardInner({ program, stamps, total })}</div>
+  <div class="wpass-fields">
+    <div><span class="pass-label">MEMBRO</span><span class="pass-value">${member}</span></div>
+    <div class="ta-r"><span class="pass-label">PRÓXIMO PRÊMIO</span><span class="pass-value small">${reward} · falta${total - stamps === 1 ? '' : 'm'} ${total - stamps}</span></div>
+  </div>
+  <div class="pass-qr">${raw(qrSvgSync(`CP:${serial}`))}<small>${serial}</small></div>
+</div>`;
+}
+
 /**
  * Mockup ilustrativo da experiência do cliente ClubPay num celular (selos, próxima recompensa, atalhos).
  * Ilustração de interface; não é um aplicativo oficial de terceiros.
  */
 function appMockup({ logoSrc = '/static/logo-mark.svg', name = 'Charles', program = 'Café Premium', stamps = 4, total = 5, reward = 'Café grátis' } = {}) {
-  const pct = Math.round((stamps / total) * 100);
   return html`<figure class="phone" role="img" aria-label="Ilustração do cartão fidelidade ClubPay no celular: ${stamps} de ${total} selos, próxima recompensa ${reward}">
   <div class="phone-frame"><div class="phone-screen">
     <div class="cp-status" aria-hidden="true"><span>9:41</span><span class="cp-notch"></span><span class="cp-sys"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span></div>
@@ -118,14 +147,7 @@ function appMockup({ logoSrc = '/static/logo-mark.svg', name = 'Charles', progra
     </div>
     <div class="cp-body" aria-hidden="true">
       <div class="cp-card">
-        <div class="cp-card-head">
-          <span class="cp-avatar"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e9e2f7"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f5f2fb" stroke="#d9cfee"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d9cfee" stroke-width="2"/></svg></span>
-          <span class="cp-card-title"><b>${program}</b><small>Cartão Fidelidade</small></span>
-          <span class="cp-gift">${ico(ICONS.gift)}</span>
-        </div>
-        <div class="cp-stamps">${Array.from({ length: total }, (_, i) => (i < stamps ? html`<span class="st on">${star}</span>` : html`<span class="st"></span>`))}</div>
-        <p class="cp-count">${stamps} de ${total} selos</p>
-        <div class="cp-bar"><span style="width:${pct}%"></span></div>
+        ${stampCardInner({ program, stamps, total })}
       </div>
       <div class="cp-row cp-next">${ico(ICONS.gift, 'lg')}<span><small>Próxima recompensa</small><b>${reward}</b></span>${ico(ICONS.chevron, 'chev')}</div>
       <div class="cp-list">
@@ -145,4 +167,4 @@ function appMockup({ logoSrc = '/static/logo-mark.svg', name = 'Charles', progra
 </figure>`;
 }
 
-module.exports = { appMockup, qrSvgSync, csrfField, idemField, passCard, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };
+module.exports = { appMockup, walletStampPass, qrSvgSync, csrfField, idemField, passCard, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };
