@@ -25,9 +25,7 @@ if (outArg) {
   const out = path.resolve(outArg);
   fs.mkdirSync(path.join(out, 'static'), { recursive: true });
   fs.writeFileSync(path.join(out, 'index.html'), String(landing(opts)));
-  for (const f of ['app.css', 'app.js', 'js-flag.js', 'favicon.svg']) {
-    fs.copyFileSync(path.join(publicDir, f), path.join(out, 'static', f));
-  }
+  fs.cpSync(publicDir, path.join(out, 'static'), { recursive: true });
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
   console.log(`Página estática gerada em ${out}`);
 } else {

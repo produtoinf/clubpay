@@ -14,13 +14,9 @@ const asset = (name, base = '/static/') => {
   return `${base}${name}?v=${assetVersion[name]}`;
 };
 
-const logoMark = html`<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <rect x="2" y="6" width="28" height="20" rx="6" fill="currentColor" opacity=".18"/>
-  <rect x="5" y="3" width="22" height="20" rx="5" fill="currentColor"/>
-  <circle cx="16" cy="13" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/>
-</svg>`;
-
-const brand = html`<span class="brand">${logoMark}<span>ClubPay</span></span>`;
+/** Logotipo: símbolo (public/logo-mark.svg) + nome. `base` é o caminho dos arquivos estáticos. */
+const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
+const brand = brandFor();
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
@@ -30,7 +26,9 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#1e1b4b">
+<meta name="theme-color" content="#2e1065">
+<link rel="preload" href="${assetBase}fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
 <script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
@@ -50,12 +48,14 @@ const flashBox = (flash) => flash
  */
 function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null } = {}) {
   const home = staticSite ? './' : '/';
+  const base = assetBase || (staticSite ? './static/' : '/static/');
+  const logo = brandFor(base);
   const sec = (id) => (staticSite ? `#${id}` : `/#${id}`);
-  return html`${head(title, { bodyClass, assetBase: assetBase || (staticSite ? './static/' : '/static/') })}
+  return html`${head(title, { bodyClass, assetBase: base })}
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="container nav">
-    <a href="${home}" aria-label="ClubPay — página inicial">${brand}</a>
+    <a href="${home}" aria-label="ClubPay — página inicial">${logo}</a>
     <nav aria-label="Principal" class="nav-links">
       <a href="${sec('como-funciona')}">Como funciona</a>
       <a href="${sec('recursos')}">Recursos</a>
@@ -72,7 +72,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 <main id="conteudo">${body}</main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div>${brand}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
+    <div>${logo}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
   </div>
@@ -131,13 +131,13 @@ function appPage(req, res, title, body, { active = '' } = {}) {
 }
 
 /** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
-function customerPage(title, body, program) {
-  return html`${head(title, { bodyClass: 'customer' })}
-<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#1e1b4b'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#c7d2fe'}">
+function customerPage(title, body, program, { bodyClass = 'customer' } = {}) {
+  return html`${head(title, { bodyClass })}
+<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#2e1065'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#ddd6fe'}">
   ${body}
 </main>
 <footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>
 </body></html>`;
 }
 
-module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, logoMark };
+module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor };

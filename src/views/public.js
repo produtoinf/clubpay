@@ -1,7 +1,7 @@
 'use strict';
 const { html } = require('./html');
 const { publicPage, flashBox } = require('./layout');
-const { csrfField, passCard, iphoneMockup, androidMockup } = require('./components');
+const { csrfField, passCard, iphoneMockup, androidMockup, appMockup } = require('./components');
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
 
@@ -11,13 +11,9 @@ const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', m
  */
 function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', assetBase = null } = {}) {
   const cta = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : '#em-breve') : '/cadastro';
+  const base = assetBase || (staticSite ? './static/' : '/static/');
   const pass = (p) => passCard({ ...demo, ...p });
-  const phone = iphoneMockup(html`<div class="wallet-stack">
-      <div class="stack-peek peek-1" aria-hidden="true"></div>
-      <div class="stack-peek peek-2" aria-hidden="true"></div>
-      ${pass({ bg: '#1e1b4b', fg: '#ffffff', label: '#c7d2fe', nextLabel: 'PRÓXIMA RECOMPENSA', nextValue: 'Café especial · faltam 140', serial: 'K7QF2M9XRT4P' })}
-      <div class="ios-toast" aria-hidden="true"><strong>Clube Café Aurora</strong><span>Seu saldo agora é 860 pontos</span></div>
-    </div>`);
+  const check = html`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   const features = [
     ['Programa com a sua marca', 'Nome, logotipo, cores, regras de pontuação e recompensas configuráveis em minutos.'],
@@ -32,23 +28,27 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
 
   return publicPage(null, html`
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-bg" aria-hidden="true"><span class="hero-grid-lines"></span><span class="hero-glow g1"></span><span class="hero-glow g2"></span></div>
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow reveal">Fidelidade digital para empresas</p>
+      <p class="hero-badge reveal"><span class="dot" aria-hidden="true"></span>Cartões para Apple Wallet e Google Wallet</p>
       <h1 id="hero-title" class="reveal">Cadastre-se no <span class="grad">ClubPay</span></h1>
       <p class="lead reveal">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
       <div class="hero-cta reveal">
-        <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
+        <a class="btn btn-primary btn-lg" href="${cta}">Começar agora <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost btn-lg" href="#como-funciona">Ver como funciona</a>
       </div>
       <ul class="hero-points reveal" aria-label="Destaques">
-        <li>Cartões para Apple Wallet e Google Wallet</li>
-        <li>Sem aplicativo para o cliente instalar</li>
-        <li>Painel completo para sua equipe</li>
+        <li>${check}Sem aplicativo para o cliente instalar</li>
+        <li>${check}Pontos e recompensas atualizados na hora</li>
+        <li>${check}Painel completo para sua equipe</li>
       </ul>
     </div>
-    <div class="hero-visual reveal reveal-scale">${phone}</div>
+    <div class="hero-visual reveal reveal-scale">
+      ${appMockup({ logoSrc: `${base}logo-mark.svg` })}
+      <div class="float-chip chip-a" aria-hidden="true"><span class="chip-ico">★</span><span><b>+1 selo</b><small>Compra registrada no caixa</small></span></div>
+      <div class="float-chip chip-b" aria-hidden="true"><span class="chip-ico ok">✓</span><span><b>Cartão na carteira</b><small>Apple Wallet · Google Wallet</small></span></div>
+    </div>
   </div>
 </section>
 
