@@ -487,6 +487,8 @@ body.customer-app .customer-main { background: none; padding: 0; }
 .cx-marks span { width: 42px; height: 42px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--brand-label) 70%, transparent); display: grid; place-items: center; }
 .cx-marks span.on { background: #fff; border-color: #fff; color: var(--cx-bg); }
 .cx-marks svg { width: 24px; height: 24px; }
+.cx-marks.is-grid { display: grid; grid-template-columns: repeat(5, 42px); justify-content: center; gap: 10px 12px; }
+@media (max-width: 360px) { .cx-marks.is-grid { grid-template-columns: repeat(5, 36px); } .cx-marks.is-grid span { width: 36px; height: 36px; } }
 .cx-count { text-align: center; font-size: .86rem; margin: 0 0 8px; opacity: .9; }
 .cx-card .progress { background: rgba(255, 255, 255, .18); height: 8px; margin: 0; }
 .cx-card .progress span { background: linear-gradient(90deg, var(--brand-label), #fff); }
@@ -554,3 +556,17 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
   .btn, .wallet-btn, .badge { border: 1px solid ButtonText; }
   .chart .b1, .chart .b2 { fill: CanvasText; }
 }
+
+[hidden] { display: none !important; }
+/* ---------- Modo selos: prévia do cartão e escolha do tipo ---------- */
+.pass-stamps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding: 10px 12px; height: auto; min-height: 0; }
+.pass-stamps i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--pass-label); opacity: .75; }
+.pass-stamps i.on { background: var(--pass-fg); border-color: var(--pass-fg); opacity: 1; }
+.mode-pick { border: 0; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode-opt { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line, #e4e0f0); border-radius: 12px; cursor: pointer; background: #fff; }
+.mode-opt:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.form .mode-opt { display: flex; flex-direction: row; }
+.form .mode-opt input { flex: none; width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; border: 0; box-shadow: none; accent-color: var(--brand); }
+.mode-opt span { display: grid; gap: 2px; }
+.mode-opt small { color: var(--muted, #6b6785); font-size: .82rem; line-height: 1.35; }
+@media (max-width: 560px) { .mode-pick { grid-template-columns: 1fr; } }

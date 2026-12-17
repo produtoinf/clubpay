@@ -15,6 +15,7 @@ const config = require('../config');
 const dbm = require('../db');
 const sec = require('../security');
 const { solidPng, rgbCss, zip } = require('./assets');
+const { unitOf, stampBar } = require('../services/loyalty');
 
 let signer = null; // { certPem, keyPem, forgeCert, forgeKey, wwdr }
 
@@ -79,7 +80,10 @@ function signManifest(manifestBuffer, s) {
 }
 
 /** Monta o pass.json a partir do contexto do cartão (ver loyalty.getCardContext*). */
-function buildPassJson({ card, program, next, available }, { passTypeId, teamId, baseUrl }) {
+function buildPassJson({ card, program, next, available, rewards = [] }, { passTypeId, teamId, baseUrl }) {
+  const unit = unitOf(program);
+  const goal = next ? next.points_cost : (rewards[rewards.length - 1]?.points_cost || 0);
+  const bar = stampBar(program, card.points_balance, goal);
   const statusText = card.status === 'active' ? null : card.status === 'suspended' ? 'Cartão suspenso' : 'Cartão cancelado';
   const pass = {
     formatVersion: 1,
@@ -102,17 +106,20 @@ function buildPassJson({ card, program, next, available }, { passTypeId, teamId,
       altText: card.serial,
     }],
     storeCard: {
-      headerFields: [{ key: 'points', label: 'PONTOS', value: card.points_balance, changeMessage: 'Seu saldo agora é %@ pontos' }],
+      headerFields: [{ key: 'points', label: unit.upper, value: card.points_balance, changeMessage: `Seu saldo agora é %@ ${unit.many}` }],
       primaryFields: [{ key: 'member', label: 'MEMBRO', value: card.customer_name }],
       secondaryFields: [
         next
           ? { key: 'next', label: 'PRÓXIMA RECOMPENSA', value: `${next.name} · faltam ${next.points_cost - card.points_balance}`, changeMessage: '%@' }
           : { key: 'next', label: 'RECOMPENSAS', value: available.length ? `${available.length} disponível(is)` : '—', changeMessage: 'Recompensas: %@' },
       ],
-      auxiliaryFields: statusText ? [{ key: 'status', label: 'STATUS', value: statusText, changeMessage: '%@' }] : [],
+      auxiliaryFields: [
+        ...(bar ? [{ key: 'stamps', label: 'CARTELA', value: bar }] : []),
+        ...(statusText ? [{ key: 'status', label: 'STATUS', value: statusText, changeMessage: '%@' }] : []),
+      ],
       backFields: [
         { key: 'news', label: 'Novidades', value: card.last_message || 'Sem novidades no momento.', changeMessage: '%@' },
-        { key: 'available', label: 'Recompensas disponíveis', value: available.map((r) => `• ${r.name} (${r.points_cost} pts)`).join('\n') || 'Continue acumulando pontos.' },
+        { key: 'available', label: 'Recompensas disponíveis', value: available.map((r) => `• ${r.name} (${r.points_cost} ${unit.short})`).join('\n') || `Continue acumulando ${unit.many}.` },
         { key: 'link', label: 'Seu cartão online', value: `${baseUrl}/cartao/${card.public_token}`, attributedValue: `<a href="${baseUrl}/cartao/${card.public_token}">Ver saldo e resgatar</a>` },
         { key: 'terms', label: 'Regras do programa', value: program.terms || '—' },
         { key: 'serial', label: 'Número do cartão', value: card.serial },

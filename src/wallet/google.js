@@ -9,6 +9,7 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const config = require('../config');
+const { unitOf, stampBar } = require('../services/loyalty');
 
 const API = 'https://walletobjects.googleapis.com/walletobjects/v1';
 const SCOPE = 'https://www.googleapis.com/auth/wallet_object.issuer';
@@ -63,12 +64,16 @@ function buildClass(ctx, opts = {}) {
 function buildObject(ctx, opts = {}) {
   const issuerId = opts.issuerId || config.google.issuerId;
   const baseUrl = opts.baseUrl || config.baseUrl;
-  const { card, next, available } = ctx;
+  const { card, next, available, rewards = [] } = ctx;
+  const unit = unitOf(ctx.program);
+  const goal = next ? next.points_cost : (rewards[rewards.length - 1]?.points_cost || 0);
+  const bar = stampBar(ctx.program, card.points_balance, goal);
   const text = [];
+  if (bar) text.push({ id: 'stamps', header: 'Cartela', body: bar });
   if (card.status === 'suspended') text.push({ id: 'status', header: 'Status', body: 'Cartão suspenso' });
   text.push(next
-    ? { id: 'next', header: 'Próxima recompensa', body: `${next.name} — faltam ${next.points_cost - card.points_balance} pontos` }
-    : { id: 'next', header: 'Recompensas', body: available.length ? `${available.length} disponível(is) para resgate` : 'Continue acumulando pontos' });
+    ? { id: 'next', header: 'Próxima recompensa', body: `${next.name} — faltam ${next.points_cost - card.points_balance} ${unit.many}` }
+    : { id: 'next', header: 'Recompensas', body: available.length ? `${available.length} disponível(is) para resgate` : `Continue acumulando ${unit.many}` });
   if (card.last_message) text.push({ id: 'news', header: 'Novidades', body: card.last_message.slice(0, 500) });
   return {
     id: objectId(card.serial, issuerId),
@@ -77,7 +82,7 @@ function buildObject(ctx, opts = {}) {
     accountId: card.serial,
     accountName: card.customer_name,
     hexBackgroundColor: ctx.program.bg_color,
-    loyaltyPoints: { label: 'Pontos', balance: { int: card.points_balance } },
+    loyaltyPoints: { label: unit.title, balance: { int: card.points_balance } },
     barcode: { type: 'QR_CODE', value: `CP:${card.serial}`, alternateText: card.serial },
     textModulesData: text,
     linksModuleData: { uris: [{ id: 'card', uri: `${baseUrl}/cartao/${card.public_token}`, description: 'Ver saldo e resgatar recompensas' }] },

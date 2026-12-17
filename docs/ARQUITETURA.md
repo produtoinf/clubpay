@@ -49,7 +49,7 @@ via Google Wallet API).
 | Tabela | Conteúdo |
 |---|---|
 | `companies` | empresa (nome, slug público, status) |
-| `programs` | programa: nome, logo PNG, cores, pontos por R$, compra mínima, bônus de boas-vindas, limite diário de compras, texto de regras e notícia atual |
+| `programs` | programa: nome, logo PNG, cores, tipo (`loyalty_mode`: `points` ou `stamps`), pontos por R$, selos por compra, compra mínima, bônus de boas-vindas, limite diário de compras, texto de regras e notícia atual |
 | `rewards` | recompensas (custo em pontos, estoque opcional, ativa) |
 | `users` | usuários da empresa (papel `owner`/`admin`/`staff` + permissões JSON) |
 | `sessions` | sessões (hash do id, token CSRF, expiração) |
@@ -76,6 +76,8 @@ via Google Wallet API).
   confirma no painel. A confirmação usa `UPDATE ... WHERE status='pending'` — um código só é usado uma vez.
 * **Idempotência**: cada formulário de compra/resgate carrega uma chave única; reenvio não duplica pontos.
 * Limite diário de compras por cartão e teto de pontos por compra configuráveis.
+* Modo selos: o saldo (`points_balance`) conta selos; cada compra acima do mínimo vale `stamps_per_purchase`. Trocar de modo exige que nenhum cartão tenha saldo.
+* Colunas novas são adicionadas a bancos existentes na inicialização (`migrate` em `src/db.js`).
 * Cartões suspensos/cancelados não acumulam nem resgatam.
 * Auditoria de login, emissão, alteração de cartões, pontos, resgates, configurações, usuários e exportações.
 

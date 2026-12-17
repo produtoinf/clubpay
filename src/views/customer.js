@@ -10,7 +10,7 @@ function join(res, { company, program, values = {}, error = null, logoUrl }) {
     ${logoUrl ? html`<img class="c-logo" src="${logoUrl}" alt="Logotipo ${company.name}" width="64" height="64">` : ''}
     <p class="c-eyebrow">${company.name}</p>
     <h1>${program.name}</h1>
-    <p>Cadastre-se para receber seu cartão de fidelidade digital e acumular pontos a cada compra.</p>
+    <p>Cadastre-se para receber seu cartão de fidelidade digital e ${program.loyalty_mode === 'stamps' ? 'ganhar selos' : 'acumular pontos'} a cada compra.</p>
   </header>
   <div class="c-panel">
     ${flashBox(error && { type: 'error', message: error })}
@@ -20,7 +20,7 @@ function join(res, { company, program, values = {}, error = null, logoUrl }) {
       <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" value="${values.email || ''}"></label>
       <label>Celular (opcional)<input name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="${values.phone || ''}"></label>
       <label class="check"><input type="checkbox" name="marketing_consent" value="1" ${values.marketing_consent ? raw('checked') : ''}>
-        <span>Quero receber avisos de pontos, recompensas e novidades de ${company.name}.</span></label>
+        <span>Quero receber avisos de ${program.loyalty_mode === 'stamps' ? 'selos' : 'pontos'}, recompensas e novidades de ${company.name}.</span></label>
       <label class="check"><input type="checkbox" name="privacy" value="1" required>
         <span>Concordo com o uso dos meus dados para o programa de fidelidade, conforme a LGPD.</span></label>
       <button class="btn btn-brand btn-block btn-lg" type="submit">Receber meu cartão</button>
@@ -34,11 +34,14 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
   const { card: k, program, rewards, available, next } = ctx;
   const statusText = k.status === 'active' ? null : k.status === 'suspended' ? 'Suspenso' : 'Cancelado';
   const firstName = String(k.customer_name).trim().split(/\s+/)[0];
-  // Progresso até a próxima recompensa, mostrado em 5 marcadores (cada um = 20% do caminho)
+  const stamps = program.loyalty_mode === 'stamps';
+  const u = { one: stamps ? 'selo' : 'ponto', many: stamps ? 'selos' : 'pontos', short: stamps ? 'selos' : 'pts' };
   const target = next ? next.points_cost : (rewards[rewards.length - 1]?.points_cost || 0);
   const ratio = target ? Math.min(1, k.points_balance / target) : 0;
-  const marks = 5;
-  const filled = next ? Math.floor(ratio * marks) : (target ? marks : 0);
+  // Selos: uma casa por selo (cartela de verdade, até 20). Pontos: 5 marcadores, cada um = 20% do caminho.
+  const realCard = stamps && target > 0 && target <= 20;
+  const marks = realCard ? target : 5;
+  const filled = realCard ? Math.min(k.points_balance, target) : next ? Math.floor(ratio * marks) : (target ? marks : 0);
   const icon = (d, cls = '') => html`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const I = {
     gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.5 0-4.5-1-4.5-2.6C7.5 3 9.6 2.4 12 7zm0 0c2.5 0 4.5-1 4.5-2.6C16.5 3 14.4 2.4 12 7z',
@@ -56,7 +59,7 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
       ${k.last_message ? html`<a class="cx-bell" href="#novidades" aria-label="Ver novidades">${icon(I.news)}<i aria-hidden="true"></i></a>` : ''}
     </div>
     <h1>Olá, ${firstName} <span aria-hidden="true">👋</span></h1>
-    <p>Acompanhe seus pontos e recompensas.</p>
+    <p>Acompanhe seus ${u.many} e recompensas.</p>
   </header>
 
   <div class="cx-body">
@@ -67,7 +70,7 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
       <div class="redeem-code">${redemption.code.slice(0, 4)} ${redemption.code.slice(4)}</div>
       <div class="redeem-qr">${raw(redemptionQr)}</div>
       <p class="small">Mostre este código no caixa. Válido por 10 minutos e apenas uma vez.
-        Os pontos são descontados somente quando o atendente confirmar.</p>
+        Os ${u.many} são descontados somente quando o atendente confirmar.</p>
     </section>` : ''}
 
     <section class="cx-card" aria-labelledby="cx-program">
@@ -76,10 +79,10 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
         <span class="cx-card-title"><b id="cx-program">${program.name}</b><small>Cartão Fidelidade${statusText ? ` · ${statusText}` : ''}</small></span>
         <a class="cx-gift" href="#recompensas" aria-label="Ver recompensas">${icon(I.gift)}</a>
       </div>
-      <div class="cx-points"><strong>${fmtInt(k.points_balance)}</strong><span>pontos</span></div>
+      <div class="cx-points"><strong>${fmtInt(k.points_balance)}</strong><span>${k.points_balance === 1 ? u.one : u.many}</span></div>
       ${target ? html`
-      <div class="cx-marks" aria-hidden="true">${Array.from({ length: marks }, (_, i) => (i < filled ? html`<span class="on">${star}</span>` : html`<span></span>`))}</div>
-      <p class="cx-count">${next ? `${fmtInt(k.points_balance)} de ${fmtInt(next.points_cost)} pontos para ${next.name}` : 'Todas as recompensas liberadas!'}</p>
+      <div class="cx-marks${realCard && marks > 6 ? ' is-grid' : ''}" aria-hidden="true">${Array.from({ length: marks }, (_, i) => (i < filled ? html`<span class="on">${star}</span>` : html`<span></span>`))}</div>
+      <p class="cx-count">${next ? `${fmtInt(k.points_balance)} de ${fmtInt(next.points_cost)} ${u.many} para ${next.name}` : 'Todas as recompensas liberadas!'}</p>
       ${progressBar(k.points_balance, target, 'Progresso até a próxima recompensa')}` : ''}
     </section>
 
@@ -112,7 +115,7 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
       <h2 id="cx-rw">Recompensas</h2>
       ${rewards.length ? html`<ul class="reward-list">${rewards.map((r) => html`<li>
         <div><strong>${r.name}</strong>${r.description ? html`<small>${r.description}</small>` : ''}</div>
-        <div class="reward-action"><span class="pts">${fmtInt(r.points_cost)} pts</span>
+        <div class="reward-action"><span class="pts">${fmtInt(r.points_cost)} ${u.short}</span>
           ${k.status === 'active' && r.points_cost <= k.points_balance
             ? html`<form method="post" action="/cartao/${k.public_token}/resgatar">${csrfField(res)}<input type="hidden" name="reward_id" value="${r.id}"><button class="btn btn-brand btn-sm" type="submit">Resgatar</button></form>`
             : html`<span class="badge badge-muted">${fmtInt(r.points_cost - k.points_balance)} faltando</span>`}

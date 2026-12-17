@@ -54,8 +54,9 @@ geração e assinatura do `.pkpass` (verificada com OpenSSL), web service PassKi
 ## Como usar
 
 **Empresa (painel `/app`)**
-1. **Programa**: nome, cores, logotipo (PNG), pontos por R$, compra mínima, bônus de boas-vindas e limites antifraude.
-2. **Recompensas**: nome, custo em pontos e estoque opcional.
+1. **Programa**: nome, cores, logotipo (PNG), tipo (**pontos** proporcionais ao valor ou **selos**, a cartela clássica em que cada compra vale um selo), pontos por R$ ou selos por compra, compra mínima, bônus de boas-vindas e limites antifraude.
+2. **Recompensas**: nome, custo em pontos (ou em selos) e estoque opcional.
+   No modo selos, a página do cliente e as carteiras mostram a cartela (uma casa por selo, até 20). A troca entre pontos e selos só é permitida sem saldos em aberto, porque não há conversão entre as unidades.
 3. **Divulgue** a página de cadastro `/c/<slug-da-empresa>` (link no topo do painel). Dica: imprima um QR com esse link para o balcão.
 4. **Caixa**: leia o QR do cartão (leitor USB, câmera ou digitação do código) → informe o valor da compra → os pontos entram e o cartão se atualiza na carteira.
 5. **Resgates**: o cliente gera um código na página do cartão (válido por 10 min, uso único) e o atendente confirma em *Caixa → Validar código*.

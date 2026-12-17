@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS programs (
   bg_color TEXT NOT NULL DEFAULT '#2E1065',
   fg_color TEXT NOT NULL DEFAULT '#FFFFFF',
   label_color TEXT NOT NULL DEFAULT '#DDD6FE',
+  loyalty_mode TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps')),
+  stamps_per_purchase INTEGER NOT NULL DEFAULT 1,
   points_per_real REAL NOT NULL DEFAULT 1,
   min_purchase_cents INTEGER NOT NULL DEFAULT 0,
   welcome_points INTEGER NOT NULL DEFAULT 0,
@@ -173,7 +175,24 @@ function open(file = config.databasePath) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Colunas adicionadas depois da primeira versão (bancos existentes não as têm). */
+const ADDED_COLUMNS = {
+  programs: {
+    loyalty_mode: "TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps'))",
+    stamps_per_purchase: 'INTEGER NOT NULL DEFAULT 1',
+  },
+};
+function migrate(db) {
+  for (const [table, cols] of Object.entries(ADDED_COLUMNS)) {
+    const have = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+    for (const [name, def] of Object.entries(cols)) {
+      if (!have.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+    }
+  }
 }
 
 let instance = null;

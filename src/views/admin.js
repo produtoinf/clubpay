@@ -5,10 +5,12 @@ const { csrfField, idemField, passCard, emptyState, statusBadge, TX_LABELS } = r
 const sec = require('../security');
 
 const can = (req, p) => req.user.permissions.has(p);
+/** Unidade do programa (definida pelo roteador do painel): pontos ou selos. */
+const U = (res) => res.locals.unit || { mode: 'points', one: 'ponto', many: 'pontos', short: 'pts', upper: 'PONTOS', title: 'Pontos' };
 const pts = (n) => html`<span class="${n < 0 ? 'neg' : 'pos'}">${n > 0 ? '+' : ''}${fmtInt(n)}</span>`;
 
 // ---------------- Visão geral ----------------
-function dailyChart(daily) {
+function dailyChart(daily, u) {
   // últimos 14 dias, incluindo dias sem movimento
   const byDay = new Map(daily.map((d) => [d.day, d]));
   const days = [];
@@ -37,10 +39,10 @@ function dailyChart(daily) {
     return html`<path class="${cls}" d="${d}" data-tip="${tip}"/>`;
   };
   return html`<figure class="chart viz-root">
-  <figcaption class="chart-head"><strong>Pontos nos últimos 14 dias</strong>
+  <figcaption class="chart-head"><strong>${u.title} nos últimos 14 dias</strong>
     <span class="legend"><span><i class="sw sw-1"></i>Acumulados</span><span><i class="sw sw-2"></i>Resgatados</span></span></figcaption>
   <div class="chart-box">
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras: pontos acumulados e resgatados por dia nos últimos 14 dias. Tabela com os valores logo abaixo.">
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras: ${u.many} acumulados e resgatados por dia nos últimos 14 dias. Tabela com os valores logo abaixo.">
     ${ticks.map((t) => html`<g class="grid"><line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${fmtInt(t)}</text></g>`)}
     ${days.map((d, i) => {
       const gx = padL + i * groupW + groupW / 2;
@@ -71,13 +73,13 @@ ${setup.length ? html`<section class="card notice"><h2>Primeiros passos</h2><ul>
 <section class="stats" aria-label="Indicadores">
   ${stat('Clientes', fmtInt(totals.customers))}
   ${stat('Cartões ativos', fmtInt(totals.activeCards), `${fmtInt(totals.issuedCards)} emitidos no total`)}
-  ${stat('Pontos acumulados', fmtInt(totals.pointsIssued), `${fmtInt(totals.pointsOutstanding)} em circulação`)}
-  ${stat('Pontos resgatados', fmtInt(totals.pointsRedeemed), `${fmtInt(totals.rewardsRedeemed)} resgates`)}
+  ${stat(`${U(res).title} acumulados`, fmtInt(totals.pointsIssued), `${fmtInt(totals.pointsOutstanding)} em circulação`)}
+  ${stat(`${U(res).title} resgatados`, fmtInt(totals.pointsRedeemed), `${fmtInt(totals.rewardsRedeemed)} resgates`)}
   ${stat('Recompensas ativas', fmtInt(totals.activeRewards))}
   ${stat('Vendas pontuadas (30 dias)', fmtMoney(totals.revenue30))}
 </section>
 <div class="grid-2">
-  <section class="card">${dailyChart(daily)}</section>
+  <section class="card">${dailyChart(daily, U(res))}</section>
   <section class="card">
     <div class="row-between"><h2>Atividade recente</h2>${can(req, 'reports.view') ? html`<a class="small" href="/app/relatorios">Relatórios →</a>` : ''}</div>
     ${recent.length ? html`<ul class="activity">${recent.map((t) => html`<li>
@@ -115,8 +117,8 @@ function counter(req, res, { card = null, ctx = null, redemption = null, query =
         <button class="btn btn-primary" type="submit">Registrar compra</button></form>` : ''}
       ${can(req, 'transactions.redeem') && ctx.available.length ? html`<form method="post" action="/app/cartoes/${k.id}/resgate" class="form-inline">
         ${csrfField(res)}${idemField(idem + '-r')}<input type="hidden" name="back" value="caixa">
-        <label class="grow">Resgatar recompensa<select name="reward_id">${ctx.available.map((r) => html`<option value="${r.id}">${r.name} — ${fmtInt(r.points_cost)} pts</option>`)}</select></label>
-        <button class="btn btn-ghost" type="submit" data-confirm="Confirmar o resgate e descontar os pontos?">Resgatar</button></form>` : ''}` : html`<p class="flash flash-error">Cartão ${k.status === 'suspended' ? 'suspenso' : 'cancelado'}: compras e resgates bloqueados.</p>`}
+        <label class="grow">Resgatar recompensa<select name="reward_id">${ctx.available.map((r) => html`<option value="${r.id}">${r.name} — ${fmtInt(r.points_cost)} ${U(res).short}</option>`)}</select></label>
+        <button class="btn btn-ghost" type="submit" data-confirm="Confirmar o resgate e descontar os ${U(res).many}?">Resgatar</button></form>` : ''}` : html`<p class="flash flash-error">Cartão ${k.status === 'suspended' ? 'suspenso' : 'cancelado'}: compras e resgates bloqueados.</p>`}
       ${can(req, 'customers.view') ? html`<a class="small" href="/app/clientes/${k.customer_id}">Ver ficha completa →</a>` : ''}
     </div>` : ''}
   </section>
@@ -128,11 +130,11 @@ function counter(req, res, { card = null, ctx = null, redemption = null, query =
       <button class="btn btn-ghost" type="submit">Consultar</button></form>
     ${redemption ? html`<div class="counter-card">
       <div class="row-between"><div><strong class="big">${redemption.reward_name}</strong>
-        <div class="muted small">${redemption.customer_name} · cartão ${redemption.serial} · ${fmtInt(redemption.points_cost)} pts</div></div>${statusBadge(redemption.status)}</div>
+        <div class="muted small">${redemption.customer_name} · cartão ${redemption.serial} · ${fmtInt(redemption.points_cost)} ${U(res).short}</div></div>${statusBadge(redemption.status)}</div>
       ${redemption.status === 'pending' ? html`<form method="post" action="/app/resgates/confirmar">${csrfField(res)}
         <input type="hidden" name="code" value="${redemption.code}">
-        <p class="small">Saldo atual do cliente: <strong>${fmtInt(redemption.points_balance)}</strong> pontos.</p>
-        <button class="btn btn-primary btn-block" type="submit">Confirmar entrega e descontar pontos</button></form>`
+        <p class="small">Saldo atual do cliente: <strong>${fmtInt(redemption.points_balance)}</strong> ${U(res).many}.</p>
+        <button class="btn btn-primary btn-block" type="submit">Confirmar entrega e descontar ${U(res).many}</button></form>`
         : html`<p class="small muted">${redemption.status === 'used' ? `Utilizado em ${fmtDate(redemption.used_at)}.` : 'Este código não pode mais ser usado.'}</p>`}
     </div>` : ''}
   </section>` : ''}
@@ -199,7 +201,7 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
     <h2>Cartão digital</h2>
     ${active ? html`
       <div class="row-between"><div><code>${active.serial}</code> ${statusBadge(active.status)}</div><div class="balance"><span>Saldo</span><strong>${fmtInt(active.points_balance)}</strong></div></div>
-      <p class="small muted">${fmtInt(active.lifetime_points)} pontos acumulados · ${fmtInt(active.redeemed_points)} resgatados</p>
+      <p class="small muted">${fmtInt(active.lifetime_points)} ${U(res).many} acumulados · ${fmtInt(active.redeemed_points)} resgatados</p>
       <div class="share-card"><div class="qr-sm">${raw(cardLinkQr)}</div>
         <p class="small">Peça ao cliente para ler este QR com a câmera do celular e abrir o cartão, onde estão os botões de Apple Wallet e Google Wallet.
         <a href="${cardUrl}" target="_blank" rel="noopener">Abrir página do cartão ↗</a></p></div>
@@ -207,11 +209,11 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
         ${can(req, 'transactions.earn') ? html`<form method="post" action="/app/cartoes/${active.id}/compra" class="form-inline">${csrfField(res)}${idemField(idem)}
           <label class="grow">Valor da compra (R$)<input name="amount" inputmode="decimal" required placeholder="0,00"></label><button class="btn btn-primary" type="submit">Registrar compra</button></form>` : ''}
         ${can(req, 'transactions.redeem') && ctx.available.length ? html`<form method="post" action="/app/cartoes/${active.id}/resgate" class="form-inline">${csrfField(res)}${idemField(idem + '-r')}
-          <label class="grow">Recompensa<select name="reward_id">${ctx.available.map((r) => html`<option value="${r.id}">${r.name} — ${fmtInt(r.points_cost)} pts</option>`)}</select></label>
-          <button class="btn btn-ghost" type="submit" data-confirm="Confirmar o resgate e descontar os pontos?">Resgatar</button></form>` : ''}` : ''}
-      ${can(req, 'transactions.adjust') && active.status === 'active' ? html`<details class="sub"><summary>Ajuste manual de pontos</summary>
+          <label class="grow">Recompensa<select name="reward_id">${ctx.available.map((r) => html`<option value="${r.id}">${r.name} — ${fmtInt(r.points_cost)} ${U(res).short}</option>`)}</select></label>
+          <button class="btn btn-ghost" type="submit" data-confirm="Confirmar o resgate e descontar os ${U(res).many}?">Resgatar</button></form>` : ''}` : ''}
+      ${can(req, 'transactions.adjust') && active.status === 'active' ? html`<details class="sub"><summary>Ajuste manual de ${U(res).many}</summary>
         <form method="post" action="/app/cartoes/${active.id}/ajuste" class="form">${csrfField(res)}${idemField(idem + '-a')}
-          <div class="grid-2 tight"><label>Pontos (use negativo para debitar)<input name="points" type="number" step="1" required></label>
+          <div class="grid-2 tight"><label>${U(res).title} (use negativo para debitar)<input name="points" type="number" step="1" required></label>
           <label>Motivo<input name="note" required maxlength="200" placeholder="Ex.: correção de compra"></label></div>
           <button class="btn btn-ghost btn-sm" type="submit">Aplicar ajuste</button></form></details>` : ''}
       ${can(req, 'cards.manage') ? html`<div class="actions-row">
@@ -226,9 +228,9 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
   </section>
 </div>
 <section class="card">
-  <h2>Histórico de pontos</h2>
+  <h2>Histórico de ${U(res).many}</h2>
   ${history.length ? html`<div class="table-wrap"><table class="table">
-    <thead><tr><th scope="col">Data</th><th scope="col">Tipo</th><th scope="col">Detalhe</th><th scope="col">Operador</th><th scope="col" class="num">Pontos</th></tr></thead>
+    <thead><tr><th scope="col">Data</th><th scope="col">Tipo</th><th scope="col">Detalhe</th><th scope="col">Operador</th><th scope="col" class="num">${U(res).title}</th></tr></thead>
     <tbody>${history.map((t) => html`<tr><td class="small">${fmtDate(t.created_at)}</td><td>${TX_LABELS[t.type]}</td>
       <td class="small">${t.reward_name || t.note || ''}${t.amount_cents ? ` · ${fmtMoney(t.amount_cents)}` : ''}</td><td class="small">${t.user_name || 'Sistema'}</td><td class="num">${pts(t.points)}</td></tr>`)}</tbody></table></div>`
     : emptyState('Sem movimentações', 'As compras, resgates e ajustes deste cliente aparecerão aqui.')}
@@ -249,12 +251,23 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
         <label>Texto<input type="color" name="fg_color" value="${v('fg_color')}" data-preview="fg"></label>
         <label>Rótulos<input type="color" name="label_color" value="${v('label_color')}" data-preview="label"></label>
       </div>
+      <h2>Tipo de programa</h2>
+      <fieldset class="mode-pick" data-mode-pick>
+        <legend class="sr-only">Como o cliente acumula</legend>
+        <label class="mode-opt"><input type="radio" name="loyalty_mode" value="points" ${p.loyalty_mode !== 'stamps' ? raw('checked') : ''}>
+          <span><b>Pontos</b><small>Proporcional ao valor da compra. Ex.: R$ 1,00 = 1 ponto.</small></span></label>
+        <label class="mode-opt"><input type="radio" name="loyalty_mode" value="stamps" ${p.loyalty_mode === 'stamps' ? raw('checked') : ''}>
+          <span><b>Selos</b><small>Cartela clássica: cada compra vale um selo. Ex.: 10 selos = 1 café grátis.</small></span></label>
+      </fieldset>
+      <p class="small muted">A troca entre pontos e selos só é permitida quando nenhum cartão tem saldo, porque não há conversão entre eles.
+        O custo das recompensas passa a ser contado na nova unidade.</p>
       <h2>Regras de pontuação</h2>
       <div class="grid-2 tight">
-        <label>Pontos por R$ 1,00<input name="points_per_real" inputmode="decimal" required value="${String(v('points_per_real')).replace('.', ',')}"></label>
+        <label data-mode-only="points">Pontos por R$ 1,00<input name="points_per_real" inputmode="decimal" value="${String(v('points_per_real')).replace('.', ',')}"></label>
+        <label data-mode-only="stamps">Selos por compra<input name="stamps_per_purchase" type="number" min="1" max="10" value="${v('stamps_per_purchase') || 1}"></label>
         <label>Compra mínima (R$)<input name="min_purchase" inputmode="decimal" value="${p.min_purchase_cents ? (p.min_purchase_cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="0,00"></label>
-        <label>Bônus de boas-vindas (pontos)<input name="welcome_points" type="number" min="0" value="${v('welcome_points')}"></label>
-        <label>Máx. pontos por compra<input name="max_points_per_purchase" type="number" min="1" required value="${v('max_points_per_purchase')}"></label>
+        <label>Bônus de boas-vindas (${U(res).many})<input name="welcome_points" type="number" min="0" value="${v('welcome_points')}"></label>
+        <label>Máx. ${U(res).many} por compra<input name="max_points_per_purchase" type="number" min="1" required value="${v('max_points_per_purchase')}"></label>
         <label>Máx. compras por cartão em 24 h<input name="max_purchases_per_day" type="number" min="1" required value="${v('max_purchases_per_day')}"></label>
       </div>
       <label>Regras exibidas ao cliente<textarea name="terms" rows="4" maxlength="2000">${v('terms')}</textarea></label>
@@ -265,7 +278,7 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
   <aside>
     <section class="card sticky">
       <h2>Prévia do cartão</h2>
-      <div data-preview-card>${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: 120, nextValue: rewardsCount ? 'Sua recompensa · faltam 30' : '—', bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
+      <div data-preview-card>${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: p.loyalty_mode === 'stamps' ? 4 : 120, unit: U(res), stampsGoal: p.loyalty_mode === 'stamps' ? 10 : 0, nextValue: rewardsCount ? `Sua recompensa · faltam ${p.loyalty_mode === 'stamps' ? 6 : 30}` : '—', bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
       <p class="small muted">Prévia aproximada. Cada carteira aplica o próprio layout.</p>
       <h2>Logotipo</h2>
       <form method="post" action="/app/programa/logo" class="form" data-logo-form>${csrfField(res)}
@@ -285,7 +298,7 @@ function rewards(req, res, { rows, edit = null }) {
   <section class="card">
     <h2>Recompensas cadastradas</h2>
     ${rows.length ? html`<div class="table-wrap"><table class="table">
-      <thead><tr><th scope="col">Recompensa</th><th scope="col" class="num">Pontos</th><th scope="col" class="num">Estoque</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+      <thead><tr><th scope="col">Recompensa</th><th scope="col" class="num">${U(res).title}</th><th scope="col" class="num">Estoque</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
       <tbody>${rows.map((x) => html`<tr><td><strong>${x.name}</strong><br><span class="small muted">${x.description}</span></td>
         <td class="num">${fmtInt(x.points_cost)}</td><td class="num">${x.stock == null ? '∞' : fmtInt(x.stock)}</td>
         <td>${x.active ? html`<span class="badge badge-ok">Ativa</span>` : html`<span class="badge badge-muted">Inativa</span>`}</td>
@@ -297,7 +310,7 @@ function rewards(req, res, { rows, edit = null }) {
     <form method="post" action="/app/recompensas${edit ? `/${edit.id}` : ''}" class="form">${csrfField(res)}
       <label>Nome<input name="name" required maxlength="60" value="${r.name || ''}" placeholder="Ex.: Café especial"></label>
       <label>Descrição<input name="description" maxlength="300" value="${r.description || ''}"></label>
-      <div class="grid-2 tight"><label>Custo em pontos<input name="points_cost" type="number" min="1" required value="${r.points_cost || ''}"></label>
+      <div class="grid-2 tight"><label>Custo em ${U(res).many}<input name="points_cost" type="number" min="1" required value="${r.points_cost || ''}"></label>
       <label>Estoque (vazio = ilimitado)<input name="stock" type="number" min="0" value="${r.stock ?? ''}"></label></div>
       <label class="check"><input type="checkbox" name="active" value="1" ${r.active ? raw('checked') : ''}> <span>Disponível para resgate</span></label>
       <div class="actions-row"><button class="btn btn-primary" type="submit">${edit ? 'Salvar' : 'Criar recompensa'}</button>
@@ -320,7 +333,7 @@ function campaigns(req, res, { rows, wallets, optedIn }) {
     ${!wallets.apple.configured && !wallets.google.configured ? html`<p class="flash flash-warn">Nenhuma carteira configurada: a mensagem ficará visível apenas na página do cartão.</p>` : ''}
     <form method="post" action="/app/campanhas" class="form">${csrfField(res)}
       <label>Título<input name="title" required maxlength="60" placeholder="Ex.: Semana em dobro"></label>
-      <label>Mensagem<textarea name="message" required maxlength="240" rows="3" placeholder="Ex.: Até domingo, todas as compras valem pontos em dobro."></textarea></label>
+      <label>Mensagem<textarea name="message" required maxlength="240" rows="3" placeholder="Ex.: Até domingo, todas as compras valem em dobro."></textarea></label>
       <label>Público<select name="audience"><option value="all">Todos que autorizaram</option><option value="reward_ready">Quem já pode resgatar uma recompensa</option></select></label>
       <button class="btn btn-primary" type="submit" data-confirm="Enviar esta campanha agora?">Enviar campanha</button>
     </form>
@@ -339,13 +352,13 @@ function reports(req, res, { totals, topCustomers, topRewards }) {
   const exp = can(req, 'reports.export');
   return appPage(req, res, 'Relatórios', html`
 <div class="grid-2">
-  <section class="card"><h2>Clientes com mais pontos</h2>
+  <section class="card"><h2>Clientes com mais ${U(res).many}</h2>
     ${topCustomers.length ? html`<table class="table compact"><thead><tr><th scope="col">Cliente</th><th scope="col" class="num">Acumulados</th><th scope="col" class="num">Saldo</th></tr></thead>
     <tbody>${topCustomers.map((c) => html`<tr><td><a href="/app/clientes/${c.id}">${c.name}</a></td><td class="num">${fmtInt(c.lifetime_points)}</td><td class="num">${fmtInt(c.points_balance)}</td></tr>`)}</tbody></table>`
-    : emptyState('Sem dados', 'Ainda não há pontos acumulados.')}
+    : emptyState('Sem dados', `Ainda não há ${U(res).many} acumulados.`)}
   </section>
   <section class="card"><h2>Recompensas mais resgatadas</h2>
-    ${topRewards.length ? html`<table class="table compact"><thead><tr><th scope="col">Recompensa</th><th scope="col" class="num">Resgates</th><th scope="col" class="num">Pontos</th></tr></thead>
+    ${topRewards.length ? html`<table class="table compact"><thead><tr><th scope="col">Recompensa</th><th scope="col" class="num">Resgates</th><th scope="col" class="num">${U(res).title}</th></tr></thead>
     <tbody>${topRewards.map((r) => html`<tr><td>${r.name}</td><td class="num">${fmtInt(r.n)}</td><td class="num">${fmtInt(r.points)}</td></tr>`)}</tbody></table>`
     : emptyState('Sem resgates', 'Os resgates aparecerão aqui.')}
   </section>
@@ -353,11 +366,11 @@ function reports(req, res, { totals, topCustomers, topRewards }) {
 <section class="card">
   <h2>Exportar dados (CSV)</h2>
   ${exp ? html`<form method="get" action="/app/relatorios/exportar" class="form-inline wrap">
-    <label>Relatório<select name="tipo"><option value="transacoes">Transações de pontos</option><option value="clientes">Clientes e cartões</option><option value="resgates">Códigos de resgate</option></select></label>
+    <label>Relatório<select name="tipo"><option value="transacoes">Transações de ${U(res).many}</option><option value="clientes">Clientes e cartões</option><option value="resgates">Códigos de resgate</option></select></label>
     <label>De<input type="date" name="de"></label><label>Até<input type="date" name="ate"></label>
     <button class="btn btn-primary" type="submit">Baixar CSV</button></form>
     <p class="small muted">Arquivos em UTF-8 com separador “;”, compatíveis com Excel e Google Planilhas. Toda exportação é registrada na auditoria.
-      Total atual: ${fmtInt(totals.customers)} clientes, ${fmtInt(totals.pointsIssued)} pontos emitidos.</p>`
+      Total atual: ${fmtInt(totals.customers)} clientes, ${fmtInt(totals.pointsIssued)} ${U(res).many} emitidos.</p>`
     : html`<p class="muted">Você não tem permissão para exportar dados.</p>`}
 </section>`, { active: '/app/relatorios' });
 }
@@ -411,7 +424,7 @@ function auditLog(req, res, { rows }) {
 function integrations(req, res, { wallets }) {
   const block = (name, st, steps) => html`<section class="card">
     <div class="row-between"><h2>${name}</h2>${st.configured ? html`<span class="badge badge-ok">Configurada</span>` : html`<span class="badge badge-warn">Não configurada</span>`}</div>
-    ${st.configured ? html`<p>Os clientes já podem adicionar cartões a ${name}. As atualizações de pontos são enviadas automaticamente.</p>`
+    ${st.configured ? html`<p>Os clientes já podem adicionar cartões a ${name}. As atualizações de saldo são enviadas automaticamente.</p>`
       : html`<p>Esta integração depende de credenciais e aprovação externas. Enquanto não for configurada, o botão aparece desativado para os clientes — nada é simulado.</p>
       <p class="small"><strong>Configurações ausentes no servidor:</strong> ${st.missing.map((m) => html`<code>${m}</code> `)}</p>
       <ol class="small">${steps.map((s) => html`<li>${s}</li>`)}</ol>`}

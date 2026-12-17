@@ -72,6 +72,25 @@ function getCompanyBySlug(slug) {
 }
 
 // ---------------- Programa e recompensas ----------------
+/** Unidade do programa: pontos (proporcional ao valor) ou selos (por compra). */
+const UNITS = {
+  points: { mode: 'points', one: 'ponto', many: 'pontos', short: 'pts', upper: 'PONTOS', title: 'Pontos' },
+  stamps: { mode: 'stamps', one: 'selo', many: 'selos', short: 'selos', upper: 'SELOS', title: 'Selos' },
+};
+function unitOf(program) { return UNITS[program?.loyalty_mode] || UNITS.points; }
+/** "1 selo", "3 selos", "120 pontos". */
+function qty(n, program) {
+  const u = unitOf(program);
+  return `${Number(n).toLocaleString('pt-BR')} ${Math.abs(n) === 1 ? u.one : u.many}`;
+}
+
+/** Cartela em texto para as carteiras: "●●●●○○○○○○" (só no modo selos, até 20 casas). */
+function stampBar(program, balance, goal) {
+  if (program?.loyalty_mode !== 'stamps' || !(goal > 0 && goal <= 20)) return null;
+  const on = Math.min(balance, goal);
+  return '●'.repeat(on) + '○'.repeat(goal - on);
+}
+
 function getProgram(companyId) {
   return db().prepare('SELECT * FROM programs WHERE company_id = ?').get(companyId);
 }
@@ -82,11 +101,28 @@ function updateProgram(companyId, input) {
   for (const k of ['bg_color', 'fg_color', 'label_color']) {
     if (!isHexColor(input[k])) throw new DomainError('Cores devem estar no formato #RRGGBB.');
   }
-  const ppr = Number(String(input.points_per_real).replace(',', '.'));
+  const current = getProgram(companyId);
+  const mode = input.loyalty_mode === undefined ? current.loyalty_mode : input.loyalty_mode;
+  if (!UNITS[mode]) throw new DomainError('Tipo de programa inválido.');
+  if (mode !== current.loyalty_mode) {
+    // Pontos e selos não têm conversão: trocar com saldos abertos daria (ou tiraria) recompensas indevidas.
+    const open = db().prepare(`SELECT COUNT(*) AS n FROM cards WHERE company_id = ? AND status != 'canceled' AND points_balance > 0`).get(companyId).n;
+    if (open) {
+      throw new DomainError(`Não é possível trocar entre pontos e selos com saldos em aberto (${open} cartão(ões) com saldo). `
+        + 'Aguarde os resgates ou zere os saldos com ajustes manuais antes da troca.');
+    }
+  }
+  let ppr = Number(String(input.points_per_real ?? '').replace(',', '.'));
+  if (mode === 'stamps' && !(ppr > 0 && ppr <= 100)) ppr = current.points_per_real; // campo oculto no modo selos
   if (!(ppr > 0 && ppr <= 100)) throw new DomainError('Pontos por real deve ser entre 0,01 e 100.');
+  const spp = mode === 'stamps'
+    ? toInt(input.stamps_per_purchase || 1, { min: 1, max: 10, name: 'Selos por compra' })
+    : current.stamps_per_purchase;
   const fields = {
     name,
     bg_color: input.bg_color, fg_color: input.fg_color, label_color: input.label_color,
+    loyalty_mode: mode,
+    stamps_per_purchase: spp,
     points_per_real: Math.round(ppr * 100) / 100,
     min_purchase_cents: input.min_purchase ? parseMoneyToCents(input.min_purchase) : 0,
     welcome_points: toInt(input.welcome_points || 0, { min: 0, max: 100000, name: 'Bônus de boas-vindas' }),
@@ -94,9 +130,12 @@ function updateProgram(companyId, input) {
     max_purchases_per_day: toInt(input.max_purchases_per_day, { min: 1, max: 1000, name: 'Limite de compras por dia' }),
     terms: clean(input.terms, 2000),
   };
-  db().prepare(`UPDATE programs SET name=?, bg_color=?, fg_color=?, label_color=?, points_per_real=?, min_purchase_cents=?,
+  if (mode === 'stamps' && fields.stamps_per_purchase > fields.max_points_per_purchase) {
+    throw new DomainError('Selos por compra não pode passar do limite por compra.');
+  }
+  db().prepare(`UPDATE programs SET name=?, bg_color=?, fg_color=?, label_color=?, loyalty_mode=?, stamps_per_purchase=?, points_per_real=?, min_purchase_cents=?,
      welcome_points=?, max_points_per_purchase=?, max_purchases_per_day=?, terms=?, updated_at=datetime('now') WHERE company_id=?`)
-    .run(fields.name, fields.bg_color, fields.fg_color, fields.label_color, fields.points_per_real, fields.min_purchase_cents,
+    .run(fields.name, fields.bg_color, fields.fg_color, fields.label_color, fields.loyalty_mode, fields.stamps_per_purchase, fields.points_per_real, fields.min_purchase_cents,
       fields.welcome_points, fields.max_points_per_purchase, fields.max_purchases_per_day, fields.terms, companyId);
   touchAllCards(companyId);
   return fields;
@@ -306,7 +345,7 @@ function applyPoints(companyId, cardId, points, { type, userId = null, note = nu
     const card = db().prepare('SELECT status, points_balance FROM cards WHERE id = ? AND company_id = ?').get(cardId, companyId);
     if (!card) throw new DomainError('Cartão não encontrado.', 404);
     if (card.status !== 'active') throw new DomainError(`Cartão ${card.status === 'suspended' ? 'suspenso' : 'cancelado'}: operação bloqueada.`);
-    throw new DomainError(`Saldo insuficiente (${card.points_balance} pontos).`);
+    throw new DomainError(`Saldo insuficiente (${qty(card.points_balance, getProgram(companyId))}).`);
   }
   const txId = Number(db().prepare(`INSERT INTO transactions (company_id, card_id, type, points, amount_cents, reward_id, user_id, note, idempotency_key)
     VALUES (?,?,?,?,?,?,?,?,?)`).run(companyId, cardId, type, points, amountCents, rewardId, userId, note, idemKey).lastInsertRowid);
@@ -317,12 +356,15 @@ function earnPoints(companyId, cardId, amountInput, { userId, idemKey }) {
   const program = getProgram(companyId);
   const amountCents = parseMoneyToCents(amountInput);
   if (amountCents < program.min_purchase_cents) {
-    throw new DomainError(`Compra mínima para pontuar: R$ ${(program.min_purchase_cents / 100).toFixed(2).replace('.', ',')}.`);
+    throw new DomainError(`Compra mínima para ${program.loyalty_mode === 'stamps' ? 'ganhar selo' : 'pontuar'}: R$ ${(program.min_purchase_cents / 100).toFixed(2).replace('.', ',')}.`);
   }
-  const points = Math.floor((amountCents / 100) * program.points_per_real);
-  if (points < 1) throw new DomainError('Esta compra não gera pontos.');
+  // Selos: quantidade fixa por compra (o valor fica registrado para relatórios). Pontos: proporcional ao valor.
+  const points = program.loyalty_mode === 'stamps'
+    ? program.stamps_per_purchase
+    : Math.floor((amountCents / 100) * program.points_per_real);
+  if (points < 1) throw new DomainError(`Esta compra não gera ${unitOf(program).many}.`);
   if (points > program.max_points_per_purchase) {
-    throw new DomainError(`Limite de ${program.max_points_per_purchase} pontos por compra excedido. Verifique o valor ou peça um ajuste a um administrador.`);
+    throw new DomainError(`Limite de ${qty(program.max_points_per_purchase, program)} por compra excedido. Verifique o valor ou peça um ajuste a um administrador.`);
   }
   const result = dbm.tx(db(), () => {
     const today = db().prepare(`SELECT COUNT(*) AS n FROM transactions WHERE card_id = ? AND type = 'earn' AND created_at >= datetime('now','-1 day')`).get(cardId).n;
@@ -332,7 +374,7 @@ function earnPoints(companyId, cardId, amountInput, { userId, idemKey }) {
     return applyPoints(companyId, cardId, points, { type: 'earn', userId, amountCents, idemKey, note: 'Compra' });
   });
   if (!result.duplicate) events.emit('card:changed', { cardId });
-  return { ...result, points };
+  return { ...result, points, unit: unitOf(program) };
 }
 
 function adjustPoints(companyId, cardId, deltaInput, note, { userId, idemKey }) {
@@ -490,7 +532,7 @@ function toCsv(rows) {
 }
 
 module.exports = {
-  DomainError, events, slugify, parseMoneyToCents, isEmail,
+  DomainError, events, slugify, UNITS, unitOf, qty, stampBar, parseMoneyToCents, isEmail,
   createCompany, getCompanyBySlug,
   getProgram, updateProgram, setLogo, setNews, listRewards, saveReward,
   createCustomerWithCard, issueCard, updateCustomer, setCardStatus, getCard, getCardBySerial,

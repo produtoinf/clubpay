@@ -41,7 +41,7 @@ test('acumula pontos conforme regra e ignora envio duplicado (idempotência)', (
 });
 
 test('bloqueia compra acima do teto de pontos', () => {
-  assert.throws(() => loyalty.earnPoints(A.companyId, cardA.cardId, '600', { userId: A.userId }), /Limite de 1000 pontos/);
+  assert.throws(() => loyalty.earnPoints(A.companyId, cardA.cardId, '600', { userId: A.userId }), /Limite de 1\.000 pontos/);
 });
 
 test('código de resgate é de uso único', () => {

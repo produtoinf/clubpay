@@ -112,6 +112,20 @@
     });
   }
 
+  // ---------- Tipo de programa: mostra só o campo da unidade escolhida ----------
+  var modePick = document.querySelector('[data-mode-pick]');
+  if (modePick) {
+    var syncMode = function () {
+      var checked = modePick.querySelector('input:checked');
+      var mode = checked ? checked.value : 'points';
+      document.querySelectorAll('[data-mode-only]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-mode-only') !== mode;
+      });
+    };
+    modePick.addEventListener('change', syncMode);
+    syncMode();
+  }
+
   // ---------- Upload do logotipo (PNG em base64) ----------
   var lform = document.querySelector('[data-logo-form]');
   if (lform) {

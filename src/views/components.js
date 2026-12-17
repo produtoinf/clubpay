@@ -18,13 +18,15 @@ const idemField = (key) => html`<input type="hidden" name="idem" value="${key}">
  * Prévia de um cartão no estilo de passe de carteira (layout "store card").
  * Ilustração do visual; o cartão real é renderizado pelo app da carteira.
  */
-function passCard({ programName, companyName, memberName, points, nextLabel, nextValue, bg, fg, label, logoUrl, qrSvg, serial, status }) {
+function passCard({ programName, companyName, memberName, points, unit, stampsGoal = 0, nextLabel, nextValue, bg, fg, label, logoUrl, qrSvg, serial, status }) {
+  const goal = Math.min(20, stampsGoal);
   return html`<div class="pass" style="--pass-bg:${bg};--pass-fg:${fg};--pass-label:${label}">
   <div class="pass-head">
     <div class="pass-logo">${logoUrl ? html`<img src="${logoUrl}" alt="" width="28" height="28">` : html`<span class="pass-logo-ph" aria-hidden="true">${(companyName || 'C').slice(0, 1)}</span>`}<span>${programName}</span></div>
-    <div class="pass-points"><span class="pass-label">PONTOS</span><strong>${fmtInt(points)}</strong></div>
+    <div class="pass-points"><span class="pass-label">${unit?.upper || 'PONTOS'}</span><strong>${fmtInt(points)}</strong></div>
   </div>
-  <div class="pass-strip" aria-hidden="true"></div>
+  ${goal ? html`<div class="pass-strip pass-stamps" aria-hidden="true">${Array.from({ length: goal }, (_, i) => html`<i class="${i < points ? 'on' : ''}"></i>`)}</div>`
+    : html`<div class="pass-strip" aria-hidden="true"></div>`}
   <div class="pass-row">
     <div><span class="pass-label">MEMBRO</span><span class="pass-value">${memberName}</span></div>
   </div>
@@ -52,14 +54,14 @@ function iphoneMockup(inner, { label = 'Ilustração de um iPhone exibindo um ca
 }
 
 /** Prévia ilustrativa de um cartão no estilo Google Wallet (aparelho Android genérico). */
-function androidMockup({ programName, companyName, memberName, points, bg }) {
+function androidMockup({ programName, companyName, memberName, points, bg, unit }) {
   return html`<figure class="android" role="img" aria-label="Ilustração de um celular Android exibindo o cartão ClubPay na Google Wallet">
   <div class="android-frame"><div class="android-screen">
     <div class="and-status" aria-hidden="true"><span>9:41</span><span class="punch"></span><span>▾ ▮</span></div>
     <div class="gw-card" style="--gw-bg:${bg}">
       <div class="gw-top"><span class="gw-logo">${companyName.slice(0, 1)}</span><span>${companyName}</span></div>
       <div class="gw-title">${programName}</div>
-      <div class="gw-grid"><div><small>Pontos</small><strong>${fmtInt(points)}</strong></div><div><small>Membro</small><strong>${memberName}</strong></div></div>
+      <div class="gw-grid"><div><small>${unit?.title || 'Pontos'}</small><strong>${fmtInt(points)}</strong></div><div><small>Membro</small><strong>${memberName}</strong></div></div>
       <div class="gw-qr">${raw(qrSvgSync('CP:EXEMPLO-GOOGLE'))}</div>
     </div>
     <div class="gw-list" aria-hidden="true"><span></span><span></span></div>

@@ -16,6 +16,8 @@ const idem = () => sec.randomToken(12);
 
 router.use(requireAuth);
 router.use(verifyCsrf);
+// Unidade do programa (pontos ou selos) para os textos do painel.
+router.use((req, res, next) => { res.locals.unit = loyalty.unitOf(loyalty.getProgram(cid(req))); next(); });
 
 /** Executa a ação; erros de negócio viram mensagem e voltam para `back`. */
 function action(fn) {
@@ -64,7 +66,7 @@ router.post('/cartoes/:id/compra', perm('transactions.earn'), action((req, res) 
   loyalty.getCard(cid(req), cardId); // garante que o cartão pertence à empresa
   const r = loyalty.earnPoints(cid(req), cardId, req.body.amount, { userId: req.user.id, idemKey: req.body.idem || null });
   if (!r.duplicate) audit(req, 'points.earn', 'card', cardId, { points: r.points, amount: req.body.amount });
-  res.flash('ok', r.duplicate ? 'Esta compra já havia sido registrada (envio repetido ignorado).' : `Compra registrada: +${r.points} pontos.`);
+  res.flash('ok', r.duplicate ? 'Esta compra já havia sido registrada (envio repetido ignorado).' : `Compra registrada: +${r.points} ${r.points === 1 ? r.unit.one : r.unit.many}.`);
   res.redirect(backTo(req, cardId));
 }));
 
