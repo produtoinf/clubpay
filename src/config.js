@@ -7,13 +7,40 @@ if (fs.existsSync(envFile) && typeof process.loadEnvFile === 'function') {
   process.loadEnvFile(envFile);
 }
 
+const os = require('node:os');
+
 const env = process.env;
 const isProd = env.NODE_ENV === 'production';
+
+/**
+ * Em plataformas sem upload de arquivos (Render, Fly.io, Railway), as credenciais podem vir em
+ * variáveis de ambiente (base64 ou texto). Elas são gravadas em um diretório temporário privado (0700/0600).
+ */
+let secretsDir = null;
+function secretFile(name, content) {
+  if (!secretsDir) secretsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clubpay-secrets-'));
+  fs.chmodSync(secretsDir, 0o700);
+  const file = path.join(secretsDir, name);
+  fs.writeFileSync(file, content, { mode: 0o600 });
+  return file;
+}
+const fromB64 = (v) => Buffer.from(String(v).replace(/\s+/g, ''), 'base64');
+if (env.APPLE_PASS_CERT_P12_BASE64 && !env.APPLE_PASS_CERT_P12_PATH) {
+  env.APPLE_PASS_CERT_P12_PATH = secretFile('pass.p12', fromB64(env.APPLE_PASS_CERT_P12_BASE64));
+}
+if (env.APPLE_WWDR_CERT_BASE64 && !env.APPLE_WWDR_CERT_PATH) {
+  env.APPLE_WWDR_CERT_PATH = secretFile('wwdr.cer', fromB64(env.APPLE_WWDR_CERT_BASE64));
+}
+if (env.GOOGLE_SERVICE_ACCOUNT_JSON && !env.GOOGLE_SERVICE_ACCOUNT_JSON_PATH) {
+  const raw = env.GOOGLE_SERVICE_ACCOUNT_JSON.trim();
+  env.GOOGLE_SERVICE_ACCOUNT_JSON_PATH = secretFile('google-sa.json', raw.startsWith('{') ? raw : fromB64(raw));
+}
 
 const config = {
   isProd,
   port: Number(env.PORT || 3000),
-  baseUrl: (env.BASE_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, ''),
+  // RENDER_EXTERNAL_URL é definido automaticamente pelo Render; FLY_APP_NAME pelo Fly.io
+  baseUrl: (env.BASE_URL || env.RENDER_EXTERNAL_URL || (env.FLY_APP_NAME ? `https://${env.FLY_APP_NAME}.fly.dev` : '') || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, ''),
   databasePath: env.DATABASE_PATH || path.join(__dirname, '..', 'data', 'clubpay.db'),
   trustProxy: env.TRUST_PROXY === '1' || env.TRUST_PROXY === 'true',
   apple: {

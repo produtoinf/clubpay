@@ -1,0 +1,153 @@
+# Publicação do ClubPay
+
+O ClubPay roda em **um contêiner Docker** com **um disco persistente** em `/data` (onde fica o banco SQLite).
+O repositório já traz os arquivos de configuração:
+
+| Arquivo | Para quê |
+|---|---|
+| `Dockerfile` + `docker-entrypoint.sh` | Imagem de produção (Node 22, usuário sem privilégios, health check em `/healthz`) |
+| `render.yaml` | Blueprint do Render (serviço web + disco) |
+| `fly.toml` | Configuração do Fly.io (região São Paulo + volume) |
+
+> **Por que não GitHub Pages?** O Pages hospeda apenas arquivos estáticos. O ClubPay precisa de um servidor
+> em execução (login, banco de dados e as chamadas que o iPhone e a Google Wallet fazem para atualizar os cartões).
+
+## Qual escolher
+
+| | Render | Fly.io |
+|---|---|---|
+| Facilidade | Tudo pelo painel web, sem terminal | Precisa do terminal (`flyctl`) |
+| Região mais próxima do Brasil | EUA (Virginia) | **São Paulo (gru)** |
+| Custo aproximado | Plano Starter (~US$ 7/mês) + disco (~US$ 0,25/GB) | ~US$ 3–5/mês (máquina 512 MB + volume de 1 GB) |
+| HTTPS | Automático (`*.onrender.com` ou domínio próprio) | Automático (`*.fly.dev` ou domínio próprio) |
+
+Os preços mudam: confira nas páginas de preços de cada serviço antes de assinar. Nos dois serviços, o banco SQLite exige
+**uma única instância**. Não aumente o número de máquinas sem antes migrar para PostgreSQL (ver `CUSTOS-E-LIMITES.md`).
+
+---
+
+## Opção A — Render (sem terminal)
+
+1. Crie uma conta em render.com e conecte sua conta do GitHub.
+2. **New → Blueprint** → escolha o repositório `produtoinf/clubpay`. O Render lê o `render.yaml`.
+3. Ele vai pedir os valores marcados como `sync: false`. **Para começar, deixe todos em branco**: o app sobe sem as carteiras,
+   e você preenche depois em *Environment*.
+4. Confirme o plano **Starter**, porque o disco persistente não existe no plano gratuito. Clique em **Apply**.
+5. Ao final, abra a URL `https://clubpay-xxxx.onrender.com`. A página inicial deve aparecer e `/healthz` deve responder `{"ok":true}`.
+6. Cadastre sua empresa em **Começar agora**.
+
+Domínio próprio: *Settings → Custom Domains*. Depois, defina `BASE_URL=https://seu-dominio` em *Environment*.
+
+## Opção B — Fly.io (São Paulo)
+
+Instale o `flyctl` (fly.io/docs/flyctl/install) e, na pasta do projeto:
+
+```bash
+fly auth login
+```
+
+```bash
+fly launch --no-deploy --copy-config --name clubpay-suaempresa --region gru
+```
+
+```bash
+fly volumes create clubpay_data --region gru --size 1
+```
+
+```bash
+fly deploy
+```
+
+```bash
+fly open
+```
+
+O nome do app precisa ser único no Fly.io. O `fly launch` atualiza o `fly.toml` com o nome escolhido.
+O `BASE_URL` vira automaticamente `https://<nome>.fly.dev`. Para usar um domínio próprio:
+
+```bash
+fly certs add clubpay.suaempresa.com.br
+```
+
+```bash
+fly secrets set BASE_URL=https://clubpay.suaempresa.com.br
+```
+
+Backup do banco (cópia consistente, feita de dentro da máquina):
+
+```bash
+fly ssh console -C "node --disable-warning=ExperimentalWarning /app/src/backup.js /data/backup.db"
+```
+
+```bash
+fly ssh sftp get /data/backup.db ./clubpay-backup.db
+```
+
+```bash
+fly ssh console -C "rm /data/backup.db"
+```
+
+Em qualquer servidor, o mesmo script faz a cópia: `node src/backup.js /caminho/backup.db` (no Docker: `docker exec clubpay node /app/src/backup.js /data/backup.db`).
+
+## Opção C — Servidor próprio (VPS) com Docker
+
+```bash
+docker build -t clubpay .
+```
+
+```bash
+docker run -d --name clubpay --restart unless-stopped -p 127.0.0.1:3000:3000 -v clubpay-data:/data --env-file .env clubpay
+```
+
+Coloque um proxy com HTTPS na frente (Caddy, Nginx). Há um exemplo de Caddy no README.
+Se o Docker Hub limitar downloads, use o espelho oficial: `--build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-bookworm-slim`.
+
+---
+
+## Credenciais das carteiras em plataformas sem upload de arquivos
+
+No Render e no Fly.io não há onde colocar o arquivo `.p12`. Por isso o ClubPay aceita as credenciais em variáveis de ambiente.
+Na inicialização, ele as grava num diretório temporário privado, que só o processo pode ler.
+
+| Variável | Conteúdo |
+|---|---|
+| `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID` | Texto (ver `WALLETS.md`) |
+| `APPLE_PASS_CERT_P12_BASE64` | Arquivo `.p12` do Pass Type ID em base64 |
+| `APPLE_PASS_CERT_PASSWORD` | Senha do `.p12` |
+| `APPLE_WWDR_CERT_BASE64` | Certificado Apple WWDR G4 (`.cer`) em base64 |
+| `GOOGLE_WALLET_ISSUER_ID` | Issuer ID do Google Pay & Wallet Console |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Conteúdo do JSON da conta de serviço (texto puro ou base64) |
+
+Gerar o base64 no Mac (o resultado vai para a área de transferência):
+
+```bash
+base64 -i pass.p12 | pbcopy
+```
+
+```bash
+base64 -i AppleWWDRCAG4.cer | pbcopy
+```
+
+No **Render**: cole em *Environment → Add Environment Variable* (marque como secreto) e salve. O serviço reinicia sozinho.
+
+No **Fly.io**:
+
+```bash
+fly secrets set APPLE_PASS_TYPE_ID=pass.com.suaempresa.clubpay APPLE_TEAM_ID=ABCDE12345 APPLE_PASS_CERT_PASSWORD='senha'
+```
+
+```bash
+fly secrets set APPLE_PASS_CERT_P12_BASE64="$(base64 -i pass.p12)" APPLE_WWDR_CERT_BASE64="$(base64 -i AppleWWDRCAG4.cer)"
+```
+
+```bash
+fly secrets set GOOGLE_WALLET_ISSUER_ID=3388000000000000000 GOOGLE_SERVICE_ACCOUNT_JSON="$(cat google-service-account.json)"
+```
+
+Nunca coloque essas credenciais no repositório: ele é público.
+
+## Depois de publicar
+1. Os logs de inicialização mostram `Apple Wallet: configurada` / `Google Wallet: configurada` ou o que falta.
+   No painel do ClubPay, a tela **Carteiras digitais** mostra a mesma coisa.
+2. Siga o checklist de validação em aparelhos reais em [`WALLETS.md`](WALLETS.md#4-checklist-de-validação-em-produção).
+3. Agende backups do disco `/data`.

@@ -21,7 +21,7 @@ pela página web, que mostra o QR.
 
 ## Requisitos
 * Node.js **22.5 ou superior** (usa `node:sqlite`, nativo)
-* Para produção: domínio com HTTPS
+* Para produção: hospedagem com HTTPS e disco persistente (ver [`docs/DEPLOY.md`](docs/DEPLOY.md))
 
 ## Instalação local
 
@@ -79,6 +79,12 @@ geração e assinatura do `.pkpass` (verificada com OpenSSL), web service PassKi
 
 ## Publicação (produção)
 
+O GitHub Pages **não** serve para o ClubPay: ele só hospeda arquivos estáticos e o app precisa de um servidor Node.
+O guia completo, com Render (sem terminal), Fly.io (região São Paulo) e VPS com Docker, está em
+[`docs/DEPLOY.md`](docs/DEPLOY.md). O repositório já inclui `Dockerfile`, `render.yaml` e `fly.toml`.
+
+### Servidor próprio sem Docker
+
 1. Servidor Linux com Node 22+. Copie o projeto e rode `npm ci --omit=dev`.
 2. Crie o `.env` a partir do `.env.example`, com `NODE_ENV=production`, `BASE_URL=https://...` e `TRUST_PROXY=1`.
 3. Coloque os certificados em `secrets/` (com permissão `chmod 600`). Esse diretório nunca deve ir para o Git.
@@ -106,7 +112,7 @@ geração e assinatura do `.pkpass` (verificada com OpenSSL), web service PassKi
    ```
 6. **Backup**: o banco fica em `DATABASE_PATH`. Faça backup consistente com
    ```bash
-   sqlite3 data/clubpay.db ".backup '/backups/clubpay-$(date +%F).db'"
+   node src/backup.js /backups/clubpay-$(date +%F).db
    ```
    e envie para um armazenamento externo diariamente.
 7. Health check: `GET /healthz`.
@@ -135,5 +141,6 @@ src/
   views/                     HTML renderizado no servidor (escape automático)
 public/                      CSS, JS (animações de scroll, gráficos), ícone
 test/                        node:test
-docs/                        arquitetura, carteiras, custos e limites
+docs/                        arquitetura, carteiras, publicação, custos e limites
+Dockerfile, render.yaml, fly.toml   publicação
 ```

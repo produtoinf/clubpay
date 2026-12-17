@@ -1,0 +1,40 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Disco persistente exige plano pago (Starter ou superior). Com disco, o serviço roda em uma única instância.
+services:
+  - type: web
+    name: clubpay
+    runtime: docker
+    plan: starter
+    region: virginia
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: clubpay-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /data/clubpay.db
+      - key: TRUST_PROXY
+        value: "1"
+      # Opcional: domínio próprio. Sem ele, usa a URL .onrender.com (RENDER_EXTERNAL_URL).
+      - key: BASE_URL
+        sync: false
+      # Apple Wallet (opcional; ver docs/WALLETS.md)
+      - key: APPLE_PASS_TYPE_ID
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_PASS_CERT_PASSWORD
+        sync: false
+      - key: APPLE_PASS_CERT_P12_BASE64
+        sync: false
+      - key: APPLE_WWDR_CERT_BASE64
+        sync: false
+      # Google Wallet (opcional; ver docs/WALLETS.md)
+      - key: GOOGLE_WALLET_ISSUER_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false

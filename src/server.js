@@ -15,8 +15,20 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 const st = wallet.status();
-createApp().listen(config.port, () => {
+const server = createApp().listen(config.port, () => {
   console.log(`ClubPay em ${config.baseUrl} (porta ${config.port})`);
   console.log(`  Apple Wallet: ${st.apple.configured ? 'configurada' : `NÃO configurada (faltam: ${st.apple.missing.join(', ')})`}`);
   console.log(`  Google Wallet: ${st.google.configured ? 'configurada' : `NÃO configurada (faltam: ${st.google.missing.join(', ')})`}`);
 });
+
+// Encerramento limpo (deploys e reinícios da plataforma enviam SIGTERM)
+function shutdown(signal) {
+  console.log(`[ClubPay] ${signal} recebido, encerrando...`);
+  server.close(() => {
+    try { dbm.get().close(); } catch { /* já fechado */ }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 10000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

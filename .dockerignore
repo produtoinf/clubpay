@@ -1,0 +1,12 @@
+node_modules
+data
+secrets
+.env
+.git
+docs
+test
+*.log
+*.p12
+*.pem
+*.cer
+google-service-account*.json
