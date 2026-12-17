@@ -6,16 +6,22 @@
 
   // ---------- Elementos que surgem durante o scroll ----------
   var reveals = $$('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    reveals.forEach(function (el) { el.classList.add('is-visible'); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
+  var showAll = function () { reveals.forEach(function (el) { el.classList.add('is-visible'); }); };
+  try {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      showAll();
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+  } catch (err) {
+    showAll();
   }
+  window.__clubpayReady = true;
 
   // ---------- Barra de progresso de leitura ----------
   var bar = document.querySelector('.scroll-progress');

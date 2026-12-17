@@ -1,5 +1,18 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
 const { html, raw } = require('./html');
+
+// Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
+const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
+const assetVersion = {};
+const asset = (name) => {
+  if (!assetVersion[name]) {
+    assetVersion[name] = crypto.createHash('sha256').update(fs.readFileSync(path.join(PUBLIC_DIR, name))).digest('hex').slice(0, 10);
+  }
+  return `/static/${name}?v=${assetVersion[name]}`;
+};
 
 const logoMark = html`<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
   <rect x="2" y="6" width="28" height="20" rx="6" fill="currentColor" opacity=".18"/>
@@ -19,9 +32,9 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<script src="/static/js-flag.js"></script>
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
+<script src="${asset('js-flag.js')}"></script>
+<link rel="stylesheet" href="${asset('app.css')}">
+<script src="${asset('app.js')}" defer></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
