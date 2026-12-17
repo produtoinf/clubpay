@@ -52,6 +52,27 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   </div>
 </section>
 
+<section id="video" class="section video-section" aria-labelledby="video-title">
+  <div class="container">
+    <header class="section-head center reveal"><p class="eyebrow">Veja em ação</p>
+      <h2 id="video-title">Do primeiro café ao prêmio, sem cartão de papel</h2>
+      <p class="muted">Em 30 segundos: como o cliente entra no programa, guarda o cartão no celular e volta para ganhar selos.</p></header>
+    <figure class="video-frame reveal">
+      <video class="demo-video" data-autoplay muted loop playsinline controls preload="metadata" width="1280" height="720"
+        poster="${base}video/clubpay-demo-poster.jpg" aria-describedby="video-desc">
+        <source src="${base}video/clubpay-demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        <details id="video-desc"><summary>Descrição do vídeo (sem áudio)</summary>
+          <p>Um cliente adora o café de uma loja, mas a rotina faz ele esquecer de voltar. A solução tem três passos:
+          ele lê o QR no balcão com a câmera; o cartão fidelidade vai para a carteira do celular (Apple Wallet ou Google Wallet);
+          e cada visita vale um selo. Ao completar 10 selos, chega o aviso de café grátis. No fim: “Cadastre-se no ClubPay”.</p>
+        </details>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
 <nav class="section-dots" aria-label="Seções da página">
   <a href="#como-funciona" data-dot>Como funciona</a><a href="#recursos" data-dot>Recursos</a>
   <a href="#carteiras" data-dot>Carteiras</a><a href="#seguranca" data-dot>Segurança</a>

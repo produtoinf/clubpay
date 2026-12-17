@@ -36,6 +36,24 @@
     update();
   }
 
+  // ---------- Vídeo: toca sozinho (mudo) quando aparece na tela e pausa ao sair ----------
+  var demo = document.querySelector('video[data-autoplay]');
+  if (demo) {
+    if (reduceMotion) {
+      demo.removeAttribute('loop');
+    } else if ('IntersectionObserver' in window) {
+      var userPaused = false;
+      demo.addEventListener('pause', function () { if (!demo.__auto) userPaused = true; demo.__auto = false; });
+      demo.addEventListener('play', function () { userPaused = false; });
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting && !userPaused) { var pr = demo.play(); if (pr && pr.catch) pr.catch(function () {}); }
+          else if (!e.isIntersecting && !demo.paused) { demo.__auto = true; demo.pause(); }
+        });
+      }, { threshold: 0.45 }).observe(demo);
+    }
+  }
+
   // ---------- Hero: celular "deita" e endireita, texto sobe ao rolar ----------
   var hero = document.querySelector('.hero');
   if (hero && document.querySelector('.hero-stack') && !reduceMotion) {

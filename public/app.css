@@ -653,3 +653,15 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 @media (prefers-reduced-motion: reduce) {
   .hero-center, .hero-stack .phone { transform: none; opacity: 1; }
 }
+
+/* ---------- Vídeo de apresentação ---------- */
+.section-head.center { text-align: center; margin-inline: auto; max-width: 760px; }
+.video-section { padding-top: clamp(24px, 4vw, 48px); }
+.video-frame { margin: 0 auto; max-width: 1040px; }
+.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 26px; background: #0d0a17;
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, .25), 0 40px 90px -40px rgba(46, 16, 101, .75), 0 0 120px -40px rgba(139, 92, 246, .55); }
+.video-frame figcaption { margin-top: 14px; text-align: center; }
+.video-frame details { display: inline-block; text-align: left; max-width: 760px; color: var(--muted); font-size: .92rem; }
+.video-frame summary { cursor: pointer; font-weight: 600; color: var(--ink-2); text-align: center; }
+.video-frame details p { margin-top: 10px; line-height: 1.6; }
+@media (max-width: 560px) { .demo-video { border-radius: 18px; } }

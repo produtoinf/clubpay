@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ClubPay — vídeo de apresentação (fonte da animação)</title>
+<!--
+  Fonte da animação do vídeo do ClubPay. Cada quadro é desenhado por render(t) (t em segundos),
+  sem animações CSS, para que a gravação quadro a quadro seja exata. Gerar o MP4: npm run video
+  Arte, textos e roteiro originais do ClubPay.
+-->
+<style>
+@font-face { font-family: "Plus Jakarta Sans"; src: url("../public/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Inter"; src: url("../public/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050409; }
+body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(60% 50% at 50% 0%, rgba(124, 58, 237, .32), transparent 70%), radial-gradient(50% 40% at 85% 100%, rgba(167, 139, 250, .16), transparent 70%), linear-gradient(180deg, #050409, #0d0a17 60%, #120c22); }
+.grid { position: absolute; inset: -60px; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 56px 56px; -webkit-mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); }
+.scene { position: absolute; inset: 0; opacity: 0; }
+/* Layout: paisagem = texto à esquerda e arte à direita; retrato = arte em cima e texto embaixo */
+.art { position: absolute; width: 600px; height: 600px; }
+.cap { position: absolute; }
+.land .art { right: 90px; top: 50%; margin-top: -300px; }
+.land .cap { left: 96px; top: 50%; transform: translateY(-50%); width: 500px; }
+.port .art { left: 50%; margin-left: -300px; top: 230px; }
+.port .cap { left: 60px; right: 60px; top: 880px; text-align: center; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+  font: 600 20px/1 Inter, sans-serif; color: #e9e3ff; margin-bottom: 24px; }
+.chip b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; font-size: 17px; }
+.chip.solo { padding: 10px 18px; }
+h2 { font: 800 60px/1.04 "Plus Jakarta Sans", sans-serif; letter-spacing: -.045em; }
+h2 em { font-style: normal; background: linear-gradient(110deg, #c4b5fd, #a78bfa 45%, #e9d5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cap p { font-size: 25px; line-height: 1.45; color: rgba(255,255,255,.72); margin-top: 18px; }
+.port h2 { font-size: 64px; }
+.port #toastB { right: -16px; }
+.port .cap p { font-size: 28px; }
+
+/* ----- Cena 1: o café ----- */
+.counter { position: absolute; left: 40px; right: 40px; bottom: 70px; height: 120px; border-radius: 26px; background: linear-gradient(180deg, #2a1d4f, #1a1233); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
+.cupwrap { position: absolute; left: 50%; top: 110px; width: 330px; height: 330px; margin-left: -165px; }
+.cupwrap svg { width: 100%; height: 100%; }
+.steam path { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 7; stroke-linecap: round; }
+.heart { position: absolute; font-size: 44px; }
+.sign { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); padding: 10px 22px; border-radius: 14px; border: 2px solid rgba(196,181,253,.5); color: #ddd6fe; font: 700 24px/1 "Plus Jakarta Sans"; letter-spacing: .02em; }
+
+/* ----- Cena 2: o calendário ----- */
+.cal { position: absolute; left: 50%; top: 70px; width: 480px; margin-left: -240px; padding: 26px; border-radius: 28px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.cal-h { display: flex; justify-content: space-between; align-items: center; font: 700 26px/1 "Plus Jakarta Sans"; margin-bottom: 20px; }
+.cal-h span { font: 600 18px/1 Inter; color: rgba(255,255,255,.55); }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.days i { aspect-ratio: 1; border-radius: 12px; background: rgba(255,255,255,.07); display: grid; place-items: center; font: 600 17px/1 Inter; font-style: normal; color: rgba(255,255,255,.5); }
+.days i.past { background: rgba(255,255,255,.14); color: rgba(255,255,255,.32); text-decoration: line-through; }
+.days i.visit { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+.away { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-radius: 20px; background: #fff; color: #120c2c; font: 700 24px/1 "Plus Jakarta Sans"; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); white-space: nowrap; }
+.away small { display: block; font: 500 17px/1.3 Inter; color: #6b6785; margin-top: 4px; }
+.away .dot { width: 44px; height: 44px; border-radius: 14px; background: #fee2e2; display: grid; place-items: center; font-size: 24px; }
+
+/* ----- Cena 3: a solução ----- */
+.tiles { position: absolute; left: 50%; top: 50%; display: flex; gap: 26px; transform: translate(-50%, -50%); }
+.tile { width: 160px; height: 190px; border-radius: 30px; display: grid; place-items: center; background: linear-gradient(160deg, #3b1784, #1e0b4b); border: 1px solid rgba(196,181,253,.3);
+  font: 800 92px/1 "Plus Jakarta Sans"; color: #fff; box-shadow: 0 30px 60px -30px rgba(124,58,237,.8); }
+
+/* ----- Celular (cenas 4–6) ----- */
+.phone { position: absolute; left: 50%; top: 0; width: 300px; height: 600px; margin-left: -150px; border-radius: 48px; padding: 10px;
+  background: linear-gradient(150deg, #2b2440, #0d0a16 45%, #241d36); box-shadow: 0 0 0 2px #3a3350, 0 40px 80px -30px rgba(0,0,0,.8); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 39px; overflow: hidden; background: #f4f1fb; color: #120c2c; }
+.island { position: absolute; left: 50%; top: 10px; width: 92px; height: 26px; margin-left: -46px; border-radius: 20px; background: #000; z-index: 5; }
+.status { position: absolute; left: 26px; right: 22px; top: 14px; display: flex; justify-content: space-between; font: 700 14px/1 Inter; z-index: 4; }
+.cam { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 45%, #3a3150, #120d1d); }
+.qrcard { position: absolute; left: 50%; top: 150px; width: 200px; margin-left: -100px; padding: 16px 16px 12px; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 20px 40px -10px rgba(0,0,0,.5); }
+.qrcard small { display: block; font: 700 11px/1 Inter; letter-spacing: .12em; color: #6d28d9; margin-bottom: 10px; }
+.qrcard svg { width: 168px; height: 168px; display: block; }
+.qrcard span { display: block; margin-top: 8px; font: 600 12px/1 Inter; color: #6b6785; }
+.frame { position: absolute; left: 50%; top: 130px; width: 240px; height: 270px; margin-left: -120px; }
+.frame i { position: absolute; width: 38px; height: 38px; border-color: #fff; border-style: solid; border-width: 0; }
+.frame i:nth-child(1) { left: 0; top: 0; border-left-width: 5px; border-top-width: 5px; border-top-left-radius: 14px; }
+.frame i:nth-child(2) { right: 0; top: 0; border-right-width: 5px; border-top-width: 5px; border-top-right-radius: 14px; }
+.frame i:nth-child(3) { left: 0; bottom: 0; border-left-width: 5px; border-bottom-width: 5px; border-bottom-left-radius: 14px; }
+.frame i:nth-child(4) { right: 0; bottom: 0; border-right-width: 5px; border-bottom-width: 5px; border-bottom-right-radius: 14px; }
+.scanline { position: absolute; left: 12px; right: 12px; height: 4px; border-radius: 4px; background: #a78bfa; box-shadow: 0 0 22px 6px rgba(167,139,250,.7); }
+.okbadge { position: absolute; left: 50%; top: 440px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 16px; background: #fff; font: 700 17px/1 "Plus Jakarta Sans"; white-space: nowrap; }
+.okbadge b { width: 28px; height: 28px; border-radius: 50%; background: #22c55e; color: #fff; display: grid; place-items: center; font-size: 16px; }
+.wallet-title { position: absolute; left: 22px; top: 60px; font: 800 30px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
+.ghost { position: absolute; left: 14px; right: 14px; height: 70px; border-radius: 18px; }
+.pass { position: absolute; left: 14px; right: 14px; top: 108px; border-radius: 22px; padding: 14px 14px 16px; color: #fff;
+  background: radial-gradient(90% 60% at 100% 0%, rgba(167,139,250,.45), transparent 60%), linear-gradient(165deg, #3b1784, #1e0b4b 70%); box-shadow: 0 18px 40px -18px rgba(46,16,101,.8); }
+.pass-head { display: flex; align-items: center; gap: 10px; }
+.pass-head .av { width: 42px; height: 42px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+.pass-head .av svg { width: 100%; height: 100%; }
+.pass-head b { display: block; font: 750 16px/1.1 "Plus Jakarta Sans"; }
+.pass-head small { font: 500 11px/1.4 Inter; opacity: .75; }
+.pass-head .gift { margin-left: auto; width: 34px; height: 34px; border-radius: 11px; background: #fff; display: grid; place-items: center; }
+.stamps { display: grid; grid-template-columns: repeat(5, 40px); justify-content: center; gap: 9px 10px; margin: 16px 0 10px; }
+.st { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #8b5cf6; display: grid; place-items: center; color: #7c3aed; }
+.st.on { background: #fff; border-color: #fff; }
+.st svg { width: 22px; height: 22px; opacity: 0; }
+.st.on svg { opacity: 1; }
+.count { text-align: center; font: 500 13px/1 Inter; opacity: .9; margin-bottom: 10px; }
+.bar { height: 7px; border-radius: 9px; background: rgba(255,255,255,.16); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a78bfa, #c4b5fd); }
+.pfields { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); }
+.pfields small { display: block; font: 700 9px/1 Inter; letter-spacing: .08em; color: #c4b5fd; margin-bottom: 5px; }
+.pfields span { font: 600 13px/1 Inter; }
+.toast { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; background: #fff; color: #120c2c; white-space: nowrap;
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.65); font: 700 18px/1.2 "Plus Jakarta Sans"; }
+.toast small { display: block; font: 500 14px/1.3 Inter; color: #6b6785; }
+.toast .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 20px; background: linear-gradient(135deg, #7c3aed, #a855f7); flex: none; }
+.toast .ic.g { background: linear-gradient(135deg, #16a34a, #22c55e); }
+.notif { position: absolute; left: 12px; right: 12px; top: 50px; z-index: 6; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 14px 30px -10px rgba(0,0,0,.35); display: flex; gap: 10px; }
+.notif .ic { width: 36px; height: 36px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #7c3aed, #a855f7); display: grid; place-items: center; color: #fff; font-size: 18px; }
+.notif b { display: block; font: 700 13px/1.2 "Plus Jakarta Sans"; }
+.notif span { font: 500 12px/1.35 Inter; color: #4b4766; }
+.confetti i { position: absolute; width: 10px; height: 16px; border-radius: 3px; }
+
+/* ----- Cena 7: final ----- */
+.outro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 60px; }
+.logo { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
+.logo img { width: 110px; height: 80px; }
+.logo span { font: 800 64px/1 "Plus Jakarta Sans"; letter-spacing: -.04em; }
+.logo span em { font-style: normal; color: #a78bfa; }
+.outro h2 { font-size: 70px; }
+.outro p { font-size: 26px; color: rgba(255,255,255,.72); margin-top: 20px; max-width: 30ch; line-height: 1.45; }
+.cta { margin-top: 42px; display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 18px; font: 700 26px/1 "Plus Jakarta Sans";
+  background: linear-gradient(135deg, #6d28d9, #8b5cf6); box-shadow: 0 18px 50px -12px rgba(139,92,246,.85); }
+.port .outro h2 { font-size: 66px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grid" id="grid"></div>
+
+  <!-- 1. O cliente ama o seu café -->
+  <section class="scene" id="s1">
+    <div class="art">
+      <div class="sign">CAFÉ DA ESQUINA</div>
+      <div class="counter"></div>
+      <div class="cupwrap" id="cup">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <g class="steam" id="steam"><path d="M78 52c-10-12 10-18 0-32"/><path d="M100 48c-10-12 10-18 0-32"/><path d="M122 52c-10-12 10-18 0-32"/></g>
+          <ellipse cx="96" cy="176" rx="74" ry="12" fill="#2d1f55"/>
+          <path d="M40 78h112v36c0 34-25 56-56 56s-56-22-56-56z" fill="#f5f2fb"/>
+          <path d="M152 88c26 0 26 44 0 44" fill="none" stroke="#f5f2fb" stroke-width="12"/>
+          <ellipse cx="96" cy="78" rx="56" ry="13" fill="#6b3f1d"/>
+          <ellipse cx="96" cy="78" rx="56" ry="13" fill="none" stroke="#e9e2f7" stroke-width="5"/>
+          <path d="M70 120c8 10 44 10 52 0" fill="none" stroke="#c4b5fd" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="heart" id="h1" style="left:120px;top:170px">💜</span>
+      <span class="heart" id="h2" style="left:430px;top:150px">💜</span>
+      <span class="heart" id="h3" style="left:470px;top:300px">💜</span>
+    </div>
+    <div class="cap"><h2>Seu cliente <em>ama</em> o seu café.</h2><p>Ele aparece, elogia e promete voltar.</p></div>
+  </section>
+
+  <!-- 2. Mas esquece de voltar -->
+  <section class="scene" id="s2">
+    <div class="art">
+      <div class="cal"><div class="cal-h">Março <span>sem visitas</span></div><div class="days" id="days"></div></div>
+      <div class="away" id="away"><span class="dot">⏳</span><span><span id="awayN">0</span> dias sem voltar<small>e o concorrente fica logo ali</small></span></div>
+    </div>
+    <div class="cap"><h2>Mas a rotina aperta e ele <em>esquece</em> de voltar.</h2><p>Sem um motivo para lembrar de você, a visita fica para depois.</p></div>
+  </section>
+
+  <!-- 3. A solução -->
+  <section class="scene" id="s3">
+    <div class="art"><div class="tiles"><div class="tile" id="t1">1</div><div class="tile" id="t2">2</div><div class="tile" id="t3">3</div></div></div>
+    <div class="cap"><span class="chip solo">✦ A solução</span><h2>Fidelidade digital em <em>3 passos</em>.</h2><p>Sem aplicativo para instalar e sem cartão de papel para perder.</p></div>
+  </section>
+
+  <!-- 4–6. Celular -->
+  <section class="scene" id="s4">
+    <div class="art"><div class="phone" id="phone"><div class="screen">
+      <div class="island"></div><div class="status"><span>9:41</span><span>▮▮ ◔</span></div>
+      <!-- câmera -->
+      <div id="camView">
+        <div class="cam"></div>
+        <div class="qrcard"><small>CARTÃO FIDELIDADE</small><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg><span>Café da Esquina</span></div>
+        <div class="frame"><i></i><i></i><i></i><i></i><div class="scanline" id="scan"></div></div>
+        <div class="okbadge" id="ok"><b>✓</b>Cartão encontrado</div>
+      </div>
+      <!-- carteira -->
+      <div id="walletView" style="position:absolute;inset:0;background:#f4f1fb">
+        <div class="wallet-title">Carteira</div>
+        <div class="ghost" style="top:112px;background:#cbd5e1"></div>
+        <div class="ghost" style="top:126px;background:#94a3b8"></div>
+        <div class="pass" id="pass">
+          <div class="pass-head"><span class="av"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e9e2f7"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f5f2fb" stroke="#d9cfee"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d9cfee" stroke-width="2"/></svg></span>
+            <span><b>Café da Esquina</b><small>Cartão Fidelidade</small></span>
+            <span class="gift"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.5 0-4.5-1-4.5-2.6C7.5 3 9.6 2.4 12 7zm0 0c2.5 0 4.5-1 4.5-2.6C16.5 3 14.4 2.4 12 7z" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linejoin="round"/></svg></span></div>
+          <div class="stamps" id="stamps"></div>
+          <div class="count" id="count">0 de 10 selos</div>
+          <div class="bar"><span id="bar" style="width:0%"></span></div>
+          <div class="pfields"><div><small>MEMBRO</small><span>Lucas Andrade</span></div><div style="text-align:right"><small>PRÊMIO</small><span>Café grátis</span></div></div>
+        </div>
+        <div class="notif" id="notif"><span class="ic">🎁</span><div><b>Café da Esquina · agora</b><span>Parabéns! Seu café grátis está liberado. Mostre o cartão no caixa.</span></div></div>
+      </div>
+    </div></div>
+    <div class="toast" id="toastA" style="left:20px;top:380px"><span class="ic">★</span><span>+1 selo<small>Compra registrada no caixa</small></span></div>
+    <div class="toast" id="toastB" style="right:-70px;top:230px"><span class="ic g">✓</span><span>Cartão adicionado<small>Apple Wallet · Google Wallet</small></span></div>
+    <div class="confetti" id="confetti"></div>
+    </div>
+    <div class="cap" id="cap4">
+      <div class="capx" id="c1"><span class="chip"><b>1</b>Lê o QR no balcão</span><h2>Uma leitura com a <em>câmera</em>.</h2><p>O cliente aponta o celular para o QR e faz o cadastro em segundos.</p></div>
+      <div class="capx" id="c2"><span class="chip"><b>2</b>Guarda na carteira</span><h2>O cartão vai para a <em>carteira</em> do celular.</h2><p>Apple Wallet ou Google Wallet, sempre à mão, sem baixar aplicativo.</p></div>
+      <div class="capx" id="c3"><span class="chip"><b>3</b>Ganha selos</span><h2>Cada visita vale um <em>selo</em>.</h2><p>O cartão se atualiza sozinho e avisa quando o prêmio chega.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Final -->
+  <section class="scene" id="s7">
+    <div class="outro">
+      <div class="logo" id="logo"><img src="../public/logo-mark.svg" alt=""><span>Club<em>Pay</em></span></div>
+      <h2 id="o1">Cadastre-se no <em>ClubPay</em></h2>
+      <p id="o2">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
+      <div class="cta" id="o3">Começar agora →</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var W = window.innerWidth, H = window.innerHeight;
+  document.body.className = W >= H ? 'land' : 'port';
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
+  var ease = function (x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var back = function (x) { x = clamp(x); var c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  var prog = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var set = function (el, o, tf) { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
+
+  // Cenas: [início, fim] em segundos (com 0,5 s de transição)
+  var S = { s1: [0, 4.2], s2: [4.2, 8.6], s3: [8.6, 11.6], s4: [11.6, 24.2], s7: [24.2, 29] };
+  var DURATION = 29;
+
+  // QR decorativo (padrão fixo, não codifica nada)
+  var qr = $('qr'), cells = '', seed = 7;
+  var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  var finder = function (x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; };
+  for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) {
+    var inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+    if (!inF && rnd() > .52) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+  }
+  qr.innerHTML = '<g fill="#111">' + cells + finder(0, 0) + finder(18, 0) + finder(0, 18) + '</g>';
+
+  // Calendário
+  var days = $('days'), dh = '';
+  for (var d = 1; d <= 28; d++) dh += '<i data-d="' + d + '">' + d + '</i>';
+  days.innerHTML = dh;
+  var dayEls = days.querySelectorAll('i');
+
+  // Selos
+  var star = '<svg viewBox="-1 -1 2 2"><path d="M0,-.95 L.22,-.3 .9,-.29 .36,.12 .56,.77 0,.38 -.56,.77 -.36,.12 -.9,-.29 -.22,-.3Z" fill="currentColor"/></svg>';
+  var sh = ''; for (var i = 0; i < 10; i++) sh += '<span class="st">' + star + '</span>'; $('stamps').innerHTML = sh;
+  var stEls = $('stamps').querySelectorAll('.st');
+
+  // Confete
+  var cf = $('confetti'), colors = ['#a78bfa', '#c4b5fd', '#22c55e', '#f472b6', '#facc15', '#fff'], conf = [];
+  for (var k = 0; k < 34; k++) { var c = document.createElement('i'); c.style.background = colors[k % colors.length]; cf.appendChild(c);
+    conf.push({ el: c, x: 300 + (rnd() - .5) * 120, vx: (rnd() - .5) * 700, vy: -300 - rnd() * 420, r: rnd() * 720 }); }
+
+  function sceneAlpha(t, name) {
+    var a = S[name][0], b = S[name][1], f = .45;
+    return Math.min(clamp((t - a) / f + (a === 0 ? 1 : 0)), clamp((b - t) / f + (b === DURATION ? 1 : 0)));
+  }
+
+  window.render = function (t) {
+    $('grid').style.transform = 'translateY(' + (-(t * 6) % 56) + 'px)';
+    ['s1', 's2', 's3', 's4', 's7'].forEach(function (n) { var a = sceneAlpha(t, n); $(n).style.opacity = a; $(n).style.visibility = a > 0 ? 'visible' : 'hidden'; });
+
+    // 1
+    var p1 = t - S.s1[0];
+    set($('cup'), 1, 'translateY(' + (1 - back(p1 / .9)) * 60 + 'px) scale(' + (.85 + .15 * back(p1 / .9)) + ')');
+    var stm = $('steam').children; for (var i = 0; i < 3; i++) { var ph = (p1 * .9 + i * .33) % 1; stm[i].style.opacity = Math.sin(ph * Math.PI) * .9; stm[i].style.transform = 'translateY(' + (-ph * 14) + 'px)'; }
+    ['h1', 'h2', 'h3'].forEach(function (id, j) { var q = prog(p1, 1 + j * .45, 1.6 + j * .45); set($(id), q * (1 - prog(p1, 3.4, 4)), 'translateY(' + (-q * 30) + 'px) scale(' + back(q) + ')'); });
+    var cap1 = $('s1').querySelector('.cap'); set(cap1, ease(prog(p1, .3, 1.1)));
+
+    // 2
+    var p2 = t - S.s2[0], passed = Math.floor(prog(p2, .6, 3.4) * 24);
+    for (var d = 0; d < dayEls.length; d++) { var e = dayEls[d]; e.className = d === 2 ? 'visit' : (d > 2 && d <= 2 + passed ? 'past' : ''); }
+    $('awayN').textContent = Math.max(0, passed);
+    set($('away'), ease(prog(p2, .5, 1.1)), 'translate(-50%, ' + (1 - back(prog(p2, .5, 1.1))) * 30 + 'px)');
+    set($('s2').querySelector('.cap'), ease(prog(p2, .2, 1)));
+
+    // 3
+    var p3 = t - S.s3[0];
+    ['t1', 't2', 't3'].forEach(function (id, j) { var q = prog(p3, .2 + j * .25, .75 + j * .25); set($(id), clamp(q * 2), 'translateY(' + (1 - back(q)) * 80 + 'px) rotate(' + (1 - ease(q)) * (j - 1) * 14 + 'deg)'); });
+    set($('s3').querySelector('.cap'), ease(prog(p3, .1, .8)));
+
+    // 4–6: passo 1 (0–3,8), passo 2 (3,8–7,4), passo 3 (7,4–12,6)
+    var p4 = t - S.s4[0];
+    set($('phone'), 1, 'translateY(' + (1 - back(prog(p4, 0, .9))) * 120 + 'px)');
+    var step = p4 < 3.8 ? 1 : p4 < 7.4 ? 2 : 3;
+    ['c1', 'c2', 'c3'].forEach(function (id, j) {
+      var a = j + 1 === step ? 1 : 0, start = [0, 3.8, 7.4][j], end = [3.8, 7.4, 99][j];
+      var o = Math.min(ease(prog(p4, start + .1, start + .6)), 1 - ease(prog(p4, end - .3, end)));
+      var land = document.body.className === 'land';
+      $(id).style.position = 'absolute'; $(id).style.left = 0; $(id).style.right = 0; $(id).style.top = land ? '50%' : '0';
+      set($(id), a ? o : 0, 'translateY(calc(' + (land ? '-50%' : '0px') + ' + ' + (1 - o) * 24 + 'px))');
+    });
+    // câmera
+    var scanP = prog(p4, .8, 2.6);
+    $('scan').style.top = (12 + Math.abs(Math.sin(scanP * Math.PI * 2)) * 240) + 'px';
+    $('scan').style.opacity = scanP > 0 && p4 < 2.7 ? 1 : 0;
+    set($('ok'), ease(prog(p4, 2.7, 3.1)), 'translateX(-50%) scale(' + (.8 + .2 * back(prog(p4, 2.7, 3.1))) + ')');
+    $('camView').style.opacity = 1 - ease(prog(p4, 3.6, 4.1));
+    // carteira
+    var wv = ease(prog(p4, 3.6, 4.1)); $('walletView').style.opacity = wv;
+    set($('pass'), 1, 'translateY(' + (1 - back(prog(p4, 4.1, 5))) * 420 + 'px)');
+    var tb = prog(p4, 5.2, 5.7); set($('toastB'), ease(tb) * (1 - ease(prog(p4, 7, 7.4))), 'translateY(' + (1 - back(tb)) * 20 + 'px)');
+    // selos: chegam a 9 aos poucos e o 10º libera o prêmio
+    var filled = p4 < 7.6 ? 0 : Math.min(10, 1 + Math.floor((p4 - 7.6) / (3 / 9)));
+    for (var s = 0; s < 10; s++) {
+      var on = s < filled; stEls[s].className = 'st' + (on ? ' on' : '');
+      var since = p4 - (7.6 + (s < 9 ? s * (3 / 9) : 3));
+      stEls[s].style.transform = on ? 'scale(' + (since < .35 ? back(since / .35) : 1) + ')' : 'scale(1)';
+    }
+    $('count').textContent = filled + ' de 10 selos';
+    $('bar').style.width = filled * 10 + '%';
+    // "+1 selo" aparece com o primeiro selo, dá um pulinho a cada novo selo e some antes do prêmio
+    var lastStamp = 7.6 + Math.max(0, filled - 1) * (3 / 9);
+    var bump = 1 + .06 * Math.sin(clamp((p4 - lastStamp) / .3) * Math.PI);
+    var tA = Math.min(ease(prog(p4, 7.6, 8)), 1 - ease(prog(p4, 10.6, 10.9)));
+    set($('toastA'), tA, 'translateY(' + (1 - tA) * 16 + 'px) scale(' + bump + ')');
+    var nq = prog(p4, 10.9, 11.4); set($('notif'), ease(nq), 'translateY(' + (1 - back(nq)) * -70 + 'px)');
+    var ct = p4 - 10.9;
+    conf.forEach(function (c) { if (ct < 0) { c.el.style.opacity = 0; return; }
+      c.el.style.opacity = 1 - clamp((ct - 1.1) / .5);
+      c.el.style.transform = 'translate(' + (c.x + c.vx * ct) + 'px,' + (260 + c.vy * ct + 900 * ct * ct) + 'px) rotate(' + (c.r + ct * 540) + 'deg)'; });
+
+    // 7
+    var p7 = t - S.s7[0];
+    set($('logo'), ease(prog(p7, .1, .7)), 'translateY(' + (1 - back(prog(p7, .1, .7))) * 30 + 'px)');
+    set($('o1'), ease(prog(p7, .4, 1.1)), 'translateY(' + (1 - ease(prog(p7, .4, 1.1))) * 30 + 'px)');
+    set($('o2'), ease(prog(p7, .8, 1.5)));
+    set($('o3'), ease(prog(p7, 1.2, 1.8)), 'scale(' + (.8 + .2 * back(prog(p7, 1.2, 1.8))) * (1 + Math.sin(Math.max(0, p7 - 2) * 3) * .02) + ')');
+  };
+  window.DURATION = DURATION;
+  window.render(0);
+})();
+</script>
+</body>
+</html>

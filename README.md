@@ -145,3 +145,10 @@ test/                        node:test
 docs/                        arquitetura, carteiras, publicação, custos e limites
 Dockerfile, render.yaml, fly.toml   publicação
 ```
+
+## Vídeo de apresentação
+
+A página inicial mostra um vídeo animado original (sem áudio), em `public/video/`:
+`clubpay-demo.mp4` (paisagem, usado no site) e `clubpay-demo-vertical.mp4` (720×1280, para Reels e Stories).
+A animação é escrita em HTML (`video/clubpay-video.html`) e gravada quadro a quadro com `npm run video`,
+que precisa de Playwright (Chromium) e ffmpeg instalados na máquina; o site não depende deles.
