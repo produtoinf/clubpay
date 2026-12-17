@@ -36,10 +36,30 @@
     update();
   }
 
+  // ---------- Hero: celular "deita" e endireita, texto sobe ao rolar ----------
+  var hero = document.querySelector('.hero');
+  if (hero && document.querySelector('.hero-stack') && !reduceMotion) {
+    var heroTick = false;
+    var heroUpdate = function () {
+      var y = window.scrollY, vh = window.innerHeight || 800;
+      hero.style.setProperty('--hs', Math.min(1, y / (vh * 0.55)).toFixed(3));
+      hero.style.setProperty('--hp', Math.min(1, y / (vh * 0.9)).toFixed(3));
+      heroTick = false;
+    };
+    window.addEventListener('scroll', function () { if (!heroTick) { heroTick = true; requestAnimationFrame(heroUpdate); } }, { passive: true });
+    window.addEventListener('resize', heroUpdate);
+    heroUpdate();
+  }
+
   // ---------- Cabeçalho: estado "rolado" e link da seção atual ----------
   var header = document.querySelector('.site-header');
   if (header) {
-    var setScrolled = function () { header.classList.toggle('is-scrolled', window.scrollY > 16); };
+    var darkHero = document.querySelector('.landing .hero');
+    var setScrolled = function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 16);
+      // Sobre a parte preta do hero o cabeçalho fica escuro; depois, claro
+      header.classList.toggle('on-dark', !!darkHero && window.scrollY < darkHero.offsetHeight * 0.42);
+    };
     window.addEventListener('scroll', setScrolled, { passive: true });
     setScrolled();
     var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href*="#"]'));

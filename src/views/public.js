@@ -29,8 +29,8 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   return publicPage(null, html`
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-bg" aria-hidden="true"><span class="hero-grid-lines"></span><span class="hero-glow g1"></span><span class="hero-glow g2"></span></div>
-  <div class="container hero-grid">
-    <div class="hero-copy">
+  <div class="container hero-stack">
+    <div class="hero-copy hero-center">
       <p class="hero-badge reveal"><span class="dot" aria-hidden="true"></span>Cartões para Apple Wallet e Google Wallet</p>
       <h1 id="hero-title" class="reveal">Cadastre-se no <span class="grad">ClubPay</span></h1>
       <p class="lead reveal">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
@@ -44,7 +44,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
         <li>${check}Painel completo para sua equipe</li>
       </ul>
     </div>
-    <div class="hero-visual reveal reveal-scale">
+    <div class="hero-visual reveal">
       ${appMockup({ logoSrc: `${base}logo-mark.svg` })}
       <div class="float-chip chip-a" aria-hidden="true"><span class="chip-ico">★</span><span><b>+1 selo</b><small>Compra registrada no caixa</small></span></div>
       <div class="float-chip chip-b" aria-hidden="true"><span class="chip-ico ok">✓</span><span><b>Cartão na carteira</b><small>Apple Wallet · Google Wallet</small></span></div>
@@ -120,7 +120,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
     <p class="lead">Configure seu programa hoje e comece a emitir cartões digitais.</p>
     <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>`}
   </div>
-</section>`, { user, staticSite, ctaHref: cta, assetBase });
+</section>`, { user, staticSite, ctaHref: cta, assetBase, bodyClass: 'site landing' });
 }
 
 function authShell(title, subtitle, inner, flash) {
