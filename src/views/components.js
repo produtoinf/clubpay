@@ -121,12 +121,12 @@ function stampCardInner({ program, stamps, total }) {
  * Passe de selos no estilo de cartão de carteira digital (ilustração para a landing).
  * O passe real é desenhado pela carteira a partir dos campos do pass.json / objeto Google.
  */
-function walletStampPass({ program = 'Café Premium', stamps = 4, total = 5, member = 'Charles Souza', reward = 'Café grátis', serial = 'P3M8WQ2KX7HD' } = {}) {
+function walletStampPass({ program = 'Café Premium', stamps = 4, total = 10, member = 'Charles Souza', reward = 'Café grátis', serial = 'P3M8WQ2KX7HD' } = {}) {
   return html`<div class="wpass">
   <div class="wpass-card">${stampCardInner({ program, stamps, total })}</div>
   <div class="wpass-fields">
     <div><span class="pass-label">MEMBRO</span><span class="pass-value">${member}</span></div>
-    <div class="ta-r"><span class="pass-label">PRÓXIMO PRÊMIO</span><span class="pass-value small">${reward} · falta${total - stamps === 1 ? '' : 'm'} ${total - stamps}</span></div>
+    <div class="ta-r"><span class="pass-label">PRÓXIMO PRÊMIO</span><span class="pass-value">${reward}</span></div>
   </div>
   <div class="pass-qr">${raw(qrSvgSync(`CP:${serial}`))}<small>${serial}</small></div>
 </div>`;

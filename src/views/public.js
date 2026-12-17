@@ -83,7 +83,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <p class="muted">Prévias ilustrativas. O visual final é desenhado por cada carteira digital a partir dos dados do seu programa.</p></header>
     <div class="wallet-demo">
       <div class="reveal">
-        ${iphoneMockup(html`<div class="wallet-stack single">${walletStampPass()}</div>`, { label: 'Ilustração: cartão de selos Café Premium (4 de 5 selos) em um iPhone, no estilo Apple Wallet' })}
+        ${iphoneMockup(html`<div class="wallet-stack single">${walletStampPass()}</div>`, { label: 'Ilustração: cartão de selos Café Premium (4 de 10 selos) em um iPhone, no estilo Apple Wallet' })}
         <h3 class="demo-title">Apple Wallet</h3>
         <p class="muted small">Passe assinado com o certificado da sua conta Apple Developer, atualizado por notificação push.</p>
       </div>
