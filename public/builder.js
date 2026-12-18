@@ -1,0 +1,222 @@
+/* ClubPay — "Crie seu cartão": monta o cartão em 6 passos com prévia ao vivo. Tudo fica no navegador. */
+(function () {
+  'use strict';
+  var root = document.querySelector('[data-builder]');
+  if (!root) return;
+  var $ = function (s, r) { return (r || root).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); };
+
+  var TYPES = JSON.parse(root.getAttribute('data-types'));
+  var STEPS = Number(root.getAttribute('data-steps'));
+  var KEY = 'clubpay:cartao';
+  var MAX_LOGO = 2 * 1024 * 1024;
+  var byId = {}; TYPES.forEach(function (t) { byId[t.id] = t; });
+
+  var def = byId.outro;
+  var state = { type: '', name: '', logo: '', color: def.color, icon: def.icon, bg: 'degrade', mode: def.mode, goal: def.goal, reward: def.reward };
+  var touched = {}; // o que a pessoa escolheu à mão não é trocado pelas sugestões do tipo de negócio
+  var cur = 1;
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      Object.keys(state).forEach(function (k) { if (typeof saved[k] === typeof state[k]) state[k] = saved[k]; });
+      touched = saved.touched || {};
+    }
+  } catch (e) { /* armazenamento indisponível */ }
+  var save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ touched: touched }, state))); }
+    catch (e) { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ touched: touched }, state, { logo: '' }))); } catch (e2) { /* sem espaço */ } }
+  };
+
+  // ---------- cores ----------
+  var hexRgb = function (h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  var rgbHex = function (c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); };
+  var mix = function (h, to, k) { var a = hexRgb(h), b = hexRgb(to); return rgbHex(a.map(function (v, i) { return v + (b[i] - v) * k; })); };
+  var luma = function (h) {
+    var c = hexRgb(h).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  };
+  var initials = function (s) {
+    var w = (s || 'Seu negócio').trim().split(/\s+/).filter(function (x) { return /[\wÀ-ÿ]/.test(x); });
+    return ((w[0] || 'S')[0] + (w[1] ? w[1][0] : (w[0] || 'N')[1] || '')).toUpperCase();
+  };
+  var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+  // ---------- QR ilustrativo (não é um código de verdade) ----------
+  var qr = function (seed) {
+    var x = seed || 1, rnd = function () { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; };
+    var f = function (cx, cy) { return '<rect x="' + cx + '" y="' + cy + '" width="7" height="7"/><rect x="' + (cx + 1) + '" y="' + (cy + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (cx + 2) + '" y="' + (cy + 2) + '" width="3" height="3"/>'; };
+    var c = '';
+    for (var yy = 0; yy < 25; yy++) for (var xx = 0; xx < 25; xx++) {
+      var inF = (xx < 8 && yy < 8) || (xx > 16 && yy < 8) || (xx < 8 && yy > 16);
+      if (!inF && rnd() > .52) c += '<rect x="' + xx + '" y="' + yy + '" width="1" height="1"/>';
+    }
+    return '<g fill="#111">' + c + f(0, 0) + f(18, 0) + f(0, 18) + '</g>';
+  };
+
+  // ---------- prévia ----------
+  var card = $('[data-card]'), strip = $('[data-strip]'), notif = $('[data-notif]');
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var lastNotif = '';
+  var renderPreview = function () {
+    var name = state.name.trim() || (state.type ? byId[state.type].name : 'Seu negócio');
+    var c = state.color, light = luma(c) > .42, fg = light ? '#1b1410' : '#ffffff';
+    var bg = state.bg === 'liso' ? c
+      : 'linear-gradient(150deg,' + mix(c, '#ffffff', .22) + ' 0%,' + c + ' 48%,' + mix(c, '#000000', .38) + ' 100%)';
+    card.style.background = bg; card.style.color = fg;
+    root.style.setProperty('--c', c);
+    card.classList.toggle('is-light', light);
+    card.style.setProperty('--fg', fg);
+    card.style.setProperty('--soft', light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.14)');
+
+    var logoHtml = state.logo ? '<img src="' + esc(state.logo) + '" alt="">' : esc(initials(name));
+    $('[data-logo]').innerHTML = logoHtml;
+    $('[data-logo-prev]').innerHTML = logoHtml;
+    $('[data-name]').textContent = name;
+    $('[data-notif-name]').textContent = name;
+    $('[data-reward]').textContent = state.reward.trim() || 'Seu prêmio';
+
+    var pattern = state.bg === 'padrao'
+      ? '<div class="bcard-pattern" aria-hidden="true">' + new Array(19).join('<i>' + esc(state.icon) + '</i>') + '</div>' : '';
+    var msg;
+    if (state.mode === 'stamps') {
+      var goal = state.goal, have = Math.max(1, Math.round(goal * .4)), cells = '';
+      for (var i = 0; i < goal; i++) {
+        var last = i === goal - 1;
+        cells += '<span class="st' + (i < have ? ' on' : '') + (last ? ' gift' : '') + '">' + (i < have ? esc(state.icon) : last ? '🎁' : '') + '</span>';
+      }
+      strip.innerHTML = pattern + '<div class="bcard-stamps n' + goal + '">' + cells + '</div>';
+      $('[data-count-label]').textContent = 'Selos';
+      $('[data-count]').textContent = have + '/' + goal;
+      $('[data-reward-label]').textContent = 'Faltam ' + (goal - have) + ' para';
+      msg = 'Novo selo! Agora você tem ' + have + ' de ' + goal + '.';
+    } else {
+      var g = state.goal, pts = Math.round(g * .64), pct = Math.round(pts / g * 100);
+      strip.innerHTML = pattern + '<div class="bcard-points"><span class="ic">' + esc(state.icon) + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="ic">🎁</span></div>';
+      $('[data-count-label]').textContent = 'Pontos';
+      $('[data-count]').textContent = pts.toLocaleString('pt-BR');
+      $('[data-reward-label]').textContent = 'Faltam ' + (g - pts).toLocaleString('pt-BR') + ' pontos para';
+      msg = '+40 pontos! Agora você tem ' + pts.toLocaleString('pt-BR') + '.';
+    }
+    $('[data-notif-msg]').textContent = msg;
+    var ico = $('[data-notif-ico]');
+    ico.textContent = state.icon; ico.style.background = c;
+    $('[data-qr]').innerHTML = qr(hash(name));
+    if (msg + c + state.icon !== lastNotif) {
+      lastNotif = msg + c + state.icon;
+      notif.classList.remove('pop'); void notif.offsetWidth; notif.classList.add('pop');
+    }
+  };
+
+  // ---------- controles ----------
+  var press = function (sel, attr, val) { $$(sel).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val))); }); };
+  var syncControls = function () {
+    press('[data-type]', 'data-type', state.type);
+    press('[data-color]', 'data-color', state.color);
+    press('[data-icon]', 'data-icon', state.icon);
+    press('[data-bg]', 'data-bg', state.bg);
+    press('[data-mode]', 'data-mode', state.mode);
+    $$('[data-only]').forEach(function (g) { g.hidden = g.getAttribute('data-only') !== state.mode; });
+    $$('[data-only="' + state.mode + '"] [data-goal]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-goal')) === state.goal)); });
+    var t = state.type ? byId[state.type] : null;
+    $$('[data-rec]').forEach(function (r) { r.hidden = !t || r.getAttribute('data-rec') !== t.mode; });
+    $('[data-field="name"]').placeholder = 'Ex.: ' + (t ? t.name : 'Café da Esquina');
+    $('[data-field="color"]').value = state.color;
+    $('[data-logo-remove]').hidden = !state.logo;
+    var nm = $('[data-field="name"]'); if (document.activeElement !== nm) nm.value = state.name;
+    var rw = $('[data-field="reward"]'); if (document.activeElement !== rw) rw.value = state.reward;
+  };
+  var update = function () { syncControls(); renderPreview(); renderSummary(); save(); updateNav(); };
+
+  var pickType = function (id) {
+    var t = byId[id]; if (!t) return;
+    state.type = id;
+    ['color', 'icon', 'mode', 'goal', 'reward'].forEach(function (k) { if (!touched[k]) state[k] = t[k]; });
+    if (touched.mode && !touched.goal) state.goal = state.mode === t.mode ? t.goal : (state.mode === 'stamps' ? 10 : 300);
+  };
+
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+    if (b.hasAttribute('data-type')) { pickType(b.getAttribute('data-type')); update(); setTimeout(function () { go(2); }, 260); }
+    else if (b.hasAttribute('data-color')) { state.color = b.getAttribute('data-color'); touched.color = 1; update(); }
+    else if (b.hasAttribute('data-icon')) { state.icon = b.getAttribute('data-icon'); touched.icon = 1; update(); }
+    else if (b.hasAttribute('data-bg')) { state.bg = b.getAttribute('data-bg'); update(); }
+    else if (b.hasAttribute('data-mode')) {
+      var m = b.getAttribute('data-mode');
+      if (m !== state.mode) { state.mode = m; state.goal = m === 'stamps' ? 10 : 300; touched.goal = 0; }
+      touched.mode = 1; update();
+    }
+    else if (b.hasAttribute('data-goal')) { state.goal = Number(b.getAttribute('data-goal')); touched.goal = 1; update(); }
+    else if (b.hasAttribute('data-logo-remove')) { state.logo = ''; $('[data-logo-input]').value = ''; update(); }
+    else if (b.hasAttribute('data-next')) { if (canNext()) go(cur + 1); }
+    else if (b.hasAttribute('data-back')) go(cur - 1);
+    else if (b.hasAttribute('data-restart')) {
+      state = { type: '', name: '', logo: '', color: def.color, icon: def.icon, bg: 'degrade', mode: def.mode, goal: def.goal, reward: def.reward };
+      touched = {}; $('[data-logo-input]').value = ''; update(); go(1);
+    }
+  });
+  $('[data-field="name"]').addEventListener('input', function (e) { state.name = e.target.value.slice(0, 28); renderPreview(); renderSummary(); save(); });
+  $('[data-field="reward"]').addEventListener('input', function (e) { state.reward = e.target.value.slice(0, 40); touched.reward = 1; renderPreview(); renderSummary(); save(); });
+  $('[data-field="color"]').addEventListener('input', function (e) { state.color = e.target.value; touched.color = 1; update(); });
+  $('[data-form]').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('[data-form]').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); if (canNext()) go(cur + 1); }
+  });
+
+  // logo: lida no navegador, nunca enviada
+  var logoErr = $('[data-logo-error]');
+  $('[data-logo-input]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    logoErr.hidden = true;
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) { logoErr.textContent = 'Use uma imagem PNG, JPG, WebP ou SVG.'; logoErr.hidden = false; e.target.value = ''; return; }
+    if (f.size > MAX_LOGO) { logoErr.textContent = 'A imagem tem mais de 2 MB. Escolha uma menor.'; logoErr.hidden = false; e.target.value = ''; return; }
+    var rd = new FileReader();
+    rd.onload = function () { state.logo = String(rd.result); update(); };
+    rd.onerror = function () { logoErr.textContent = 'Não foi possível ler a imagem.'; logoErr.hidden = false; };
+    rd.readAsDataURL(f);
+  });
+
+  // ---------- resumo ----------
+  var renderSummary = function () {
+    var t = state.type ? byId[state.type] : null;
+    var rows = [
+      ['Negócio', (state.name.trim() || (t ? t.name : 'Seu negócio')) + (t ? ' · ' + t.label : '')],
+      ['Logo', state.logo ? 'Enviada' : 'Iniciais do nome'],
+      ['Visual', { liso: 'Fundo liso', degrade: 'Fundo degradê', padrao: 'Fundo com padrão' }[state.bg] + ' · ícone ' + state.icon],
+      ['Programa', state.mode === 'stamps' ? state.goal + ' selos (1 por visita ou compra)' : state.goal.toLocaleString('pt-BR') + ' pontos (1 por real gasto)'],
+      ['Prêmio', state.reward.trim() || '—'],
+    ];
+    $('[data-summary]').innerHTML = rows.map(function (r) {
+      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + (r[0] === 'Visual' ? '<i class="dot" style="background:' + esc(state.color) + '"></i>' : '') + esc(r[1]) + '</dd></div>';
+    }).join('');
+  };
+
+  // ---------- passos ----------
+  var steps = $$('[data-step]'), next = $('[data-next]'), backBtn = $('[data-back]'), panel = $('.bld-panel');
+  var canNext = function () { return cur !== 1 || !!state.type; };
+  var updateNav = function () {
+    next.disabled = !canNext();
+    next.hidden = cur === STEPS;
+    backBtn.hidden = cur === 1;
+    $('[data-of]').textContent = cur + ' de ' + STEPS;
+    $('[data-bar]').style.width = (cur / STEPS * 100) + '%';
+    $('.bld-bar').setAttribute('aria-valuenow', String(cur));
+  };
+  var go = function (n) {
+    n = Math.max(1, Math.min(STEPS, n));
+    if (n === cur) return;
+    var dir = n > cur ? 1 : -1;
+    steps.forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== n; });
+    var now = steps[n - 1];
+    now.classList.remove('in-next', 'in-prev'); void now.offsetWidth; now.classList.add(dir > 0 ? 'in-next' : 'in-prev');
+    cur = n; updateNav();
+    var top = panel.getBoundingClientRect().top;
+    if (top < 70 || top > window.innerHeight * .6) window.scrollTo({ top: window.scrollY + top - 84, behavior: 'smooth' });
+    var focusEl = now.querySelector('input[type="text"]') || now.querySelector('legend');
+    if (focusEl && focusEl.tagName === 'INPUT' && window.matchMedia('(min-width: 900px)').matches) focusEl.focus({ preventScroll: true });
+  };
+
+  update();
+})();

@@ -46,11 +46,12 @@ const flashBox = (flash) => flash
  * Layout das páginas públicas (site, cadastro, login).
  * staticSite: versão estática para o GitHub Pages (caminhos relativos e sem login/cadastro).
  */
-function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null } = {}) {
+function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null, current = '' } = {}) {
   const home = staticSite ? './' : '/';
   const base = assetBase || (staticSite ? './static/' : '/static/');
   const logo = brandFor(base);
-  const sec = (id) => (staticSite ? `#${id}` : `/#${id}`);
+  const sec = (id) => (staticSite ? `./#${id}` : `/#${id}`);
+  const builderHref = staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao';
   return html`${head(title, { bodyClass, assetBase: base })}
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
@@ -61,6 +62,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
       <a href="${sec('recursos')}">Recursos</a>
       <a href="${sec('carteiras')}">Carteiras</a>
       <a href="${sec('seguranca')}">Segurança</a>
+      <a class="nav-create${current === 'builder' ? ' is-current' : ''}" href="${builderHref}"${current === 'builder' ? html` aria-current="page"` : ''}>Crie seu cartão</a>
     </nav>
     <div class="nav-actions">
       ${user ? html`<a class="btn btn-primary btn-sm" href="/app">Abrir painel</a>`

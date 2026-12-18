@@ -12,6 +12,8 @@ const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message
 
 router.get('/', (req, res) => res.send(String(views.landing({ user: req.user }))));
 
+router.get('/crie-seu-cartao', (req, res) => res.send(String(views.builder({ user: req.user }))));
+
 router.get('/cadastro', (req, res) => {
   if (req.user) return res.redirect('/app');
   res.send(String(views.signup(res)));

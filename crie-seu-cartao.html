@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crie seu cartão · ClubPay</title>
+<meta name="description" content="ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.">
+<meta name="theme-color" content="#5c2d0e">
+<link rel="preload" href="./public/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./public/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
+<script src="./public/js-flag.js?v=a5937e56ab"></script>
+<link rel="stylesheet" href="./public/app.css?v=2f6b2134dc">
+<script src="./public/app.js?v=321601d8dd" defer></script>
+</head>
+<body class="site builder-page">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+<header class="site-header">
+  <div class="container nav">
+    <a href="./" aria-label="ClubPay — página inicial"><span class="brand"><img class="logo-mark" src="./public/logo-mark.svg?v=147757a750" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span></a>
+    <nav aria-label="Principal" class="nav-links">
+      <a href="./#como-funciona">Como funciona</a>
+      <a href="./#recursos">Recursos</a>
+      <a href="./#carteiras">Carteiras</a>
+      <a href="./#seguranca">Segurança</a>
+      <a class="nav-create is-current" href="./crie-seu-cartao.html" aria-current="page">Crie seu cartão</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary btn-sm" href="./#em-breve">Começar agora</a>
+    </div>
+  </div>
+</header>
+<main id="conteudo">
+<section class="bld" data-builder data-types="[{&quot;id&quot;:&quot;cafe&quot;,&quot;label&quot;:&quot;Cafeteria&quot;,&quot;emoji&quot;:&quot;☕&quot;,&quot;color&quot;:&quot;#7c2d12&quot;,&quot;icon&quot;:&quot;☕&quot;,&quot;reward&quot;:&quot;Um café grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Café da Esquina&quot;},{&quot;id&quot;:&quot;restaurante&quot;,&quot;label&quot;:&quot;Restaurante ou lanchonete&quot;,&quot;emoji&quot;:&quot;🍔&quot;,&quot;color&quot;:&quot;#b91c1c&quot;,&quot;icon&quot;:&quot;🍔&quot;,&quot;reward&quot;:&quot;Uma sobremesa grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:8,&quot;name&quot;:&quot;Cantina do Bairro&quot;},{&quot;id&quot;:&quot;padaria&quot;,&quot;label&quot;:&quot;Padaria ou confeitaria&quot;,&quot;emoji&quot;:&quot;🥐&quot;,&quot;color&quot;:&quot;#a16207&quot;,&quot;icon&quot;:&quot;🥐&quot;,&quot;reward&quot;:&quot;Um bolo de pote grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Padaria Pão Dourado&quot;},{&quot;id&quot;:&quot;bar&quot;,&quot;label&quot;:&quot;Bar&quot;,&quot;emoji&quot;:&quot;🍺&quot;,&quot;color&quot;:&quot;#1f2937&quot;,&quot;icon&quot;:&quot;🍺&quot;,&quot;reward&quot;:&quot;Um chope grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:8,&quot;name&quot;:&quot;Bar do Centro&quot;},{&quot;id&quot;:&quot;sorveteria&quot;,&quot;label&quot;:&quot;Sorveteria ou açaí&quot;,&quot;emoji&quot;:&quot;🍦&quot;,&quot;color&quot;:&quot;#be185d&quot;,&quot;icon&quot;:&quot;🍦&quot;,&quot;reward&quot;:&quot;Uma casquinha grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:8,&quot;name&quot;:&quot;Gelato &amp; Cia&quot;},{&quot;id&quot;:&quot;pizzaria&quot;,&quot;label&quot;:&quot;Pizzaria&quot;,&quot;emoji&quot;:&quot;🍕&quot;,&quot;color&quot;:&quot;#c2410c&quot;,&quot;icon&quot;:&quot;🍕&quot;,&quot;reward&quot;:&quot;Uma pizza broto grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Forno a Lenha&quot;},{&quot;id&quot;:&quot;barbearia&quot;,&quot;label&quot;:&quot;Salão ou barbearia&quot;,&quot;emoji&quot;:&quot;✂️&quot;,&quot;color&quot;:&quot;#1f2937&quot;,&quot;icon&quot;:&quot;✂️&quot;,&quot;reward&quot;:&quot;Um corte grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Barbearia Navalha&quot;},{&quot;id&quot;:&quot;estetica&quot;,&quot;label&quot;:&quot;Estética e unhas&quot;,&quot;emoji&quot;:&quot;💅&quot;,&quot;color&quot;:&quot;#be185d&quot;,&quot;icon&quot;:&quot;💅&quot;,&quot;reward&quot;:&quot;Uma esmaltação grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:8,&quot;name&quot;:&quot;Studio Bella&quot;},{&quot;id&quot;:&quot;academia&quot;,&quot;label&quot;:&quot;Academia ou estúdio&quot;,&quot;emoji&quot;:&quot;💪&quot;,&quot;color&quot;:&quot;#1d4ed8&quot;,&quot;icon&quot;:&quot;💪&quot;,&quot;reward&quot;:&quot;Uma camiseta exclusiva&quot;,&quot;mode&quot;:&quot;points&quot;,&quot;goal&quot;:500,&quot;name&quot;:&quot;Studio Movimento&quot;},{&quot;id&quot;:&quot;pet&quot;,&quot;label&quot;:&quot;Pet shop&quot;,&quot;emoji&quot;:&quot;🐾&quot;,&quot;color&quot;:&quot;#0f766e&quot;,&quot;icon&quot;:&quot;🐾&quot;,&quot;reward&quot;:&quot;Um banho grátis&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Pet Feliz&quot;},{&quot;id&quot;:&quot;loja&quot;,&quot;label&quot;:&quot;Loja&quot;,&quot;emoji&quot;:&quot;🛍️&quot;,&quot;color&quot;:&quot;#c2410c&quot;,&quot;icon&quot;:&quot;🛍️&quot;,&quot;reward&quot;:&quot;R$ 30 de desconto&quot;,&quot;mode&quot;:&quot;points&quot;,&quot;goal&quot;:300,&quot;name&quot;:&quot;Loja Aurora&quot;},{&quot;id&quot;:&quot;outro&quot;,&quot;label&quot;:&quot;Outro&quot;,&quot;emoji&quot;:&quot;⭐&quot;,&quot;color&quot;:&quot;#c2410c&quot;,&quot;icon&quot;:&quot;⭐&quot;,&quot;reward&quot;:&quot;Um presente surpresa&quot;,&quot;mode&quot;:&quot;stamps&quot;,&quot;goal&quot;:10,&quot;name&quot;:&quot;Seu negócio&quot;}]" data-signup="./#em-breve" data-steps="6" aria-labelledby="bld-title">
+  <div class="container">
+    <header class="bld-head reveal">
+      <p class="globe-chip"><span aria-hidden="true"></span>6 passos · 1 minuto · grátis</p>
+      <h1 id="bld-title">Crie seu <span class="grad">cartão.</span></h1>
+      <p>Monte o cartão fidelidade do seu negócio e veja na hora como ele aparece no celular do cliente.</p>
+    </header>
+
+    <div class="bld-grid">
+      <aside class="bld-preview" aria-label="Prévia do cartão">
+        <div class="bld-stage">
+          <div class="bld-notif" data-notif aria-live="polite">
+            <span class="bld-notif-ico" data-notif-ico>⭐</span>
+            <span class="bld-notif-txt"><b data-notif-name>Seu negócio</b><span data-notif-msg>Novo selo! Agora você tem 3 de 10.</span></span>
+            <small>agora</small>
+          </div>
+          <div class="bcard" data-card>
+            <div class="bcard-top">
+              <span class="bcard-logo" data-logo>SN</span>
+              <b class="bcard-name" data-name>Seu negócio</b>
+              <span class="bcard-count"><small data-count-label>Selos</small><strong data-count>3/10</strong></span>
+            </div>
+            <div class="bcard-strip" data-strip></div>
+            <div class="bcard-info">
+              <span><small data-reward-label>Próximo prêmio</small><b data-reward>Um presente surpresa</b></span>
+              <span class="r"><small>Cliente</small><b>Ana Souza</b></span>
+            </div>
+            <div class="bcard-qr"><svg data-qr viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"></svg><small>Mostre no caixa</small></div>
+          </div>
+          <p class="bld-caption">Prévia ilustrativa · o cartão real leva a sua logo</p>
+        </div>
+      </aside>
+
+      <div class="bld-panel">
+        <div class="bld-top">
+          <button type="button" class="bld-back" data-back hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
+          <span class="bld-of" data-of aria-live="polite">1 de 6</span>
+        </div>
+        <div class="bld-bar" role="progressbar" aria-label="Progresso" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span data-bar></span></div>
+
+        <form class="bld-form" data-form novalidate>
+          
+<fieldset class="bld-step" data-step="1">
+  <legend><span class="bld-q">Qual é o seu tipo de negócio?</span><span class="bld-hint">Usamos isso para sugerir cores, ícone e prêmio. Você pode mudar tudo depois.</span></legend>
+  
+            <div class="bld-types">
+              <button type="button" class="bld-type" data-type="cafe" aria-pressed="false"><span class="e" aria-hidden="true">☕</span><span>Cafeteria</span></button><button type="button" class="bld-type" data-type="restaurante" aria-pressed="false"><span class="e" aria-hidden="true">🍔</span><span>Restaurante ou lanchonete</span></button><button type="button" class="bld-type" data-type="padaria" aria-pressed="false"><span class="e" aria-hidden="true">🥐</span><span>Padaria ou confeitaria</span></button><button type="button" class="bld-type" data-type="bar" aria-pressed="false"><span class="e" aria-hidden="true">🍺</span><span>Bar</span></button><button type="button" class="bld-type" data-type="sorveteria" aria-pressed="false"><span class="e" aria-hidden="true">🍦</span><span>Sorveteria ou açaí</span></button><button type="button" class="bld-type" data-type="pizzaria" aria-pressed="false"><span class="e" aria-hidden="true">🍕</span><span>Pizzaria</span></button><button type="button" class="bld-type" data-type="barbearia" aria-pressed="false"><span class="e" aria-hidden="true">✂️</span><span>Salão ou barbearia</span></button><button type="button" class="bld-type" data-type="estetica" aria-pressed="false"><span class="e" aria-hidden="true">💅</span><span>Estética e unhas</span></button><button type="button" class="bld-type" data-type="academia" aria-pressed="false"><span class="e" aria-hidden="true">💪</span><span>Academia ou estúdio</span></button><button type="button" class="bld-type" data-type="pet" aria-pressed="false"><span class="e" aria-hidden="true">🐾</span><span>Pet shop</span></button><button type="button" class="bld-type" data-type="loja" aria-pressed="false"><span class="e" aria-hidden="true">🛍️</span><span>Loja</span></button><button type="button" class="bld-type" data-type="outro" aria-pressed="false"><span class="e" aria-hidden="true">⭐</span><span>Outro</span></button>
+            </div>
+</fieldset>
+
+          
+<fieldset class="bld-step" data-step="2" hidden>
+  <legend><span class="bld-q">Como se chama o seu negócio?</span><span class="bld-hint">É o nome que aparece no topo do cartão.</span></legend>
+  
+            <label class="bld-field"><span class="sr-only">Nome do negócio</span>
+              <input type="text" data-field="name" maxlength="28" autocomplete="organization" placeholder="Ex.: Café da Esquina"></label>
+            <div class="bld-logo">
+              <span class="bld-logo-prev" data-logo-prev aria-hidden="true">SN</span>
+              <div>
+                <b>Logo <span class="muted">(opcional)</span></b>
+                <p class="muted small">PNG, JPG, WebP ou SVG de até 2 MB. A imagem fica só no seu navegador.</p>
+                <div class="bld-logo-actions">
+                  <label class="btn btn-ghost btn-sm bld-upload">Enviar logo<input type="file" data-logo-input accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+                  <button type="button" class="btn btn-ghost btn-sm" data-logo-remove hidden>Remover</button>
+                </div>
+                <p class="bld-error" data-logo-error role="alert" hidden></p>
+              </div>
+            </div>
+</fieldset>
+
+          
+<fieldset class="bld-step" data-step="3" hidden>
+  <legend><span class="bld-q">Escolha o visual do cartão</span><span class="bld-hint">Cor, ícone dos selos e fundo.</span></legend>
+  
+            <div class="bld-group"><span class="bld-label">Cor</span>
+              <div class="bld-swatches">
+                <button type="button" class="bld-swatch" data-color="#c2410c" style="--c:#c2410c" aria-label="Laranja" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#7c2d12" style="--c:#7c2d12" aria-label="Café" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#b91c1c" style="--c:#b91c1c" aria-label="Vermelho" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#be185d" style="--c:#be185d" aria-label="Rosa" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#7c3aed" style="--c:#7c3aed" aria-label="Roxo" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#1d4ed8" style="--c:#1d4ed8" aria-label="Azul" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#0f766e" style="--c:#0f766e" aria-label="Petróleo" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#15803d" style="--c:#15803d" aria-label="Verde" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#a16207" style="--c:#a16207" aria-label="Mostarda" aria-pressed="false"></button><button type="button" class="bld-swatch" data-color="#1f2937" style="--c:#1f2937" aria-label="Grafite" aria-pressed="false"></button>
+                <label class="bld-swatch bld-custom" title="Outra cor"><span class="sr-only">Outra cor</span><input type="color" data-field="color" value="#c2410c"></label>
+              </div></div>
+            <div class="bld-group"><span class="bld-label">Ícone dos selos</span>
+              <div class="bld-icons">
+                <button type="button" class="bld-icon" data-icon="⭐" aria-pressed="false">⭐</button><button type="button" class="bld-icon" data-icon="☕" aria-pressed="false">☕</button><button type="button" class="bld-icon" data-icon="🍔" aria-pressed="false">🍔</button><button type="button" class="bld-icon" data-icon="🥐" aria-pressed="false">🥐</button><button type="button" class="bld-icon" data-icon="🍺" aria-pressed="false">🍺</button><button type="button" class="bld-icon" data-icon="🍦" aria-pressed="false">🍦</button><button type="button" class="bld-icon" data-icon="🍕" aria-pressed="false">🍕</button><button type="button" class="bld-icon" data-icon="✂️" aria-pressed="false">✂️</button><button type="button" class="bld-icon" data-icon="💅" aria-pressed="false">💅</button><button type="button" class="bld-icon" data-icon="💪" aria-pressed="false">💪</button><button type="button" class="bld-icon" data-icon="🐾" aria-pressed="false">🐾</button><button type="button" class="bld-icon" data-icon="🛍️" aria-pressed="false">🛍️</button><button type="button" class="bld-icon" data-icon="❤️" aria-pressed="false">❤️</button><button type="button" class="bld-icon" data-icon="🎁" aria-pressed="false">🎁</button>
+              </div></div>
+            <div class="bld-group"><span class="bld-label">Fundo</span>
+              <div class="bld-bgs">
+                <button type="button" class="bld-bg bld-bg-liso" data-bg="liso" aria-pressed="false"><span>Liso</span></button><button type="button" class="bld-bg bld-bg-degrade" data-bg="degrade" aria-pressed="false"><span>Degradê</span></button><button type="button" class="bld-bg bld-bg-padrao" data-bg="padrao" aria-pressed="false"><span>Padrão</span></button>
+              </div></div>
+</fieldset>
+
+          
+<fieldset class="bld-step" data-step="4" hidden>
+  <legend><span class="bld-q">Que tipo de programa você quer?</span><span class="bld-hint">Dá para trocar depois, enquanto nenhum cliente tiver saldo.</span></legend>
+  
+            <div class="bld-options">
+              <button type="button" class="bld-opt" data-mode="stamps" aria-pressed="false"><span class="e" aria-hidden="true">🎟️</span>
+                <span><b>Selos <em class="bld-rec" data-rec="stamps" hidden>Recomendado</em></b><small>Cada visita ou compra vale um selo. Completou a cartela, ganhou o prêmio.</small></span></button>
+              <button type="button" class="bld-opt" data-mode="points" aria-pressed="false"><span class="e" aria-hidden="true">💎</span>
+                <span><b>Pontos <em class="bld-rec" data-rec="points" hidden>Recomendado</em></b><small>Cada real gasto vira pontos, trocados por recompensas.</small></span></button>
+            </div>
+</fieldset>
+
+          
+<fieldset class="bld-step" data-step="5" hidden>
+  <legend><span class="bld-q">Qual é a regra e o prêmio?</span></legend>
+  
+            <div class="bld-group" data-only="stamps"><span class="bld-label">Selos para ganhar o prêmio</span>
+              <div class="bld-chips"><button type="button" class="bld-chip" data-goal="6" aria-pressed="false">6</button><button type="button" class="bld-chip" data-goal="8" aria-pressed="false">8</button><button type="button" class="bld-chip" data-goal="10" aria-pressed="false">10</button><button type="button" class="bld-chip" data-goal="12" aria-pressed="false">12</button></div></div>
+            <div class="bld-group" data-only="points" hidden><span class="bld-label">Pontos para ganhar o prêmio <span class="muted">(1 ponto por real)</span></span>
+              <div class="bld-chips"><button type="button" class="bld-chip" data-goal="100" aria-pressed="false">100</button><button type="button" class="bld-chip" data-goal="300" aria-pressed="false">300</button><button type="button" class="bld-chip" data-goal="500" aria-pressed="false">500</button><button type="button" class="bld-chip" data-goal="1000" aria-pressed="false">1.000</button></div></div>
+            <label class="bld-field"><span class="bld-label">Prêmio</span>
+              <input type="text" data-field="reward" maxlength="40" placeholder="Ex.: Um café grátis"></label>
+</fieldset>
+
+          
+<fieldset class="bld-step" data-step="6" hidden>
+  <legend><span class="bld-q">Seu cartão está pronto!</span><span class="bld-hint">Confira o resumo. Ao criar sua conta, você ajusta tudo isso no painel.</span></legend>
+  
+            <dl class="bld-summary" data-summary></dl>
+            <div class="bld-final">
+              <a class="btn btn-primary btn-lg" href="./#em-breve" data-finish>Criar minha conta <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <button type="button" class="btn btn-ghost btn-lg" data-restart>Recomeçar</button>
+            </div>
+            <p class="muted small">Seu modelo fica salvo neste navegador para você continuar depois.</p>
+</fieldset>
+        </form>
+
+        <div class="bld-nav">
+          <button type="button" class="btn btn-primary btn-lg" data-next>Avançar <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <noscript><p class="bld-error">Ative o JavaScript para montar o cartão.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="./public/builder.js?v=db1e5bcf6f" defer></script></main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div><span class="brand"><img class="logo-mark" src="./public/logo-mark.svg?v=147757a750" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
+    <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
+      O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
+  </div>
+</footer>
+</body></html>

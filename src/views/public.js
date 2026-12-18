@@ -48,7 +48,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <p class="lead reveal">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
       <div class="hero-cta reveal">
         <a class="btn btn-primary btn-lg" href="${cta}">Começar agora <span aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost btn-lg" href="#como-funciona">Ver como funciona</a>
+        <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
       </div>
       <ul class="hero-points reveal" aria-label="Destaques">
         <li>${check}Sem aplicativo para o cliente instalar</li>
@@ -242,4 +242,4 @@ function errorPage(status, message) {
   <p class="muted">${message}</p><a class="btn btn-primary" href="/">Voltar ao início</a></div></section>`);
 }
 
-module.exports = { landing, signup, login, errorPage };
+module.exports = { landing, signup, login, errorPage, builder: require('./builder').builder };

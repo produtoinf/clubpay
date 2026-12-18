@@ -3,10 +3,16 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { landing } = require('../src/views/public');
+const { landing, builder } = require('../src/views/public');
 
 test('index.html do GitHub Pages está atualizado (rode "npm run build:pages" se falhar)', () => {
   const expected = String(landing({ staticSite: true, appUrl: '', repoUrl: 'https://github.com/produtoinf/clubpay', assetBase: './public/' }));
   const actual = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(actual === expected, 'index.html desatualizado: rode npm run build:pages e faça commit');
+});
+
+test('crie-seu-cartao.html do GitHub Pages está atualizado (rode "npm run build:pages" se falhar)', () => {
+  const expected = String(builder({ staticSite: true, appUrl: '', repoUrl: 'https://github.com/produtoinf/clubpay', assetBase: './public/' }));
+  const actual = fs.readFileSync(path.join(__dirname, '..', 'crie-seu-cartao.html'), 'utf8');
+  assert.ok(actual === expected, 'crie-seu-cartao.html desatualizado: rode npm run build:pages e faça commit');
 });
