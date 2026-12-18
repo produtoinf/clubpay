@@ -3,6 +3,9 @@ const express = require('express');
 const dbm = require('../db');
 const sec = require('../security');
 const loyalty = require('../services/loyalty');
+const mailer = require('../services/mailer');
+const billing = require('../services/billing');
+const config = require('../config');
 const views = require('../views/public');
 
 const router = express.Router();
@@ -31,6 +34,11 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, (req, res, next) => {
     const user = dbm.get().prepare('SELECT * FROM users WHERE id = ?').get(userId);
     sec.audit(req, 'company.created', 'company', companyId, { email: user.email }, companyId);
     sec.createSession(res, user, req);
+    // Boas-vindas por e-mail: não atrasa nem derruba o cadastro se o envio falhar.
+    mailer.sendWelcome(user.email, {
+      ownerName: b.owner_name, companyName: b.company_name, trialDays: billing.TRIAL_DAYS,
+      panelUrl: `${config.baseUrl}/app/programa`, plansUrl: `${config.baseUrl}/app/assinatura`,
+    }).catch(() => {});
     res.flash('ok', 'Conta criada! Configure seu programa de fidelidade.');
     res.redirect('/app/programa');
   } catch (e) {

@@ -112,3 +112,19 @@ test('sem e-mail configurado, nada é enviado e a tela não diz que foi', async 
   assert.doesNotMatch(done, /Também enviamos/);
   config.mail.resendKey = 're_teste';
 });
+
+test('conta nova do comerciante recebe e-mail de boas-vindas com os dias grátis', async () => {
+  mails.length = 0;
+  const { cookie, csrf } = await openForm('/cadastro');
+  const r = await post('/cadastro', cookie, { _csrf: csrf, company_name: 'Padaria <Sol>', owner_name: 'Carla Dias', email: 'carla@padaria.com', password: 'SenhaForte123', accept: '1' });
+  assert.equal(r.status, 302);
+  await new Promise((res) => setTimeout(res, 100));
+  const mail = mails.find((m) => m.body.to[0] === 'carla@padaria.com');
+  assert.ok(mail, 'e-mail de boas-vindas enviado');
+  assert.equal(mail.body.subject, 'Bem-vindo ao ClubPay, Padaria <Sol>');
+  assert.match(mail.body.text, /Carla, a conta de Padaria <Sol> foi criada/);
+  assert.match(mail.body.text, /3 dias grátis/);
+  assert.match(mail.body.html, /Padaria &lt;Sol&gt;/);
+  assert.doesNotMatch(mail.body.html, /<Sol>/);
+  assert.match(mail.body.text, /\/app\/programa/);
+});
