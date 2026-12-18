@@ -1,6 +1,6 @@
 # Fly.io — https://fly.io/docs/reference/configuration/
-# Troque "clubpay" por um nome único (ou rode "fly launch --no-deploy" para gerar um).
-app = "clubpay"
+# Nome do app no Fly.io (precisa ser único). O deploy automático está em .github/workflows/fly-deploy.yml.
+app = "sejaclubpay"
 primary_region = "gru" # São Paulo
 
 [build]
