@@ -51,8 +51,8 @@ const flashBox = (flash) => flash
 function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null, current = '' } = {}) {
   const home = staticSite ? './' : '/';
   const base = assetBase || (staticSite ? './static/' : '/static/');
-  const logo = brandFor(base);
   return html`${head(title, { bodyClass, assetBase: base })}
+<div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><canvas class="depth-dust"></canvas><i class="depth-grain"></i><i class="depth-fog"></i></div>
 <header class="site-header">
   <div class="container nav">
     <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
@@ -64,7 +64,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 <main id="conteudo">${body}</main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div>${logo}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
+    <div><a href="${home}" class="footer-brand" aria-label="ClubPay — página inicial">${navBrand()}</a><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
       ${staticSite ? '' : html`<p class="small footer-links"><a href="/entrar">Entrar na minha conta</a> · <a href="${ctaHref}">Criar conta</a></p>`}</div>
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
