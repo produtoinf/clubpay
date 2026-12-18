@@ -71,17 +71,17 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
 
   return publicPage(null, html`
 <section class="hw" aria-labelledby="hero-title">
-  <div class="container hw-copy">
-    <p class="hw-eyebrow">Cartão fidelidade digital</p>
-    <h1 id="hero-title">Seus clientes, sempre de volta.</h1>
-    <p class="hw-lead">Cartões de selos e pontos direto na Apple Wallet e na Google Wallet. Sem papel e sem aplicativo para instalar.</p>
-    <div class="hw-cta">
-      <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
-      <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
+  <div class="hx-frame">
+    <div class="hx-bg" aria-hidden="true"><i class="hx-b1"></i><i class="hx-b2"></i><i class="hx-b3"></i><i class="hx-b4"></i><i class="hx-b5"></i><i class="hx-smoke"></i><i class="hx-vignette"></i><i class="hx-grain"></i></div>
+    <div class="hw-copy hx-copy">
+      <p class="hx-pill">Cartão fidelidade digital</p>
+      <h1 id="hero-title">Seus clientes, sempre de volta.</h1>
+      <p class="hw-lead">Cartões de selos e pontos direto na Apple Wallet e na Google Wallet. Sem papel e sem aplicativo para instalar.</p>
+      <div class="hw-cta">
+        <a class="btn-metal" href="${cta}"><span>Começar agora</span><i class="btn-metal-knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3.5l1.6 4.9 4.9 1.6-4.9 1.6L12 16.5l-1.6-4.9L5.5 10l4.9-1.6zM18.5 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg></i></a>
+      </div>
+      <a class="hx-alt" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">ou crie seu cartão agora <span aria-hidden="true">→</span></a>
     </div>
-    <a class="flag-strip" href="#carteiras" aria-label="Funciona com Apple Wallet e Google Wallet em vários países">
-      ${STRIP.map((c, i) => html`<img src="${base}flags/${c}.svg" alt="" width="30" height="30" style="--i:${i}">`)}
-    </a>
   </div>
   <div class="hw-stage">
     <div class="hw-iphone">
