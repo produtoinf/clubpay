@@ -13,6 +13,15 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY public ./public
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY litestream.yml /etc/litestream.yml
+
+# Litestream: cópia contínua do SQLite para armazenamento S3 (opcional, ligado por LITESTREAM_BUCKET).
+ARG LITESTREAM_VERSION=v0.3.13
+ARG LITESTREAM_SHA256=eb75a3de5cab03875cdae9f5f539e6aedadd66607003d9b1e7a9077948818ba0
+ADD https://github.com/benbjohnson/litestream/releases/download/${LITESTREAM_VERSION}/litestream-${LITESTREAM_VERSION}-linux-amd64.tar.gz /tmp/litestream.tar.gz
+RUN echo "${LITESTREAM_SHA256}  /tmp/litestream.tar.gz" | sha256sum -c - \
+ && tar -C /usr/local/bin -xzf /tmp/litestream.tar.gz litestream \
+ && rm /tmp/litestream.tar.gz && litestream version
 
 RUN mkdir -p /data && chown node:node /data && chmod +x /usr/local/bin/docker-entrypoint.sh
 VOLUME ["/data"]
