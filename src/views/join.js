@@ -155,7 +155,7 @@ function donePanel(res, { o, token, emailSent, email, consent, optinDone, wallet
   <span class="jn-ok">${check}</span>
   <h2>Pronto, o cartão é seu!</h2>
   <p>${noWallet ? 'Guarde o link do seu cartão' : 'Guarde no celular'}: ${o.stamps ? 'vamos somar seus selos a cada visita' : 'seus pontos entram a cada compra'}.
-    ${demo ? 'Também enviamos o link do cartão por e-mail.' : emailSent ? html`Também enviamos o link para <b>${maskEmail(email)}</b>.` : ''}</p>
+    ${demo ? 'Esta é só uma prévia: nenhum e-mail foi enviado. Na página real, o link do cartão vai para o e-mail do cliente.' : emailSent ? html`Também enviamos o link para <b>${maskEmail(email)}</b>.` : ''}</p>
   ${!consent && !optinDone ? html`<form class="jn-optin is-cta" method="post" action="${demo ? '#' : `/cartao/${token}/avisos`}" data-j-optin>
     ${demo ? '' : csrfField(res)}<input type="hidden" name="on" value="1"><input type="hidden" name="volta" value="pronto">
     <small class="jn-kicker"><i aria-hidden="true"></i>Presentes e novidades</small>
