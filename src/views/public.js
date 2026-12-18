@@ -188,8 +188,8 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <div class="container reveal">
     <h2>Pronto para fidelizar seus clientes?</h2>
     ${staticSite && !appUrl ? html`
-    <p class="lead">O cadastro de empresas abre em breve. Esta página é uma apresentação: o ClubPay precisa de um servidor para funcionar.</p>
-    ${repoUrl ? html`<a class="btn btn-primary btn-lg" href="${repoUrl}">Ver o projeto no GitHub</a>` : ''}`
+    <p class="lead">O cadastro de empresas abre em breve. Enquanto isso, monte o cartão do seu negócio: ele fica salvo para quando o cadastro abrir.</p>
+    <a class="btn btn-primary btn-lg" href="./crie-seu-cartao.html">Crie seu cartão</a>`
     : html`
     <p class="lead">Configure seu programa hoje e comece a emitir cartões digitais.</p>
     <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>`}
