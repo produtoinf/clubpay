@@ -31,6 +31,7 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="theme-color" content="#5c2d0e">
 <link rel="preload" href="${assetBase}fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+${/\blanding\b/.test(bodyClass) ? html`<link rel="preload" href="${assetBase}fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>` : ''}
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
 <script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
