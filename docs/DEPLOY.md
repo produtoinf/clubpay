@@ -119,6 +119,27 @@ Se o Docker Hub limitar downloads, use o espelho oficial: `--build-arg NODE_IMAG
 
 ---
 
+## Banco sem disco permanente: cópia contínua com Litestream
+
+No plano grátis do Render (e em qualquer plataforma sem disco), o banco SQLite é apagado a cada reinício, deploy
+ou quando o serviço "dorme". Para não perder os dados sem pagar o disco, a imagem traz o **Litestream**: com
+`LITESTREAM_BUCKET` definido, o banco é copiado a cada segundo para um armazenamento compatível com S3 e, ao iniciar,
+a última cópia é restaurada antes do app subir. Sem essas variáveis, nada muda.
+
+| Variável | Exemplo (Supabase Storage) |
+|---|---|
+| `LITESTREAM_BUCKET` | `clubpay-backup` (bucket **privado**) |
+| `LITESTREAM_ENDPOINT` | `https://<projeto>.supabase.co/storage/v1/s3` |
+| `LITESTREAM_REGION` | a região do projeto, ex.: `sa-east-1` |
+| `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | chave S3 criada em *Project Settings → Storage → S3 Connection* |
+| `LITESTREAM_PATH` (opcional) | pasta dentro do bucket; padrão `clubpay` |
+
+Também funciona com Backblaze B2, Cloudflare R2 ou AWS S3 (mesmas variáveis). Pontos de atenção:
+* Num reinício, pode se perder no máximo cerca de 1 segundo de dados.
+* Se a cópia existe e a restauração falha (credenciais erradas, armazenamento fora do ar), o servidor **não sobe**,
+  para não começar com o banco vazio por cima da cópia. Confira os logs e as variáveis.
+* Rode **uma única instância** por bucket/pasta. Com disco permanente, o Litestream não é necessário.
+
 ## Credenciais das carteiras em plataformas sem upload de arquivos
 
 No Render e no Fly.io não há onde colocar o arquivo `.p12`. Por isso o ClubPay aceita as credenciais em variáveis de ambiente.

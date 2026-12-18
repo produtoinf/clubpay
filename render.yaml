@@ -25,6 +25,17 @@ services:
       # Assinaturas pela InfinitePay: InfiniteTag sem o "$" (não é segredo)
       - key: INFINITEPAY_HANDLE
         value: breno-branco-vcv
+      # Cópia contínua do banco (Litestream), para rodar sem disco. Ver docs/DEPLOY.md.
+      - key: LITESTREAM_BUCKET
+        sync: false
+      - key: LITESTREAM_ENDPOINT
+        sync: false
+      - key: LITESTREAM_REGION
+        sync: false
+      - key: LITESTREAM_ACCESS_KEY_ID
+        sync: false
+      - key: LITESTREAM_SECRET_ACCESS_KEY
+        sync: false
       # Apple Wallet (opcional; ver docs/WALLETS.md)
       - key: APPLE_PASS_TYPE_ID
         sync: false

@@ -1,0 +1,15 @@
+# Cópia contínua do banco SQLite (Litestream) para um armazenamento compatível com S3:
+# Supabase Storage, Backblaze B2, Cloudflare R2 etc. Só é usada quando LITESTREAM_BUCKET está definido
+# (ver docker-entrypoint.sh e docs/DEPLOY.md). Os valores vêm das variáveis de ambiente.
+dbs:
+  - path: ${DATABASE_PATH}
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: ${LITESTREAM_PATH}
+        endpoint: ${LITESTREAM_ENDPOINT}
+        region: ${LITESTREAM_REGION}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        force-path-style: true
+        sync-interval: 1s
