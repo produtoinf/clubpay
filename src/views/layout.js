@@ -17,8 +17,8 @@ const asset = (name, base = '/static/') => {
 /** Logotipo: símbolo (public/logo-mark.svg) + nome. `base` é o caminho dos arquivos estáticos. */
 const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 const brand = brandFor();
-/** Logotipo só tipográfico (barra superior do site). */
-const wordmark = html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
+/** Logotipo da barra superior do site: ícone de cartões + "ClubPay". */
+const navBrand = (base = '/static/') => html`<span class="brand brand-word"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
@@ -54,10 +54,9 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   const logo = brandFor(base);
   const sec = (id) => (staticSite ? `./#${id}` : `/#${id}`);
   return html`${head(title, { bodyClass, assetBase: base })}
-<div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="container nav">
-    <a href="${home}" aria-label="ClubPay — página inicial">${wordmark}</a>
+    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand(base)}</a>
     <nav aria-label="Principal" class="nav-links liquid-glass">
       <a href="${sec('como-funciona')}">Como funciona</a>
       <a href="${sec('recursos')}">Recursos</a>
