@@ -105,7 +105,7 @@ test('Google: JWT "save to wallet" assinado com RS256 e com o objeto do cartão'
 test('Páginas públicas e segurança básica', async () => {
   const home = await fetch(base + '/');
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Cadastre-se no <span class="grad">ClubPay<\/span>/);
+  assert.match(await home.text(), /<h1 id="hero-title">Seus clientes, sempre de volta\.<\/h1>/);
   assert.match(home.headers.get('content-security-policy'), /script-src 'self'/);
   assert.equal((await fetch(base + '/app', { redirect: 'manual' })).status, 302);
   const noCsrf = await fetch(base + '/entrar', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=a&password=b' });
