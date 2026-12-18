@@ -279,25 +279,57 @@
     });
   });
 
-  // ---------- Leitura de QR pela câmera (quando o navegador suporta BarcodeDetector) ----------
+  // ---------- Leitura de QR pela câmera ----------
+  // Usa o leitor nativo (BarcodeDetector, Chrome no Android) quando existe. No Safari do iPhone e no Firefox,
+  // que não têm, carrega o jsQR (public/vendor) só na hora de ler.
   var scanBtn = document.querySelector('[data-scan]');
-  if (scanBtn && 'BarcodeDetector' in window && navigator.mediaDevices) {
+  if (scanBtn && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     scanBtn.hidden = false;
+    var scanLabel = scanBtn.textContent, scanStop = null;
+    var loadJsQR = function () {
+      return new Promise(function (ok, fail) {
+        if (window.jsQR) return ok(window.jsQR);
+        var s = document.createElement('script');
+        s.src = scanBtn.getAttribute('data-jsqr'); s.onload = function () { ok(window.jsQR); }; s.onerror = fail;
+        document.head.appendChild(s);
+      });
+    };
+    var nativeDetector = function () {
+      try { return 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null; } catch (e) { return null; }
+    };
     scanBtn.addEventListener('click', function () {
+      if (scanStop) { scanStop(); return; }
       var video = document.querySelector('[data-scan-video]');
       var target = document.querySelector('[data-scan-target]');
-      var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
-        video.srcObject = stream; video.hidden = false; video.play();
-        var stop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); video.hidden = true; };
-        var tick = function () {
-          detector.detect(video).then(function (codes) {
-            if (codes.length) { stop(); target.value = codes[0].rawValue; target.form.submit(); }
-            else requestAnimationFrame(tick);
-          }).catch(function () { requestAnimationFrame(tick); });
-        };
-        tick();
-      }).catch(function () { alert('Não foi possível acessar a câmera.'); });
+      var detector = nativeDetector();
+      var ready = detector ? Promise.resolve(null) : loadJsQR();
+      ready.then(function (jsQR) {
+        return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
+          var done = false;
+          video.srcObject = stream; video.hidden = false; video.play();
+          scanBtn.textContent = 'Parar câmera';
+          scanStop = function () { done = true; stream.getTracks().forEach(function (t) { t.stop(); }); video.hidden = true; scanBtn.textContent = scanLabel; scanStop = null; };
+          var found = function (value) { if (done) return; scanStop(); target.value = value; target.form.submit(); };
+          var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+          var tick = function () {
+            if (done) return;
+            if (detector) {
+              detector.detect(video).then(function (codes) { if (codes.length) found(codes[0].rawValue); else requestAnimationFrame(tick); })
+                .catch(function () { requestAnimationFrame(tick); });
+              return;
+            }
+            if (video.readyState >= 2 && video.videoWidth) {
+              var k = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+              var w = canvas.width = Math.round(video.videoWidth * k), h = canvas.height = Math.round(video.videoHeight * k);
+              ctx.drawImage(video, 0, 0, w, h);
+              var code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+              if (code && code.data) return found(code.data);
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        });
+      }).catch(function () { alert('Não foi possível acessar a câmera. Confira se o navegador tem permissão para usar a câmera.'); });
     });
   }
   // ---------- Globo 3D interativo com bandeiras ----------
