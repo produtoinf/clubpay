@@ -20,10 +20,11 @@ router.get('/pagina-do-cliente', (req, res) => res.send(String(views.clientDemo(
 router.get('/crie-seu-cartao', (req, res) => res.send(String(views.builder({ user: req.user }))));
 
 const planParam = (v) => (billing.PLANS[String(v || '')] ? String(v) : '');
+const cycleParam = (v) => (v === 'anual' ? 'anual' : 'mensal');
 
 router.get('/cadastro', (req, res) => {
   if (req.user) return res.redirect('/app');
-  res.send(String(views.signup(res, { plan: planParam(req.query.plano), plans: billing.PLANS })));
+  res.send(String(views.signup(res, { plan: planParam(req.query.plano), cycle: cycleParam(req.query.ciclo), plans: billing.PLANS })));
 });
 
 router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) => {
@@ -43,10 +44,11 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
     }).catch(() => {});
     // Plano escolhido na página inicial: vai direto para o pagamento com o valor do plano.
     const plan = planParam(b.plan);
+    const cycle = cycleParam(b.cycle);
     if (plan && billing.configured()) {
       try {
-        const { url, orderNsu } = await billing.createCheckout(companyId, user, plan, 'mensal');
-        sec.audit(req, 'billing.checkout', 'billing_order', orderNsu, { plan, cycle: 'mensal' }, companyId);
+        const { url, orderNsu } = await billing.createCheckout(companyId, user, plan, cycle);
+        sec.audit(req, 'billing.checkout', 'billing_order', orderNsu, { plan, cycle }, companyId);
         return res.redirect(303, url);
       } catch (err) {
         console.error('[ClubPay] checkout após o cadastro:', err.message);
@@ -58,7 +60,7 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
     res.redirect('/app/programa');
   } catch (e) {
     if (!e.expose) return next(e);
-    res.status(400).send(String(views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), plans: billing.PLANS })));
+    res.status(400).send(String(views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), cycle: cycleParam(b.cycle), plans: billing.PLANS })));
   }
 });
 

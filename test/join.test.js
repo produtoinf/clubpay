@@ -142,7 +142,7 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
   };
   try {
     const home = await (await fetch(baseUrl + '/')).text();
-    assert.match(home, /href="\/cadastro\?plano=profissional"[^>]*>Assinar Profissional/);
+    assert.match(home, /href="\/cadastro\?plano=profissional&amp;ciclo=mensal"[^>]*>Assinar Profissional/);
 
     const { cookie, csrf, body } = await openForm('/cadastro?plano=profissional');
     assert.match(body, /name="plan" value="profissional"/);
@@ -154,6 +154,16 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     assert.equal(linkBody.customer.email, 'rita@plano.com');
     const order = dbm.get().prepare(`SELECT plan, cycle, amount_cents, status FROM billing_orders WHERE order_nsu = ?`).get(linkBody.order_nsu);
     assert.deepEqual({ ...order }, { plan: 'profissional', cycle: 'mensal', amount_cents: 11990, status: 'pending' });
+
+    // anual: link do plano carrega o ciclo e o checkout cobra a anuidade
+    assert.match(home, /data-cycle-link="\/cadastro\?plano=profissional"/);
+    const fa = await openForm('/cadastro?plano=profissional&ciclo=anual');
+    assert.match(fa.body, /name="cycle" value="anual"/);
+    assert.match(fa.body, /Profissional anual/);
+    const ra = await post('/cadastro', fa.cookie, { _csrf: fa.csrf, plan: 'profissional', cycle: 'anual', company_name: 'Loja Anual', owner_name: 'Ana Reis', email: 'ana@anual.com', password: 'SenhaForte123', accept: '1' });
+    assert.equal(ra.status, 303);
+    assert.equal(linkBody.items[0].price, 119900);
+    assert.match(linkBody.items[0].description, /anual/);
 
     // plano inventado é ignorado: cadastro normal
     const f2 = await openForm('/cadastro?plano=gratis');

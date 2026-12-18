@@ -192,7 +192,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
     <div class="reveal">${pricingTable({
       cycle: 'mensal',
       cycleHref: () => '#planos',
-      cta: (p) => html`<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${user || staticSite ? cta : `/cadastro?plano=${p.id}`}">${staticSite || user ? 'Começar 3 dias grátis' : `Assinar ${p.name}`}</a>`,
+      cta: (p) => html`<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${user || staticSite ? cta : `/cadastro?plano=${p.id}&ciclo=mensal`}"${user || staticSite ? '' : html` data-cycle-link="/cadastro?plano=${p.id}"`}>${staticSite || user ? 'Começar 3 dias grátis' : `Assinar ${p.name}`}</a>`,
     })}</div>
   </div>
 </section>
@@ -234,13 +234,13 @@ function authShell(title, subtitle, inner, flash) {
 </section>`);
 }
 
-function signup(res, { values = {}, error = null, plan = '', plans = {} } = {}) {
+function signup(res, { values = {}, error = null, plan = '', cycle = 'mensal', plans = {} } = {}) {
   const chosen = plans[plan];
   return authShell('Cadastre sua empresa', 'Crie a conta da empresa e o programa de fidelidade. Leva menos de um minuto.', html`
 <form method="post" action="/cadastro" class="form" novalidate>
   ${csrfField(res)}
-  ${chosen ? html`<input type="hidden" name="plan" value="${plan}">
-  <p class="notice small">Plano escolhido: <strong>${chosen.name}</strong>. Depois de criar a conta, você vai direto para o pagamento.</p>` : ''}
+  ${chosen ? html`<input type="hidden" name="plan" value="${plan}"><input type="hidden" name="cycle" value="${cycle}">
+  <p class="notice small">Plano escolhido: <strong>${chosen.name} ${cycle === 'anual' ? 'anual' : 'mensal'}</strong>. Depois de criar a conta, você vai direto para o pagamento.</p>` : ''}
   <label>Nome da empresa<input name="company_name" required maxlength="80" autocomplete="organization" value="${values.company_name || ''}"></label>
   <label>Seu nome<input name="owner_name" required maxlength="80" autocomplete="name" value="${values.owner_name || ''}"></label>
   <label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="email" value="${values.email || ''}"></label>
