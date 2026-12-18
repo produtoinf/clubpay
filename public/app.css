@@ -736,3 +736,17 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
   .flag-strip img { width: 26px; height: 26px; }
 }
 @media (max-width: 560px) { .globe-chip { font-size: .66rem; letter-spacing: .1em; white-space: nowrap; } }
+
+/* Cartões que surgem conforme a rolagem (passos e recursos): --p vai de 0 a 1 pelo app.js */
+.js .scroll-card { --e: var(--p, 0); opacity: var(--e); transform-origin: 50% 100%; will-change: transform, opacity;
+  transform: perspective(1100px) translateY(calc((1 - var(--e)) * 90px)) rotateX(calc((1 - var(--e)) * 24deg)) scale(calc(.9 + .1 * var(--e)));
+  box-shadow: 0 calc(var(--e) * 24px) calc(var(--e) * 48px) calc(var(--e) * -22px) rgba(76, 29, 149, .32); }
+.js .scroll-card.is-done { will-change: auto; }
+.js .scroll-card .step-n { transform: scale(calc(.3 + .7 * var(--e))) rotate(calc((1 - var(--e)) * -120deg)); }
+.js .scroll-card h3, .js .scroll-card p { transform: translateY(calc((1 - var(--e)) * 18px)); }
+.js .scroll-card.feature { transition: box-shadow .25s var(--ease); }
+.js .scroll-card.feature.is-done:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .js .scroll-card, .js .scroll-card .step-n, .js .scroll-card h3, .js .scroll-card p { opacity: 1; transform: none; }
+}
+.globe { isolation: isolate; z-index: 0; }

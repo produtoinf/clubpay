@@ -135,9 +135,9 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <div class="container">
     <header class="section-head reveal"><p class="eyebrow">Como funciona</p><h2>Do cadastro ao primeiro resgate em três passos</h2></header>
     <ol class="steps">
-      <li class="step reveal"><span class="step-n">1</span><h3>Crie seu programa</h3><p>Defina nome, cores, logotipo, quantos pontos cada real vale e quais recompensas oferecer.</p></li>
-      <li class="step reveal"><span class="step-n">2</span><h3>Convide seus clientes</h3><p>Exiba o QR ou o link de cadastro no balcão. O cliente se cadastra e adiciona o cartão à carteira do celular.</p></li>
-      <li class="step reveal"><span class="step-n">3</span><h3>Pontue e recompense</h3><p>No caixa, leia o QR do cartão, registre a compra e valide resgates. O cartão se atualiza sozinho.</p></li>
+      <li class="step scroll-card"><span class="step-n">1</span><h3>Crie seu programa</h3><p>Defina nome, cores, logotipo, quantos pontos cada real vale e quais recompensas oferecer.</p></li>
+      <li class="step scroll-card"><span class="step-n">2</span><h3>Convide seus clientes</h3><p>Exiba o QR ou o link de cadastro no balcão. O cliente se cadastra e adiciona o cartão à carteira do celular.</p></li>
+      <li class="step scroll-card"><span class="step-n">3</span><h3>Pontue e recompense</h3><p>No caixa, leia o QR do cartão, registre a compra e valide resgates. O cartão se atualiza sozinho.</p></li>
     </ol>
   </div>
 </section>
@@ -146,7 +146,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <div class="container">
     <header class="section-head reveal"><p class="eyebrow">Recursos</p><h2>Tudo o que um programa de fidelidade profissional precisa</h2></header>
     <div class="feature-grid">
-      ${features.map(([t, d], i) => html`<article class="feature reveal" style="--d:${(i % 4) * 60}ms"><h3>${t}</h3><p>${d}</p></article>`)}
+      ${features.map(([t, d], i) => html`<article class="feature scroll-card"><h3>${t}</h3><p>${d}</p></article>`)}
     </div>
   </div>
 </section>

@@ -250,7 +250,7 @@
     var pins = $$('.globe-pin', globe).map(function (el) {
       return { el: el, lat: Number(el.getAttribute('data-lat')) * Math.PI / 180, lon: Number(el.getAttribute('data-lon')) * Math.PI / 180 };
     });
-    var D2R = Math.PI / 180, dots = null, W = 0, R = 0, dpr = 1;
+    var D2R = Math.PI / 180, landDots = null, W = 0, R = 0, dpr = 1;
     // vista inicial: Atlântico, mostrando Américas e Europa
     var rotLon = 40 * D2R, tilt = 18 * D2R, vLon = 0, vTilt = 0, dragging = false, last = null, idleAt = 0, target = null;
     var visible = false, raf = 0, active = null;
@@ -278,9 +278,9 @@
       body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#f1ecff'); body.addColorStop(1, '#d8ccfb');
       ctx.fillStyle = body; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       // pontos dos continentes
-      if (dots) {
-        for (var i = 0; i < dots.length; i += 2) {
-          var p = project(dots[i], dots[i + 1]);
+      if (landDots) {
+        for (var i = 0; i < landDots.length; i += 2) {
+          var p = project(landDots[i], landDots[i + 1]);
           if (p.z <= 0) continue;
           var a = .25 + .75 * p.z, s = R * .0105 * (.55 + .45 * p.z);
           ctx.fillStyle = 'rgba(' + Math.round(91 + 40 * (1 - p.z)) + ',33,182,' + a.toFixed(3) + ')';
@@ -361,9 +361,34 @@
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(globe);
     } else { visible = true; kick(); }
     fetch(globe.getAttribute('data-dots')).then(function (r) { return r.json(); }).then(function (a) {
-      dots = new Float32Array(a.length);
-      for (var i = 0; i < a.length; i++) dots[i] = a[i] / 10 * D2R;
+      landDots = new Float32Array(a.length);
+      for (var i = 0; i < a.length; i++) landDots[i] = a[i] / 10 * D2R;
       draw(); kick();
     }).catch(function () {});
+  }
+
+  // ---------- Cartões que aparecem aos poucos conforme a rolagem ----------
+  var cards = $$('.scroll-card');
+  if (cards.length) {
+    var cardTick = false;
+    var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var updCards = function () {
+      cardTick = false;
+      var vh = window.innerHeight;
+      cards.forEach(function (el) {
+        // posição de layout (sem a animação do próprio cartão, que o desloca)
+        var box = el.parentNode, top = box.getBoundingClientRect().top + el.offsetTop - box.offsetTop;
+        // cartões mais à direita entram um pouco depois (efeito cascata)
+        var lag = box.offsetWidth ? (el.offsetLeft - box.offsetLeft) / box.offsetWidth : 0;
+        var start = vh * 1.02 - lag * vh * .16, span = vh * .42;
+        var p = reduceMotion ? 1 : Math.max(0, Math.min(1, (start - top) / span));
+        var v = easeOut(p).toFixed(3);
+        if (el.__p !== v) { el.__p = v; el.style.setProperty('--p', v); el.classList.toggle('is-done', p >= 1); }
+      });
+    };
+    var onCards = function () { if (!cardTick) { cardTick = true; requestAnimationFrame(updCards); } };
+    window.addEventListener('scroll', onCards, { passive: true });
+    window.addEventListener('resize', onCards);
+    updCards();
   }
 })();
