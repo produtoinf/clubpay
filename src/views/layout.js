@@ -18,7 +18,7 @@ const asset = (name, base = '/static/') => {
 const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 const brand = brandFor();
 /** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
-const navBrand = (base = '/static/') => html`<span class="brand brand-word brand-logo"><img class="logo-mark logo-solo" src="${asset('logo-mark.svg', base)}" alt="ClubPay" width="80" height="58"></span>`;
+const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
@@ -55,7 +55,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 <div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><i class="depth-grain"></i><i class="depth-fog"></i></div>
 <header class="site-header">
   <div class="container nav">
-    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand(base)}</a>
+    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
     <button class="tt" type="button" data-theme-toggle aria-label="Mudar para o tema claro" title="Tema claro">
       <span class="tt-track" aria-hidden="true"></span><svg class="tt-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><svg class="tt-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
     </button>
@@ -67,7 +67,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 <main id="conteudo">${body}</main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div><a href="${home}" class="footer-brand" aria-label="ClubPay — página inicial">${navBrand(base)}</a><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
+    <div><a href="${home}" class="footer-brand" aria-label="ClubPay — página inicial">${navBrand()}</a><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
       ${staticSite ? '' : html`<p class="small footer-links"><a href="/entrar">Entrar na minha conta</a> · <a href="${ctaHref}">Criar conta</a></p>`}</div>
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>

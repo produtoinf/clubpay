@@ -1953,9 +1953,6 @@ html[data-theme="light"] body.site .feature::before { background-color: #1d1a17;
 .feature:hover::before { box-shadow: 0 0 10px rgba(255,255,255,.35); }
 @media (prefers-reduced-motion: reduce) { .feature::before { animation: none; } }
 
-/* Logo (símbolo) no lugar do nome escrito, no topo e no rodapé */
-.brand-logo .logo-solo { display: block; width: 64px; height: auto; aspect-ratio: 80 / 58; filter: drop-shadow(0 6px 16px rgba(240,131,46,.28)); transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .4s; }
-.brand-logo:hover .logo-solo { transform: translateY(-1px) scale(1.05); filter: drop-shadow(0 8px 20px rgba(240,131,46,.42)); }
-.footer-brand .logo-solo { width: 56px; }
-@media (max-width: 560px) { .brand-logo .logo-solo { width: 52px; } .footer-brand .logo-solo { width: 48px; } }
-@media (max-width: 370px) { .brand-word .logo-solo { display: block; } }
+/* Nome ClubPay: um pouco mais encorpado que o ExtraLight (Inter Light 300) */
+.brand-word .brand-name, .js .landing .site-header.on-dark .brand-word .brand-name, .site-header .brand-word .brand-name, .footer-brand .brand-name {
+  font-family: var(--font-inter); font-weight: 300; letter-spacing: -.015em; }
