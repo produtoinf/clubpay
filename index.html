@@ -11,8 +11,8 @@
 <link rel="preload" href="./public/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
 <script src="./public/js-flag.js?v=f01aa7bd97"></script>
-<link rel="stylesheet" href="./public/app.css?v=caf945922e">
-<script src="./public/app.js?v=8be881891b" defer></script>
+<link rel="stylesheet" href="./public/app.css?v=0e49152712">
+<script src="./public/app.js?v=299cfde864" defer></script>
 </head>
 <body class="site landing">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -32,7 +32,7 @@
       <a class="btn btn-primary btn-lg" href="#em-breve">Começar agora</a>
       <a class="btn btn-ghost btn-lg" href="./crie-seu-cartao.html">Crie seu cartão</a>
     </div>
-    <a class="flag-strip" href="#mundo" aria-label="Ver o mapa de países">
+    <a class="flag-strip" href="#carteiras" aria-label="Funciona com Apple Wallet e Google Wallet em vários países">
       <img src="./public/flags/es.svg" alt="" width="30" height="30" style="--i:0"><img src="./public/flags/mx.svg" alt="" width="30" height="30" style="--i:1"><img src="./public/flags/us.svg" alt="" width="30" height="30" style="--i:2"><img src="./public/flags/ar.svg" alt="" width="30" height="30" style="--i:3"><img src="./public/flags/it.svg" alt="" width="30" height="30" style="--i:4"><img src="./public/flags/br.svg" alt="" width="30" height="30" style="--i:5">
     </a>
   </div>
@@ -160,54 +160,6 @@
   <a href="#como-funciona" data-dot>Como funciona</a><a href="#recursos" data-dot>Recursos</a>
   <a href="#carteiras" data-dot>Carteiras</a><a href="#seguranca" data-dot>Segurança</a>
 </nav>
-
-<section id="mundo" class="ng" aria-labelledby="globe-title" data-ng-section>
-  <div class="container ng-head">
-    <p class="ng-live reveal"><i aria-hidden="true"></i>Funciona em todo o Brasil</p>
-    <h2 id="globe-title" class="reveal" style="--d:80ms">Um cartão fidelidade em cada esquina do Brasil</h2>
-    <p class="ng-lead reveal" style="--d:160ms">Do café da esquina à barbearia do bairro, cada loja ganha seu cartão na carteira do celular do cliente. Arraste o globo e toque numa cidade para ver um exemplo.</p>
-    <div class="ng-chips reveal" style="--d:240ms" role="group" aria-label="Filtrar lojas de exemplo">
-      <button type="button" class="is-on" data-ng-filter="all" aria-pressed="true">Todas <em>9</em></button>
-      <button type="button" data-ng-filter="cafe" aria-pressed="false">Cafeterias <em>3</em></button><button type="button" data-ng-filter="food" aria-pressed="false">Comida <em>4</em></button><button type="button" data-ng-filter="beauty" aria-pressed="false">Beleza <em>2</em></button>
-    </div>
-  </div>
-  <div class="ng-stage" data-ng data-dots="./public/globe-dots.json?v=c82401aebe" data-lights="./public/globe-lights.json?v=713ec7dd66">
-    <div class="ng-world" tabindex="0" role="group" aria-label="Globo interativo com lojas de exemplo. Arraste ou use as setas do teclado para girar.">
-      <canvas aria-hidden="true"></canvas>
-      <div class="ng-pins">
-        <button type="button" class="ng-pin ng-left" data-i="0" data-lat="-23.55" data-lon="-46.63" data-cat="cafe"
-          data-store="Café Aurora" data-kind="Cafeteria" data-city="São Paulo" data-stamps="10" data-prize="1 café"
-          aria-label="Café Aurora, São Paulo"><i aria-hidden="true"></i><span>São Paulo<em>Café Aurora</em></span></button><button type="button" class="ng-pin" data-i="1" data-lat="-22.9" data-lon="-43.2" data-cat="food"
-          data-store="Açaí da Praia" data-kind="Açaiteria" data-city="Rio de Janeiro" data-stamps="8" data-prize="1 açaí"
-          aria-label="Açaí da Praia, Rio de Janeiro"><i aria-hidden="true"></i><span>Rio de Janeiro<em>Açaí da Praia</em></span></button><button type="button" class="ng-pin" data-i="2" data-lat="-19.92" data-lon="-43.94" data-cat="cafe"
-          data-store="Padaria Sol" data-kind="Padaria" data-city="Belo Horizonte" data-stamps="10" data-prize="1 cesta"
-          aria-label="Padaria Sol, Belo Horizonte"><i aria-hidden="true"></i><span>Belo Horizonte<em>Padaria Sol</em></span></button><button type="button" class="ng-pin ng-left" data-i="3" data-lat="-15.8" data-lon="-47.9" data-cat="food"
-          data-store="Pizzaria Forno" data-kind="Pizzaria" data-city="Brasília" data-stamps="10" data-prize="1 pizza"
-          aria-label="Pizzaria Forno, Brasília"><i aria-hidden="true"></i><span>Brasília<em>Pizzaria Forno</em></span></button><button type="button" class="ng-pin" data-i="4" data-lat="-12.97" data-lon="-38.5" data-cat="beauty"
-          data-store="Studio Bela" data-kind="Salão de beleza" data-city="Salvador" data-stamps="6" data-prize="1 escova"
-          aria-label="Studio Bela, Salvador"><i aria-hidden="true"></i><span>Salvador<em>Studio Bela</em></span></button><button type="button" class="ng-pin" data-i="5" data-lat="-8.05" data-lon="-34.9" data-cat="beauty"
-          data-store="Barbearia Navalha" data-kind="Barbearia" data-city="Recife" data-stamps="5" data-prize="1 corte"
-          aria-label="Barbearia Navalha, Recife"><i aria-hidden="true"></i><span>Recife<em>Barbearia Navalha</em></span></button><button type="button" class="ng-pin" data-i="6" data-lat="-3.73" data-lon="-38.5" data-cat="food"
-          data-store="Sorveteria Brisa" data-kind="Sorveteria" data-city="Fortaleza" data-stamps="8" data-prize="1 sorvete"
-          aria-label="Sorveteria Brisa, Fortaleza"><i aria-hidden="true"></i><span>Fortaleza<em>Sorveteria Brisa</em></span></button><button type="button" class="ng-pin ng-left" data-i="7" data-lat="-3.1" data-lon="-60" data-cat="cafe"
-          data-store="Café do Porto" data-kind="Cafeteria" data-city="Manaus" data-stamps="10" data-prize="1 café"
-          aria-label="Café do Porto, Manaus"><i aria-hidden="true"></i><span>Manaus<em>Café do Porto</em></span></button><button type="button" class="ng-pin" data-i="8" data-lat="-30.03" data-lon="-51.2" data-cat="food"
-          data-store="Churrascaria Pampa" data-kind="Churrascaria" data-city="Porto Alegre" data-stamps="10" data-prize="1 almoço"
-          aria-label="Churrascaria Pampa, Porto Alegre"><i aria-hidden="true"></i><span>Porto Alegre<em>Churrascaria Pampa</em></span></button>
-      </div>
-      <div class="ng-card" data-ng-card hidden aria-live="polite">
-        <div class="ng-card-top"><b data-k="store"></b><span><i aria-hidden="true"></i>Exemplo</span></div>
-        <p data-k="where"></p>
-        <div class="ng-card-stats">
-          <div><b data-k="stamps"></b><small>Selos</small></div>
-          <div><b data-k="prize"></b><small>Prêmio</small></div>
-          <div><b>Wallet</b><small>Apple e Google</small></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <p class="ng-note">Lojas, nomes e números ilustrativos.</p>
-</section>
 
 <section id="como-funciona" class="section" data-section>
   <div class="container">
