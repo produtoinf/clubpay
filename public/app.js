@@ -476,7 +476,7 @@
   // ---------- Topo: carteira de demonstração (clique traz o cartão para a frente) ----------
   var wallet = document.querySelector('[data-wallet-cards]');
   if (wallet) {
-    var wCards = $$('.hw-card', wallet), wStage = wallet.closest('.hw-stage'), wTimer = 0, wVisible = false, wUser = false;
+    var wCards = $$('.hw-card', wallet), wStage = wallet.closest('.hw-stage');
     wCards.forEach(function (c, i) {
       c.style.setProperty('--n', i);
       // depois da entrada, solta a animação para não travar o transform das trocas
@@ -499,42 +499,11 @@
         setTimeout(function () { c.style.transition = ''; }, 650);
       });
     };
-    var stopAuto = function () { clearInterval(wTimer); wTimer = 0; };
-    var startAuto = function () {
-      if (reduceMotion || wUser || wHover || wTimer || !wVisible) return;
-      wTimer = setInterval(function () { openCard(wallet.firstElementChild); }, 3200);
-    };
-    // não troca sozinho enquanto a pessoa está com o mouse ou o dedo sobre a carteira
-    var wHover = false;
-    wallet.addEventListener('pointerenter', function () { wHover = true; stopAuto(); });
-    wallet.addEventListener('pointerleave', function () { wHover = false; startAuto(); });
-    wallet.addEventListener('focusin', stopAuto);
     wallet.addEventListener('click', function (e) {
       var card = e.target.closest('.hw-card'); if (!card) return;
-      wUser = true; stopAuto(); if (wStage) wStage.classList.add('touched');
+      if (wStage) wStage.classList.add('touched');
       openCard(card);
     });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { wVisible = en[0].isIntersecting; if (wVisible) startAuto(); else stopAuto(); }).observe(wallet);
-    }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); else startAuto(); });
-    // 3D: o aparelho acompanha o mouse; ao sair, volta a balançar sozinho
-    var tilt = document.querySelector('[data-wallet-tilt]');
-    if (tilt && wStage && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
-      var settle = 0;
-      wStage.addEventListener('pointermove', function (e) {
-        var r = wStage.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        clearTimeout(settle); tilt.classList.remove('is-settling'); tilt.classList.add('is-tracking');
-        tilt.style.setProperty('--ry', (x * 26).toFixed(2) + 'deg');
-        tilt.style.setProperty('--rx', (6 - y * 14).toFixed(2) + 'deg');
-      });
-      wStage.addEventListener('pointerleave', function () {
-        tilt.classList.add('is-settling');
-        tilt.style.setProperty('--ry', '-26deg'); tilt.style.setProperty('--rx', '14deg');
-        settle = setTimeout(function () { tilt.classList.remove('is-tracking', 'is-settling'); tilt.style.removeProperty('--ry'); tilt.style.removeProperty('--rx'); }, 820);
-      });
-    }
   }
 
   // ---------- Cartões que aparecem aos poucos conforme a rolagem ----------
