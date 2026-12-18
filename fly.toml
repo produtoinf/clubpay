@@ -11,6 +11,8 @@ primary_region = "gru" # São Paulo
   PORT = "3000"
   DATABASE_PATH = "/data/clubpay.db"
   TRUST_PROXY = "1"
+  # InfiniteTag (sem o "$") que recebe as assinaturas; não é segredo
+  INFINITEPAY_HANDLE = "breno-branco-vcv"
 
 [mounts]
   source = "clubpay_data"
