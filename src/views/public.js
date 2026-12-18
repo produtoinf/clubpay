@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard } = require('./components');
@@ -13,13 +15,13 @@ const COUNTRIES = [
   ['ma', 'Marrocos', 31.8, -6.5], ['za', 'África do Sul', -29, 24.5], ['ae', 'Emirados Árabes', 24, 54.3], ['in', 'Índia', 22, 79],
   ['cn', 'China', 35, 104], ['kr', 'Coreia do Sul', 36.5, 127.9], ['jp', 'Japão', 36.2, 138.3], ['au', 'Austrália', -25, 134],
 ];
-/** Cartões fictícios da ilustração do topo (lojas inventadas). `stamps` = cartela de selos; `points` = barra de pontos. */
+/** Cartões fictícios da ilustração do topo (lojas inventadas), de trás para a frente. `img` = ícone 3D em public/hero/. */
 const WALLET_CARDS = [
-  { name: 'Barbearia Navalha', icon: '💈', bg: '#141519', bg2: '#2a2d34', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
-  { name: 'Padaria Sol', icon: '🥐', bg: '#eeeef1', bg2: '#ffffff', fg: '#1d1d1f', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA', ticket: true },
-  { name: 'Açaí da Praia', icon: '🍇', bg: '#4c1d95', bg2: '#7c3aed', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
-  { name: 'Pizzaria Forno', icon: '🍕', bg: '#c8461a', bg2: '#f08a44', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
-  { name: 'Café Aurora', icon: '☕', bg: '#b59a5f', bg2: '#d8c58f', fg: '#1d1608', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA', tags: ['MEMBRO OURO', 'DESDE 2024'] },
+  { name: 'Padaria Sol', icon: '🥐', img: 'croissant.png', bg: '#e9e2d4', bg2: '#fbf8f1', fg: '#2b2418', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
+  { name: 'Café Aurora', icon: '☕', img: 'espresso.png', bg: '#a8741f', bg2: '#e2b357', fg: '#2a1a06', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA' },
+  { name: 'Pizzaria Forno', icon: '🍕', img: 'pizza.png', bg: '#b9431c', bg2: '#ee7a3c', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
+  { name: 'Açaí da Praia', icon: '🍇', img: 'acai.png', bg: '#3b136f', bg2: '#7a3fd0', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
+  { name: 'Barbearia Navalha', icon: '💈', img: 'barber.png', bg: '#26282d', bg2: '#4a4e57', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
 ];
 const STRIP = ['es', 'mx', 'us', 'ar', 'it', 'br'];
 /** QR Code de verdade (SVG) para a ilustração; o conteúdo é só um código de demonstração. */
@@ -33,15 +35,16 @@ function qrSvg(text) {
 const SIGNAL = html`<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>`;
 const WIFI = html`<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M8 11.6l2.4-2.9a3.6 3.6 0 00-4.8 0z"/><path d="M8 5.4a6.7 6.7 0 014.4 1.6l1.4-1.7A9 9 0 008 3.1a9 9 0 00-5.8 2.2l1.4 1.7A6.7 6.7 0 018 5.4z"/><path d="M8 0a12.3 12.3 0 017.9 2.9L14.5 4.6A10.1 10.1 0 008 2.2a10.1 10.1 0 00-6.5 2.4L.1 2.9A12.3 12.3 0 018 0z"/></svg>`;
 const BATTERY = html`<svg viewBox="0 0 27 13" width="27" height="13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4a2 2 0 000-4z" opacity=".45"/></svg>`;
-function walletCard(c, i, open) {
+function walletCard(c, i, open, base) {
+  const hasImg = c.img && fs.existsSync(path.join(__dirname, '..', '..', 'public', 'hero', c.img));
   const [n, total] = c.stamps || c.points;
   const body = c.stamps
     ? html`<span class="hw-stamps" style="--cols:${total > 5 ? Math.ceil(total / 2) : total}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
     : html`<span class="hw-points"><span class="hw-bar"><i style="width:${Math.round((n / total) * 100)}%"></i></span><span class="hw-points-txt">${n} de ${total} pontos</span></span>`;
   const left = total - n;
   return html`<button type="button" class="hw-card${open ? ' is-open' : ''}${c.ticket ? ' is-ticket' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
-    aria-label="${`Cartão ${c.name}: ${c.stamps ? `${n} de ${total} ${c.label.toLowerCase()}` : `${n} de ${total} pontos`}. Prêmio: ${c.reward}.`}" style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg}">
-    <span class="hw-card-head"><span class="hw-logo">${c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span></span>
+    ${c.name.startsWith('Barbearia') ? html` data-metal` : ''} aria-label="${`Cartão ${c.name}: ${c.stamps ? `${n} de ${total} ${c.label.toLowerCase()}` : `${n} de ${total} pontos`}. Prêmio: ${c.reward}.`}" style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg}">
+    <span class="hw-card-head"><span class="hw-logo">${hasImg ? html`<img src="${base}hero/${c.img}" alt="" width="40" height="40" loading="lazy" decoding="async">` : c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span></span>
     <span class="hw-card-body">
       ${body}
       ${c.tags ? html`<span class="hw-tags">${c.tags.map((t) => html`<em>${t}</em>`)}</span>` : ''}
@@ -91,18 +94,18 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
     </a>
   </div>
   <div class="hw-stage">
-    <div class="hw-tilt" data-wallet-tilt>
+    <div class="hw-iphone">
+    <span class="hw-shadow" aria-hidden="true"></span>
     <div class="hw-device" data-wallet>
-      <span class="hw-back" aria-hidden="true"></span>
       <span class="hw-key hw-key-action" aria-hidden="true"></span><span class="hw-key hw-key-up" aria-hidden="true"></span>
       <span class="hw-key hw-key-down" aria-hidden="true"></span><span class="hw-key hw-key-power" aria-hidden="true"></span>
       <div class="hw-screen">
         <span class="hw-island" aria-hidden="true"><i></i></span>
         <div class="hw-status" aria-hidden="true"><span class="hw-time">9:41</span><span class="hw-sys">${SIGNAL}${WIFI}${BATTERY}</span></div>
-        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><span class="hw-pill"><i class="hw-search"></i><i>···</i></span></span></div>
+        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
         <p class="sr-only">Demonstração: carteira digital com cinco cartões fidelidade. Toque num cartão para trazê-lo para a frente.</p>
         <div class="hw-cards" data-wallet-cards>
-          ${WALLET_CARDS.map((c, i) => walletCard(c, i, i === WALLET_CARDS.length - 1))}
+          ${WALLET_CARDS.map((c, i) => walletCard(c, i, i === WALLET_CARDS.length - 1, base))}
         </div>
       </div>
     </div>
