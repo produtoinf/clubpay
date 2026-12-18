@@ -5,16 +5,6 @@ const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard } = require('./components');
 
-/** Países com bandeira no globo: [código ISO, nome, latitude, longitude]. */
-const COUNTRIES = [
-  ['us', 'Estados Unidos', 39, -98], ['ca', 'Canadá', 57, -106], ['mx', 'México', 23.6, -102.5], ['co', 'Colômbia', 4.6, -74],
-  ['ve', 'Venezuela', 7.5, -66], ['pe', 'Peru', -9.5, -75], ['br', 'Brasil', -10.5, -52], ['cl', 'Chile', -31, -71],
-  ['ar', 'Argentina', -35, -64.5], ['gb', 'Reino Unido', 53, -1.8], ['nl', 'Países Baixos', 52.3, 5.5], ['fr', 'França', 46.6, 2.4],
-  ['de', 'Alemanha', 51.1, 10.4], ['pl', 'Polônia', 52, 19.4], ['ua', 'Ucrânia', 49, 31.4], ['pt', 'Portugal', 39.6, -8.1],
-  ['es', 'Espanha', 40.2, -3.7], ['it', 'Itália', 42.8, 12.5], ['ro', 'Romênia', 45.9, 25], ['tr', 'Turquia', 39, 35],
-  ['ma', 'Marrocos', 31.8, -6.5], ['za', 'África do Sul', -29, 24.5], ['ae', 'Emirados Árabes', 24, 54.3], ['in', 'Índia', 22, 79],
-  ['cn', 'China', 35, 104], ['kr', 'Coreia do Sul', 36.5, 127.9], ['jp', 'Japão', 36.2, 138.3], ['au', 'Austrália', -25, 134],
-];
 /** Cartões fictícios da ilustração do topo (lojas inventadas), de trás para a frente. `img` = ícone 3D em public/hero/. */
 const WALLET_CARDS = [
   { name: 'Padaria Sol', icon: '🥐', img: 'croissant.png', bg: '#e9e2d4', bg2: '#fbf8f1', fg: '#2b2418', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
@@ -89,7 +79,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
       <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
     </div>
-    <a class="flag-strip" href="#mundo" aria-label="Ver o mapa de países">
+    <a class="flag-strip" href="#carteiras" aria-label="Funciona com Apple Wallet e Google Wallet em vários países">
       ${STRIP.map((c, i) => html`<img src="${base}flags/${c}.svg" alt="" width="30" height="30" style="--i:${i}">`)}
     </a>
   </div>
@@ -157,26 +147,6 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <a href="#como-funciona" data-dot>Como funciona</a><a href="#recursos" data-dot>Recursos</a>
   <a href="#carteiras" data-dot>Carteiras</a><a href="#seguranca" data-dot>Segurança</a>
 </nav>
-
-<section id="mundo" class="section globe-section" aria-labelledby="globe-title">
-  <div class="container">
-    <header class="section-head globe-head reveal">
-      <p class="globe-chip"><span aria-hidden="true"></span>Apple Wallet · Google Wallet</p>
-      <h2 id="globe-title">Pronto para clientes <span class="grad">do mundo todo.</span></h2>
-      <p>O cartão vai para a carteira do celular do cliente e acompanha ele aonde for. Gire o globo e toque nas bandeiras.</p>
-    </header>
-    <div class="globe-stage reveal">
-      <div class="globe" data-globe data-dots="${asset('globe-dots.json', base)}" tabindex="0" role="group"
-        aria-label="Globo interativo com bandeiras. Arraste ou use as setas do teclado para girar.">
-        <canvas aria-hidden="true"></canvas>
-        <div class="globe-pins">
-          ${COUNTRIES.map(([c, name, lat, lon]) => html`<button type="button" class="globe-pin" data-lat="${lat}" data-lon="${lon}" aria-label="${name}" title="${name}"><img src="${base}flags/${c}.svg" alt="" width="34" height="34"><span class="globe-tip">${name}</span></button>`)}
-        </div>
-      </div>
-      <p class="globe-hint" aria-hidden="true">Arraste para girar · toque numa bandeira</p>
-    </div>
-  </div>
-</section>
 
 <section id="como-funciona" class="section" data-section>
   <div class="container">
