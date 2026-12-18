@@ -1953,9 +1953,24 @@ html[data-theme="light"] body.site .feature::before { background-color: #1d1a17;
 .feature:hover::before { box-shadow: 0 0 10px rgba(255,255,255,.35); }
 @media (prefers-reduced-motion: reduce) { .feature::before { animation: none; } }
 
-/* Logo (símbolo) no lugar do nome escrito, no topo e no rodapé */
-.brand-logo .logo-solo { display: block; width: 64px; height: auto; aspect-ratio: 80 / 58; filter: drop-shadow(0 6px 16px rgba(240,131,46,.28)); transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .4s; }
-.brand-logo:hover .logo-solo { transform: translateY(-1px) scale(1.05); filter: drop-shadow(0 8px 20px rgba(240,131,46,.42)); }
-.footer-brand .logo-solo { width: 56px; }
-@media (max-width: 560px) { .brand-logo .logo-solo { width: 52px; } .footer-brand .logo-solo { width: 48px; } }
-@media (max-width: 370px) { .brand-word .logo-solo { display: block; } }
+/* =====================================================================================
+   Marca ClubPay (logotipo): Nunito Black arredondada, "Club" em marrom e "Pay" em degradê laranja.
+   Fonte reduzida às letras do logotipo (SIL OFL, fonts/LICENSE-Nunito.txt).
+   ===================================================================================== */
+@font-face { font-family: "ClubPay Logo"; font-style: normal; font-weight: 900; font-display: swap; src: url("fonts/clubpay-logo.woff2") format("woff2"); }
+:root { --logo-club: #4a1a06; --logo-pay-1: #ffa21f; --logo-pay-2: #e8650a; }
+html[data-theme="dark"] { --logo-club: #fff1e4; }
+.brand-word .brand-name, .site-header .brand-word .brand-name, .js .landing .site-header.on-dark .brand-word .brand-name,
+.footer-brand .brand-name, .brand .brand-name {
+  font-family: "ClubPay Logo", "Nunito", "Varela Round", ui-rounded, system-ui, sans-serif; font-weight: 900; font-size: 1.85rem; line-height: 1; letter-spacing: -.045em;
+  color: var(--logo-club); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+.brand-word .brand-name span, .site-header .brand-word .brand-name span, .js .landing .site-header.on-dark .brand-word .brand-name span,
+.footer-brand .brand-name span, .brand .brand-name span {
+  background: linear-gradient(180deg, var(--logo-pay-1) 8%, var(--logo-pay-2) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .04em; }
+html[data-theme="light"] body.site .site-header .brand-word .brand-name,
+html[data-theme="light"] body.site .site-header.on-dark .brand-word .brand-name,
+html[data-theme="light"] body.site .footer-brand .brand-name { color: var(--logo-club); }
+.brand-word { transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .4s; }
+a:hover > .brand-word { transform: translateY(-1px) scale(1.03); filter: drop-shadow(0 8px 18px rgba(240,131,46,.35)); }
+.footer-brand .brand-name { font-size: 1.7rem; }
+@media (max-width: 560px) { .brand-word .brand-name, .site-header .brand-word .brand-name { font-size: 1.55rem; } }
