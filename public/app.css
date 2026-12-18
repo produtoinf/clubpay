@@ -702,39 +702,11 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .flag-strip:hover img:nth-child(even) { transform: translateY(-5px); }
 .flag-strip:focus-visible { outline: 3px solid #f89552; outline-offset: 3px; }
 
-/* Globo 3D */
-.globe-section { overflow: hidden; background:
-  radial-gradient(60% 50% at 50% 62%, rgba(237,102,13,.10), transparent 70%), #fff; }
-.globe-head { text-align: center; max-width: 760px; margin: 0 auto; }
-.globe-head h2 { font-size: clamp(2.1rem, 5.2vw, 3.9rem); line-height: 1.02; letter-spacing: -.035em; margin: 14px 0 14px; }
-.globe-head p { color: var(--muted); font-size: 1.08rem; }
+/* Selo de destaque (usado em "Crie seu cartão") */
 .globe-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; border: 1px solid #f9e4d5;
   background: #fff9f6; font: 600 .74rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-600); }
 .globe-chip span { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
-.globe-stage { position: relative; margin: 34px auto 0; max-width: 640px; }
-.globe { position: relative; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
-.globe.is-dragging { cursor: grabbing; }
-.globe:focus-visible { box-shadow: 0 0 0 3px #f89552; border-radius: 50%; }
-.globe canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; filter: drop-shadow(0 40px 60px rgba(127,66,25,.22)); }
-.globe::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2%; height: 6%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(92,45,14,.22), transparent); pointer-events: none; }
-.globe-pins { position: absolute; inset: 0; }
-.globe-pin { position: absolute; left: 0; top: 0; padding: 0 0 9px; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%;
-  transition: opacity .2s ease; will-change: transform; }
-.globe-pin::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 10px; height: 10px; background: #fff; transform: translateX(-50%) rotate(45deg);
-  border-radius: 2px; box-shadow: 2px 2px 4px rgba(92,45,14,.18); }
-.globe-pin img { position: relative; z-index: 1; display: block; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 3px solid #fff;
-  box-sizing: content-box; box-shadow: 0 10px 20px -8px rgba(92,45,14,.55), 0 2px 4px rgba(92,45,14,.18); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
-.globe-pin:hover img, .globe-pin:focus-visible img, .globe-pin.is-active img { transform: translateY(-4px) scale(1.12); }
-.globe-pin:focus-visible { outline: none; }
-.globe-pin:focus-visible img { box-shadow: 0 0 0 3px #f89552, 0 10px 20px -8px rgba(92,45,14,.55); }
-.globe-pin.is-hidden { pointer-events: none; }
-.globe-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 4px); white-space: nowrap; padding: 6px 10px; border-radius: 9px;
-  background: var(--ink); color: #fff; font: 600 .8rem/1 var(--font-display); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
-.globe-pin:hover .globe-tip, .globe-pin:focus-visible .globe-tip, .globe-pin.is-active .globe-tip { opacity: 1; transform: translate(-50%, 0); }
-.globe-hint { margin-top: 6px; text-align: center; color: var(--muted); font-size: .86rem; }
 @media (max-width: 560px) {
-  .globe-pin img { width: 26px; height: 26px; border-width: 2px; }
   .flag-strip img { width: 26px; height: 26px; }
 }
 @media (max-width: 560px) { .globe-chip { max-width: 100%; font: 700 .8rem/1.2 var(--font-display); letter-spacing: 0; text-transform: none; padding: 7px 14px; white-space: nowrap; } .globe-chip span { flex: none; } }
@@ -751,7 +723,6 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 @media (prefers-reduced-motion: reduce) {
   .js .scroll-card, .js .scroll-card .step-n, .js .scroll-card h3, .js .scroll-card p { opacity: 1; transform: none; }
 }
-.globe { isolation: isolate; z-index: 0; }
 @media (max-width: 319px) { .globe-chip { white-space: normal; text-align: center; } }
 
 /* ---------- Crie seu cartão ---------- */
@@ -1001,9 +972,7 @@ html[data-theme="dark"] body:not(.customer):not(.customer-app) .chart-tip { back
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .mode-opt { background: var(--surface-2); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .mode-opt:has(input:checked) { background: color-mix(in srgb, var(--brand) 14%, var(--surface-2)); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .landing .hero-bg { background: radial-gradient(60% 40% at 50% 0%, rgba(201,91,18,.28), transparent 70%), linear-gradient(180deg, #000 0%, #050409 40%, #0e0b09 86%); }
-html[data-theme="dark"] body:not(.customer):not(.customer-app) .globe-section { background: radial-gradient(60% 50% at 50% 62%, rgba(237,102,13,.14), transparent 70%), var(--bg); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .globe-chip { background: #1f1712; border-color: #4a2f1d; }
-html[data-theme="dark"] body:not(.customer):not(.customer-app) .globe::after { background: radial-gradient(closest-side, rgba(0,0,0,.5), transparent); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld { background: radial-gradient(60% 40% at 50% 0%, rgba(244,105,12,.12), transparent 70%), var(--bg); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-stage { background: linear-gradient(160deg, #1f1f22, #18181b); border-color: #2c2c31; }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-notif { background: rgba(36,29,25,.94); color: var(--ink); }
@@ -1475,3 +1444,78 @@ html:not([data-theme="dark"]) .site-header:not(.on-dark) .nav-live { color: var(
 .footer-links a { color: var(--brand); font-weight: 600; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
 @media (max-width: 400px) { .nav-live { font-size: 13px; gap: 7px; } }
+
+/* ---------- Globo noturno com lojas de exemplo (seção #mundo) — sempre escura ---------- */
+.ng { --S: clamp(600px, 100vw, 1180px); position: relative; overflow: hidden; color: #f5f5f7; padding: clamp(64px, 8vw, 104px) 0 0;
+  background: radial-gradient(110% 70% at 50% 100%, #1a2544 0%, #121826 45%, #141416 75%); }
+.ng-head { position: relative; z-index: 2; }
+.ng-live { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 22px; font-size: 14px; font-weight: 500; color: rgba(245,245,247,.8); }
+.ng-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 10px var(--brand); }
+.ng h2 { font-family: var(--font-sf, inherit); font-size: clamp(2.3rem, 6.2vw, 4.6rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 600;
+  color: #f5f5f7; max-width: 19ch; margin: 0 0 20px; }
+.ng-lead { font-size: clamp(1.02rem, 1.6vw, 1.22rem); line-height: 1.55; color: #a1a1a6; max-width: 600px; margin: 0; }
+.ng .reveal { filter: blur(14px); }
+.ng .reveal.is-visible { filter: none; }
+.ng-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 28px; padding: 5px; border-radius: 15px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.ng-chips button { appearance: none; border: 0; background: none; color: #e8e8ed; font: 500 15px/1 inherit; font-family: inherit; padding: 10px 16px;
+  border-radius: 11px; cursor: pointer; transition: background .25s, color .25s; }
+.ng-chips button em { font-style: normal; color: #8e8e93; margin-left: 5px; }
+.ng-chips button:hover { background: rgba(255,255,255,.08); }
+.ng-chips button.is-on { background: linear-gradient(135deg, var(--brand), var(--violet)); color: #fff; box-shadow: 0 6px 18px -8px rgba(240,117,29,.8); }
+.ng-chips button.is-on em { color: rgba(255,255,255,.85); }
+.ng-chips button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ng-stage { position: relative; height: calc(var(--S) * .62); margin-top: clamp(-40px, -2vw, 0px); }
+.ng-world { position: absolute; left: 50%; top: 0; width: var(--S); height: var(--S); margin-left: calc(var(--S) / -2);
+  cursor: grab; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; transform-origin: 50% 46%; will-change: transform, filter, opacity; }
+.ng-world.is-dragging { cursor: grabbing; }
+.ng-world:focus-visible canvas { outline: 2px solid rgba(255,255,255,.5); outline-offset: -2px; border-radius: 50%; }
+.ng-world canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ng-pins { position: absolute; inset: 0; }
+.ng-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; color: #f5f5f7; transition: opacity .3s; }
+.ng-pin.is-hidden { pointer-events: none; }
+.ng-pin i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand);
+  box-shadow: 0 0 0 5px rgba(240,117,29,.2), 0 0 14px var(--brand); transition: box-shadow .3s, transform .3s; }
+.ng-pin.is-active i { transform: scale(1.25); box-shadow: 0 0 0 7px rgba(240,117,29,.24), 0 0 0 15px rgba(240,117,29,.1), 0 0 20px var(--brand); }
+.ng-pin span { position: absolute; left: 16px; top: 0; transform: translateY(-50%); white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 1;
+  padding: 7px 10px; border-radius: 9px; background: rgba(14,16,24,.6); border: 1px solid rgba(255,255,255,.09);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s, border-color .25s, opacity .25s; }
+.ng-pin span em { font-style: normal; font-weight: 500; color: #a1a1a6; margin-left: 7px; }
+.ng-pin.ng-left span { left: auto; right: 16px; }
+.ng-pin.is-active span { opacity: 0; }
+.ng-pin:hover span { background: rgba(28,30,40,.85); border-color: rgba(240,117,29,.55); }
+.ng-pin:focus-visible { outline: none; }
+.ng-pin:focus-visible span { outline: 2px solid #fff; outline-offset: 2px; }
+.ng-line { position: absolute; left: 0; top: 0; height: 1px; background: rgba(255,255,255,.75); transform-origin: 0 50%; pointer-events: none; transition: opacity .3s; }
+.ng-card { position: absolute; left: 0; top: 0; width: 320px; padding: 20px 22px; border-radius: 16px; background: #fdf6ec; color: #1c1c1f;
+  box-shadow: 0 30px 60px -24px rgba(0,0,0,.7); z-index: 3; transition: opacity .3s; }
+.ng-card[hidden] { display: none; }
+.ng-card.is-in { animation: ng-card-in .55s var(--ease, cubic-bezier(.2,.8,.2,1)) both; }
+.ng-card.is-away { opacity: .35; }
+@keyframes ng-card-in { from { opacity: 0; filter: blur(10px); margin-top: 12px; } to { opacity: 1; filter: none; margin-top: 0; } }
+.ng-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ng-card-top b { font-size: 21px; letter-spacing: -.01em; }
+.ng-card-top span { display: inline-flex; align-items: center; gap: 6px; color: #b55d1f; font-size: 13px; font-weight: 600; }
+.ng-card-top span i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.ng-card p { margin: 5px 0 0; color: #6e6a64; font-size: 14px; }
+.ng-card-stats { display: flex; gap: 26px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e7ddcf; }
+.ng-card-stats b, .ng-card-stats small { white-space: nowrap; }
+.ng-card-stats b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.ng-card-stats small { color: #6e6a64; font-size: 13px; }
+.ng-note { position: absolute; right: 20px; bottom: 14px; margin: 0; font-size: 12px; color: rgba(245,245,247,.45); z-index: 2; }
+@media (max-width: 700px) {
+  .ng { --S: 640px; }
+  .ng-stage { height: 520px; }
+  .ng-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .ng-chips::-webkit-scrollbar { display: none; }
+  .ng-chips button { flex: none; padding: 9px 13px; font-size: 14px; }
+  .ng-card { width: min(320px, calc(100vw - 32px)); }
+  .ng-pin span { font-size: 12px; padding: 6px 8px; }
+  .ng-pin span { display: none; }
+  .ng-note { left: 0; right: 0; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ng .reveal { filter: none; }
+  .ng-card.is-in { animation: none; }
+}

@@ -5,15 +5,21 @@ const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard } = require('./components');
 
-/** Países com bandeira no globo: [código ISO, nome, latitude, longitude]. */
-const COUNTRIES = [
-  ['us', 'Estados Unidos', 39, -98], ['ca', 'Canadá', 57, -106], ['mx', 'México', 23.6, -102.5], ['co', 'Colômbia', 4.6, -74],
-  ['ve', 'Venezuela', 7.5, -66], ['pe', 'Peru', -9.5, -75], ['br', 'Brasil', -10.5, -52], ['cl', 'Chile', -31, -71],
-  ['ar', 'Argentina', -35, -64.5], ['gb', 'Reino Unido', 53, -1.8], ['nl', 'Países Baixos', 52.3, 5.5], ['fr', 'França', 46.6, 2.4],
-  ['de', 'Alemanha', 51.1, 10.4], ['pl', 'Polônia', 52, 19.4], ['ua', 'Ucrânia', 49, 31.4], ['pt', 'Portugal', 39.6, -8.1],
-  ['es', 'Espanha', 40.2, -3.7], ['it', 'Itália', 42.8, 12.5], ['ro', 'Romênia', 45.9, 25], ['tr', 'Turquia', 39, 35],
-  ['ma', 'Marrocos', 31.8, -6.5], ['za', 'África do Sul', -29, 24.5], ['ae', 'Emirados Árabes', 24, 54.3], ['in', 'Índia', 22, 79],
-  ['cn', 'China', 35, 104], ['kr', 'Coreia do Sul', 36.5, 127.9], ['jp', 'Japão', 36.2, 138.3], ['au', 'Austrália', -25, 134],
+/**
+ * Lojas de exemplo no globo noturno (fictícias, só para ilustrar): cidade, latitude, longitude,
+ * categoria (filtros), loja, tipo, quantidade de selos e prêmio.
+ */
+const GLOBE_CATS = [['cafe', 'Cafeterias'], ['food', 'Comida'], ['beauty', 'Beleza']];
+const GLOBE_CITIES = [
+  { city: 'São Paulo', lat: -23.55, lon: -46.63, cat: 'cafe', store: 'Café Aurora', kind: 'Cafeteria', stamps: 10, prize: '1 café', left: true },
+  { city: 'Rio de Janeiro', lat: -22.9, lon: -43.2, cat: 'food', store: 'Açaí da Praia', kind: 'Açaiteria', stamps: 8, prize: '1 açaí' },
+  { city: 'Belo Horizonte', lat: -19.92, lon: -43.94, cat: 'cafe', store: 'Padaria Sol', kind: 'Padaria', stamps: 10, prize: '1 cesta' },
+  { city: 'Brasília', lat: -15.8, lon: -47.9, cat: 'food', store: 'Pizzaria Forno', kind: 'Pizzaria', stamps: 10, prize: '1 pizza', left: true },
+  { city: 'Salvador', lat: -12.97, lon: -38.5, cat: 'beauty', store: 'Studio Bela', kind: 'Salão de beleza', stamps: 6, prize: '1 escova' },
+  { city: 'Recife', lat: -8.05, lon: -34.9, cat: 'beauty', store: 'Barbearia Navalha', kind: 'Barbearia', stamps: 5, prize: '1 corte' },
+  { city: 'Fortaleza', lat: -3.73, lon: -38.5, cat: 'food', store: 'Sorveteria Brisa', kind: 'Sorveteria', stamps: 8, prize: '1 sorvete' },
+  { city: 'Manaus', lat: -3.1, lon: -60.0, cat: 'cafe', store: 'Café do Porto', kind: 'Cafeteria', stamps: 10, prize: '1 café', left: true },
+  { city: 'Porto Alegre', lat: -30.03, lon: -51.2, cat: 'food', store: 'Churrascaria Pampa', kind: 'Churrascaria', stamps: 10, prize: '1 almoço' },
 ];
 /** Cartões fictícios da ilustração do topo (lojas inventadas), de trás para a frente. `img` = ícone 3D em public/hero/. */
 const WALLET_CARDS = [
@@ -158,24 +164,36 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <a href="#carteiras" data-dot>Carteiras</a><a href="#seguranca" data-dot>Segurança</a>
 </nav>
 
-<section id="mundo" class="section globe-section" aria-labelledby="globe-title">
-  <div class="container">
-    <header class="section-head globe-head reveal">
-      <p class="globe-chip"><span aria-hidden="true"></span>Apple Wallet · Google Wallet</p>
-      <h2 id="globe-title">Pronto para clientes <span class="grad">do mundo todo.</span></h2>
-      <p>O cartão vai para a carteira do celular do cliente e acompanha ele aonde for. Gire o globo e toque nas bandeiras.</p>
-    </header>
-    <div class="globe-stage reveal">
-      <div class="globe" data-globe data-dots="${asset('globe-dots.json', base)}" tabindex="0" role="group"
-        aria-label="Globo interativo com bandeiras. Arraste ou use as setas do teclado para girar.">
-        <canvas aria-hidden="true"></canvas>
-        <div class="globe-pins">
-          ${COUNTRIES.map(([c, name, lat, lon]) => html`<button type="button" class="globe-pin" data-lat="${lat}" data-lon="${lon}" aria-label="${name}" title="${name}"><img src="${base}flags/${c}.svg" alt="" width="34" height="34"><span class="globe-tip">${name}</span></button>`)}
-        </div>
-      </div>
-      <p class="globe-hint" aria-hidden="true">Arraste para girar · toque numa bandeira</p>
+<section id="mundo" class="ng" aria-labelledby="globe-title" data-ng-section>
+  <div class="container ng-head">
+    <p class="ng-live reveal"><i aria-hidden="true"></i>Funciona em todo o Brasil</p>
+    <h2 id="globe-title" class="reveal" style="--d:80ms">Um cartão fidelidade em cada esquina do Brasil</h2>
+    <p class="ng-lead reveal" style="--d:160ms">Do café da esquina à barbearia do bairro, cada loja ganha seu cartão na carteira do celular do cliente. Arraste o globo e toque numa cidade para ver um exemplo.</p>
+    <div class="ng-chips reveal" style="--d:240ms" role="group" aria-label="Filtrar lojas de exemplo">
+      <button type="button" class="is-on" data-ng-filter="all" aria-pressed="true">Todas <em>${GLOBE_CITIES.length}</em></button>
+      ${GLOBE_CATS.map(([k, label]) => html`<button type="button" data-ng-filter="${k}" aria-pressed="false">${label} <em>${GLOBE_CITIES.filter((c) => c.cat === k).length}</em></button>`)}
     </div>
   </div>
+  <div class="ng-stage" data-ng data-dots="${asset('globe-dots.json', base)}" data-lights="${asset('globe-lights.json', base)}">
+    <div class="ng-world" tabindex="0" role="group" aria-label="Globo interativo com lojas de exemplo. Arraste ou use as setas do teclado para girar.">
+      <canvas aria-hidden="true"></canvas>
+      <div class="ng-pins">
+        ${GLOBE_CITIES.map((c, i) => html`<button type="button" class="ng-pin${c.left ? ' ng-left' : ''}" data-i="${i}" data-lat="${c.lat}" data-lon="${c.lon}" data-cat="${c.cat}"
+          data-store="${c.store}" data-kind="${c.kind}" data-city="${c.city}" data-stamps="${c.stamps}" data-prize="${c.prize}"
+          aria-label="${c.store}, ${c.city}"><i aria-hidden="true"></i><span>${c.city}<em>${c.store}</em></span></button>`)}
+      </div>
+      <div class="ng-card" data-ng-card hidden aria-live="polite">
+        <div class="ng-card-top"><b data-k="store"></b><span><i aria-hidden="true"></i>Exemplo</span></div>
+        <p data-k="where"></p>
+        <div class="ng-card-stats">
+          <div><b data-k="stamps"></b><small>Selos</small></div>
+          <div><b data-k="prize"></b><small>Prêmio</small></div>
+          <div><b>Wallet</b><small>Apple e Google</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="ng-note">Lojas, nomes e números ilustrativos.</p>
 </section>
 
 <section id="como-funciona" class="section" data-section>
