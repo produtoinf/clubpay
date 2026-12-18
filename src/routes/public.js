@@ -56,8 +56,9 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
         return res.redirect('/app/assinatura');
       }
     }
-    res.flash('ok', 'Conta criada! Configure seu programa de fidelidade.');
-    res.redirect('/app/programa');
+    // Depois de criar a conta, a pessoa escolhe o plano (com os dias grátis para testar antes de pagar).
+    res.flash('ok', `Conta criada! Escolha o seu plano. Você tem ${billing.TRIAL_DAYS} dias grátis para testar antes de pagar.`);
+    res.redirect('/app/assinatura');
   } catch (e) {
     if (!e.expose) return next(e);
     res.status(400).send(String(views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), cycle: cycleParam(b.cycle), plans: billing.PLANS })));

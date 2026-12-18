@@ -141,8 +141,9 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     return prev(url, opts);
   };
   try {
+    // A página inicial não mostra mais os planos: eles aparecem depois de criar a conta.
     const home = await (await fetch(baseUrl + '/')).text();
-    assert.match(home, /href="\/cadastro\?plano=profissional&amp;ciclo=mensal"[^>]*>Assinar Profissional/);
+    assert.doesNotMatch(home, /id="planos"|Assinar Profissional|>Planos</);
 
     const { cookie, csrf, body } = await openForm('/cadastro?plano=profissional');
     assert.match(body, /name="plan" value="profissional"/);
@@ -155,8 +156,7 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     const order = dbm.get().prepare(`SELECT plan, cycle, amount_cents, status FROM billing_orders WHERE order_nsu = ?`).get(linkBody.order_nsu);
     assert.deepEqual({ ...order }, { plan: 'profissional', cycle: 'mensal', amount_cents: 11990, status: 'pending' });
 
-    // anual: link do plano carrega o ciclo e o checkout cobra a anuidade
-    assert.match(home, /data-cycle-link="\/cadastro\?plano=profissional"/);
+    // anual: o ciclo vai junto e o checkout cobra a anuidade
     const fa = await openForm('/cadastro?plano=profissional&ciclo=anual');
     assert.match(fa.body, /name="cycle" value="anual"/);
     assert.match(fa.body, /Profissional anual/);
@@ -169,4 +169,11 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     const f2 = await openForm('/cadastro?plano=gratis');
     assert.doesNotMatch(f2.body, /name="plan"/);
   } finally { global.fetch = prev; config.infinitepay.handle = ''; }
+});
+
+test('conta nova sem plano escolhido vai para a escolha do plano, com os dias grátis', async () => {
+  const { cookie, csrf } = await openForm('/cadastro');
+  const r = await post('/cadastro', cookie, { _csrf: csrf, company_name: 'Loja Sem Plano', owner_name: 'Davi Melo', email: 'davi@semplano.com', password: 'SenhaForte123', accept: '1' });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), '/app/assinatura');
 });
