@@ -224,9 +224,11 @@ a:has(> .brand) { text-decoration: none; }
 .feature:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .feature h3 { font-size: 1.02rem; }
 .feature::before { content: ""; display: block; width: 28px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent)); margin-bottom: 16px; }
-.wallet-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; justify-items: center; text-align: center; }
-.wallet-demo > div { display: grid; justify-items: center; max-width: 380px; }
-.demo-title { margin-top: 26px; font-size: 1.25rem; }
+.wallet-demo { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 20px; justify-content: center; text-align: center; }
+.wallet-demo > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; }
+.wallet-demo > div::before { content: ""; display: block; width: 28px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--accent)); margin: 0 auto 18px; }
+.demo-title { margin: 0 0 8px; font-size: 1.25rem; }
+@media (max-width: 760px) { .wallet-demo { grid-template-columns: minmax(0, 1fr); } }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
 .check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
 .check-list li { padding-left: 34px; position: relative; font-size: 1.04rem; }
