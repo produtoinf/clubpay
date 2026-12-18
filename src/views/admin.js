@@ -449,4 +449,37 @@ function integrations(req, res, { wallets }) {
 </div>`, { active: '/app/integracoes' });
 }
 
-module.exports = { dashboard, counter, customers, customerForm, customerDetail, program, rewards, campaigns, reports, team, auditLog, integrations };
+// ---------------- Assinatura ----------------
+function billingPage(req, res, { status, history, configured, cycle }) {
+  const { pricingTable, money } = require('./pricing');
+  const billing = require('../services/billing');
+  const canPay = can(req, 'billing.manage');
+  const until = status.until.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+  const head = {
+    trial: html`<span class="badge badge-ok">Teste grátis</span><h2>Você está no período de teste</h2>
+      <p>Faltam <strong>${dias(status.daysLeft)}</strong> (até ${until}). Durante o teste, tudo fica liberado como no Premium. Escolha um plano para continuar depois disso.</p>`,
+    active: html`<span class="badge badge-ok">Ativo</span><h2>Plano ${status.plan ? status.plan.name : ''} · ${status.cycle}</h2>
+      <p>Pago até <strong>${until}</strong> (${dias(status.daysLeft)}). Pagar de novo antes do vencimento soma o novo período ao que ainda resta.</p>`,
+    expired: html`<span class="badge badge-warn">Vencido</span><h2>${status.plan ? `O plano ${status.plan.name} venceu` : 'O período de teste terminou'}</h2>
+      <p>Os cartões dos seus clientes continuam funcionando, mas o painel fica bloqueado até a renovação.</p>`,
+  }[status.state];
+  const cta = (p) => {
+    if (!canPay) return html`<p class="small muted">Só o proprietário pode contratar planos.</p>`;
+    const label = status.plan && status.plan.id === p.id && status.state !== 'trial' ? 'Renovar' : `Assinar ${p.name}`;
+    return html`<form method="post" action="/app/assinatura/pagar">${csrfField(res)}
+      <input type="hidden" name="plan" value="${p.id}"><input type="hidden" name="cycle" value="${cycle}" data-cycle-input>
+      <button class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" type="submit"${configured ? '' : ' disabled'}>${label}</button></form>`;
+  };
+  return appPage(req, res, 'Assinatura', html`
+<section class="card billing-status billing-${status.state}">${head}</section>
+${configured ? '' : html`<p class="card notice small"><strong>Pagamento ainda não configurado.</strong> O responsável técnico precisa definir <code>INFINITEPAY_HANDLE</code> (a InfiniteTag da conta InfinitePay) no servidor. Até lá os botões ficam desativados.</p>`}
+${pricingTable({ cycle, cta, current: status.state === 'active' && status.plan ? status.plan.id : '' })}
+${history.length ? html`<section class="card"><h2>Pagamentos</h2>
+  <div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Data</th><th scope="col">Plano</th><th scope="col">Valor</th><th scope="col">Forma</th></tr></thead>
+  <tbody>${history.map((o) => html`<tr><td>${fmtDate(o.paid_at)}</td><td>${billing.PLANS[o.plan] ? billing.PLANS[o.plan].name : o.plan} · ${o.cycle}</td>
+    <td>${money(o.amount_cents)}</td><td>${o.capture_method === 'pix' ? 'Pix' : o.capture_method === 'credit_card' ? 'Cartão de crédito' : '—'}</td></tr>`)}</tbody></table></div>
+</section>` : ''}`, { active: '/app/assinatura' });
+}
+
+module.exports = { billing: billingPage, dashboard, counter, customers, customerForm, customerDetail, program, rewards, campaigns, reports, team, auditLog, integrations };

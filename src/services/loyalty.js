@@ -200,6 +200,7 @@ function createCustomerWithCard(companyId, input, { userId = null } = {}) {
   if (email && !isEmail(email)) throw new DomainError('E-mail inválido.');
   if (!email && !phone) throw new DomainError('Informe e-mail ou telefone.');
   const consent = input.marketing_consent ? 1 : 0;
+  require('./billing').assertCanAddCustomer(companyId);
   return dbm.tx(db(), () => {
     if (email && db().prepare('SELECT 1 FROM customers WHERE company_id = ? AND email = ?').get(companyId, email)) {
       throw new DomainError('Já existe um cliente com este e-mail neste programa.', 409);

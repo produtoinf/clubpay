@@ -51,6 +51,10 @@ const config = {
     wwdrCertPath: env.APPLE_WWDR_CERT_PATH || '',
     apnsHost: env.APPLE_APNS_HOST || 'https://api.push.apple.com',
   },
+  infinitepay: {
+    // InfiniteTag da conta que recebe as assinaturas, sem o "$" (não é segredo).
+    handle: String(env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, ''),
+  },
   google: {
     issuerId: env.GOOGLE_WALLET_ISSUER_ID || '',
     serviceAccountPath: env.GOOGLE_SERVICE_ACCOUNT_JSON_PATH || '',

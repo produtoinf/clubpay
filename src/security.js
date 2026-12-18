@@ -173,7 +173,7 @@ function securityHeaders(req, res, next) {
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
-    "form-action 'self' https://pay.google.com",
+    "form-action 'self' https://pay.google.com https://checkout.infinitepay.io https://checkout.infinitepay.com.br",
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "object-src 'none'",
@@ -201,11 +201,12 @@ const PERMISSIONS = {
   'notifications.send': 'Enviar campanhas e notificações',
   'users.manage': 'Gerenciar equipe e permissões',
   'audit.view': 'Ver registros de auditoria',
+  'billing.manage': 'Pagar e trocar o plano da assinatura',
 };
 const ALL_PERMISSIONS = Object.keys(PERMISSIONS);
 const ROLE_DEFAULTS = {
   owner: ALL_PERMISSIONS,
-  admin: ALL_PERMISSIONS.filter((p) => p !== 'users.manage'),
+  admin: ALL_PERMISSIONS.filter((p) => p !== 'users.manage' && p !== 'billing.manage'),
   staff: ['customers.view', 'customers.edit', 'transactions.earn', 'transactions.redeem'],
 };
 const ROLE_LABELS = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };

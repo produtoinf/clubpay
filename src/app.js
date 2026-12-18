@@ -17,6 +17,24 @@ function createApp() {
   // Web service da Apple Wallet (JSON, autenticação própria "ApplePass", sem cookies/CSRF)
   app.use('/wallet/apple', wallet.apple.router(loyalty));
 
+  // Aviso de pagamento da InfinitePay (JSON, sem cookies/CSRF). Não é assinado: cada aviso é conferido no /payment_check.
+  const billing = require('./services/billing');
+  const webhookLimiter = sec.rateLimit({ windowMs: 60 * 1000, max: 60, message: 'Muitas requisições.' });
+  app.post('/webhooks/infinitepay', webhookLimiter, express.json({ limit: '64kb' }), async (req, res) => {
+    const b = req.body || {};
+    try {
+      const r = await billing.confirmOrder(String(b.order_nsu || '').slice(0, 80), {
+        transactionNsu: String(b.transaction_nsu || '').slice(0, 80),
+        slug: String(b.invoice_slug || b.slug || '').slice(0, 80),
+      });
+      res.status(200).json({ ok: true, paid: r.paid });
+    } catch (e) {
+      if (!e.expose) console.error(e);
+      // Fora de 2xx a InfinitePay tenta de novo; 400 é o recomendado para erro.
+      res.status(400).json({ ok: false });
+    }
+  });
+
   app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 

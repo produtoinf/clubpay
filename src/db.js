@@ -168,6 +168,25 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_audit_company ON audit_logs(company_id, created_at);
+
+CREATE TABLE IF NOT EXISTS billing_orders (
+  id INTEGER PRIMARY KEY,
+  company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  user_id INTEGER,
+  order_nsu TEXT NOT NULL UNIQUE,
+  plan TEXT NOT NULL,
+  cycle TEXT NOT NULL CHECK (cycle IN ('mensal','anual')),
+  amount_cents INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid')),
+  checkout_url TEXT,
+  invoice_slug TEXT,
+  transaction_nsu TEXT,
+  capture_method TEXT,
+  paid_amount_cents INTEGER,
+  paid_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_billing_company ON billing_orders(company_id, id);
 `;
 
 function open(file = config.databasePath) {
@@ -181,6 +200,11 @@ function open(file = config.databasePath) {
 
 /** Colunas adicionadas depois da primeira versão (bancos existentes não as têm). */
 const ADDED_COLUMNS = {
+  companies: {
+    plan: 'TEXT',
+    plan_cycle: 'TEXT',
+    paid_until: 'TEXT',
+  },
   programs: {
     loyalty_mode: "TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps'))",
     stamps_per_purchase: 'INTEGER NOT NULL DEFAULT 1',

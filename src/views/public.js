@@ -1,4 +1,5 @@
 'use strict';
+const { pricingTable } = require('./pricing');
 const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard, iphoneMockup, androidMockup, appMockup, walletStampPass } = require('./components');
@@ -181,6 +182,18 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <li>Limites de compras e de pontos para conter fraudes</li>
       <li>Comunicação de marketing apenas com consentimento (LGPD)</li>
     </ul>
+  </div>
+</section>
+
+<section class="section pricing-section" id="planos">
+  <div class="container">
+    <header class="section-head reveal"><p class="eyebrow">Planos</p><h2>Escolha o plano do seu negócio</h2>
+      <p class="lead">Comece com 7 dias grátis, sem cartão. Depois, pague por mês ou por ano.</p></header>
+    <div class="reveal">${pricingTable({
+      cycle: 'mensal',
+      cycleHref: () => '#planos',
+      cta: (p) => html`<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${cta}">Começar 7 dias grátis</a>`,
+    })}</div>
   </div>
 </section>
 

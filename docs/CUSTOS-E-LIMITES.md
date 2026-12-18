@@ -12,6 +12,7 @@
 | Backup externo do banco (S3, R2 etc.) | Centavos a poucos dólares/mês | Recomendado |
 | E-mail transacional (reenvio de link, recuperação de senha) | A partir de US$ 0–15/mês | Não implementado ainda |
 | D-U-N-S (para conta Apple de pessoa jurídica) | Gratuito | Sim, para empresas |
+| InfinitePay (recebimento das assinaturas) | Taxas do Link de Pagamento da conta | Sim, para cobrar os planos |
 
 Valores de referência; confira os preços atuais de cada fornecedor.
 
@@ -39,7 +40,9 @@ Valores de referência; confira os preços atuais de cada fornecedor.
   Para escalar horizontalmente, migre para PostgreSQL (consultas em SQL padrão, concentradas em `src/services` e `src/routes`).
 * **Rate limit em memória**: ele zera quando o processo reinicia e não é compartilhado entre instâncias. Com várias instâncias, use Redis.
 * Sem envio de e-mail/SMS: não há recuperação de senha por e-mail nem reenvio automático do link do cartão. O atendente mostra o QR do cartão no painel.
-* Sem cobrança/assinatura do SaaS (planos e pagamento) nem painel de superadministrador.
+* Assinaturas pela InfinitePay (Checkout Integrado): cada mensalidade ou anuidade é um link de pagamento avulso,
+  porque a InfinitePay não oferece cobrança recorrente automática nessa API. O painel avisa quando o plano está perto de vencer.
+* Sem painel de superadministrador.
 * Sem autenticação em dois fatores (recomendado adicionar TOTP para proprietários).
 * Pontos não expiram automaticamente.
 * Um Pass Type ID da Apple para toda a plataforma.

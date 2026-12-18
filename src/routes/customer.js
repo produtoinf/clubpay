@@ -45,6 +45,7 @@ router.post('/c/:slug', publicLimiter, sec.verifyCsrf, (req, res, next) => {
   } catch (e) {
     if (!e.expose) return next(e);
     if (e.status === 409) return res.send(String(views.joinExists(program, company)));
+    if (e.status === 402) e.message = 'As inscrições neste programa estão temporariamente fechadas. Fale com o estabelecimento.';
     res.status(400).send(String(views.join(res, { company, program, values: b, error: e.message, logoUrl: logoUrlFor(program, company.slug) })));
   }
 });

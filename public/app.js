@@ -23,6 +23,19 @@
   }
   window.__clubpayReady = true;
 
+  // ---------- Planos: alternância mensal/anual sem recarregar ----------
+  $$('[data-pricing]').forEach(function (box) {
+    $$('[data-set-cycle]', box).forEach(function (opt) {
+      opt.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var c = opt.getAttribute('data-set-cycle');
+        box.setAttribute('data-cycle', c);
+        $$('[data-set-cycle]', box).forEach(function (o) { o.setAttribute('aria-pressed', o === opt ? 'true' : 'false'); });
+        $$('[data-cycle-input]', box).forEach(function (i) { i.value = c; });
+      });
+    });
+  });
+
   // ---------- Barra de progresso de leitura ----------
   var bar = document.querySelector('.scroll-progress');
   if (bar && !reduceMotion) {

@@ -62,6 +62,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
       <a href="${sec('recursos')}">Recursos</a>
       <a href="${sec('carteiras')}">Carteiras</a>
       <a href="${sec('seguranca')}">Segurança</a>
+      <a href="${sec('planos')}">Planos</a>
       <a class="nav-create${current === 'builder' ? ' is-current' : ''}" href="${builderHref}"${current === 'builder' ? html` aria-current="page"` : ''}>Crie seu cartão</a>
     </nav>
     <div class="nav-actions">
@@ -92,10 +93,20 @@ const NAV = [
   { href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
   { href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
   { href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
+  { href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
   { href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
 ];
 
 const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Aviso de teste grátis ou vencimento próximo, no topo do painel. */
+function billingBanner(st, active) {
+  if (!st || active === '/app/assinatura') return '';
+  const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+  if (st.state === 'trial') return html`<p class="billing-banner">Teste grátis: faltam <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Escolher um plano</a></p>`;
+  if (st.state === 'active' && st.daysLeft <= 5) return html`<p class="billing-banner is-warn">Seu plano vence em <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Renovar agora</a></p>`;
+  return '';
+}
 
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '' } = {}) {
@@ -125,6 +136,7 @@ function appPage(req, res, title, body, { active = '' } = {}) {
     </header>
     <main id="conteudo" class="content">
       ${flashBox(res.locals.flash)}
+      ${billingBanner(res.locals.billing, active)}
       ${body}
     </main>
   </div>

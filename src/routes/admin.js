@@ -7,6 +7,7 @@ const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const views = require('../views/admin');
 const { qrSvg } = require('./customer');
+const billing = require('../services/billing');
 
 const router = express.Router();
 const { requireAuth, requirePerm: perm, verifyCsrf, audit } = sec;
@@ -16,6 +17,17 @@ const idem = () => sec.randomToken(12);
 
 router.use(requireAuth);
 router.use(verifyCsrf);
+// Assinatura: situação do plano para o aviso do painel; com o plano vencido, só a página de Assinatura abre.
+router.use((req, res, next) => {
+  const st = billing.status(cid(req));
+  res.locals.billing = st;
+  if (st.state === 'expired' && !req.path.startsWith('/assinatura')) {
+    if (req.method === 'GET') return res.redirect('/app/assinatura');
+    res.flash('error', 'O plano venceu. Renove a assinatura para continuar usando o painel.');
+    return res.redirect('/app/assinatura');
+  }
+  next();
+});
 // Unidade do programa (pontos ou selos) para os textos do painel.
 router.use((req, res, next) => { res.locals.unit = loyalty.unitOf(loyalty.getProgram(cid(req))); next(); });
 
@@ -212,6 +224,7 @@ router.post('/campanhas', perm('notifications.send'), campaignLimiter, action(as
   const message = String(req.body.message || '').trim().slice(0, 240);
   const audience = req.body.audience === 'reward_ready' ? 'reward_ready' : 'all';
   if (title.length < 3 || message.length < 5) throw new loyalty.DomainError('Preencha título e mensagem.');
+  billing.assertCanSendCampaign(cid(req));
   const r = await wallet.sendCampaign(cid(req), { title, message, audience, userId: req.user.id });
   audit(req, 'campaign.sent', 'campaign', r.id, { audience, targeted: r.targeted });
   res.flash('ok', `Campanha enviada para ${r.targeted} cartão(ões).`);
@@ -228,6 +241,7 @@ router.get('/relatorios', perm('reports.view'), (req, res) => {
 });
 
 router.get('/relatorios/exportar', perm('reports.export'), action((req, res) => {
+  billing.assertCanExport(cid(req));
   const kind = String(req.query.tipo || '');
   const dateOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : undefined);
   const rows = loyalty.exportRows(cid(req), kind, { from: dateOk(req.query.de), to: dateOk(req.query.ate) });
@@ -255,6 +269,7 @@ router.post('/equipe', perm('users.manage'), action((req, res) => {
   const pwErr = sec.validatePasswordStrength(req.body.password);
   if (pwErr) throw new loyalty.DomainError(pwErr);
   if (db().prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw new loyalty.DomainError('Este e-mail já está em uso no ClubPay.');
+  billing.assertCanAddUser(cid(req));
   const perms = parsePerms(req.body);
   const id = db().prepare(`INSERT INTO users (company_id, name, email, password_hash, role, permissions) VALUES (?,?,?,?,?,?)`)
     .run(cid(req), name, email, sec.hashPassword(req.body.password), role, JSON.stringify(perms)).lastInsertRowid;
@@ -271,11 +286,43 @@ router.post('/equipe/:id', perm('users.manage'), action((req, res) => {
   const role = req.body.role === 'admin' ? 'admin' : 'staff';
   const perms = parsePerms(req.body);
   const active = id === req.user.id ? 1 : (req.body.active ? 1 : 0);
+  if (active && !target.active) billing.assertCanAddUser(cid(req));
   db().prepare('UPDATE users SET role = ?, permissions = ?, active = ? WHERE id = ? AND company_id = ?').run(role, JSON.stringify(perms), active, id, cid(req));
   if (!active) db().prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
   audit(req, 'user.updated', 'user', id, { role, permissions: perms, active: !!active });
   res.flash('ok', 'Permissões atualizadas.');
   res.redirect('/app/equipe');
+}));
+
+// ---------------- Assinatura ----------------
+router.get('/assinatura', (req, res) => {
+  send(res, views.billing(req, res, {
+    status: res.locals.billing, history: billing.history(cid(req)), configured: billing.configured(),
+    cycle: req.query.ciclo === 'anual' ? 'anual' : 'mensal',
+  }));
+});
+
+const checkoutLimiter = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 10, key: (req) => `b${req.user.company_id}`, message: 'Muitas tentativas de pagamento. Aguarde alguns minutos.' });
+router.post('/assinatura/pagar', perm('billing.manage'), checkoutLimiter, action(async (req, res) => {
+  const plan = String(req.body.plan || '');
+  const cycle = req.body.cycle === 'anual' ? 'anual' : 'mensal';
+  const { url, orderNsu } = await billing.createCheckout(cid(req), req.user, plan, cycle);
+  audit(req, 'billing.checkout', 'billing_order', orderNsu, { plan, cycle });
+  res.redirect(303, url);
+}));
+
+// A InfinitePay devolve a pessoa para cá depois do pagamento (?order_nsu=&transaction_nsu=&slug=…).
+router.get('/assinatura/retorno', action(async (req, res) => {
+  const orderNsu = String(req.query.order_nsu || '').slice(0, 80);
+  const order = db().prepare('SELECT * FROM billing_orders WHERE order_nsu = ? AND company_id = ?').get(orderNsu, cid(req));
+  if (!order) throw new loyalty.DomainError('Pedido de pagamento não encontrado.');
+  const r = await billing.confirmOrder(orderNsu, {
+    transactionNsu: String(req.query.transaction_nsu || '').slice(0, 80),
+    slug: String(req.query.slug || '').slice(0, 80),
+  });
+  if (r.paid) res.flash('ok', `Pagamento confirmado! Plano ${billing.PLANS[order.plan].name} ativo.`);
+  else res.flash('error', 'O pagamento ainda não foi confirmado pela InfinitePay. Se você pagou com Pix, aguarde alguns instantes e recarregue esta página.');
+  res.redirect('/app/assinatura');
 }));
 
 // ---------------- Auditoria e integrações ----------------

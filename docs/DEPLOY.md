@@ -166,3 +166,21 @@ Nunca coloque essas credenciais no repositório: ele é público.
    No painel do ClubPay, a tela **Carteiras digitais** mostra a mesma coisa.
 2. Siga o checklist de validação em aparelhos reais em [`WALLETS.md`](WALLETS.md#4-checklist-de-validação-em-produção).
 3. Agende backups do disco `/data`.
+
+## Assinaturas (InfinitePay)
+
+Os planos (Essencial, Profissional e Premium, mensal ou anual) são cobrados pelo Checkout Integrado da InfinitePay.
+
+1. No app ou na Conta Web da InfinitePay, abra **Configurações do Checkout** e ligue **Habilitar checkout integrado**.
+2. Defina no servidor `INFINITEPAY_HANDLE` com a sua InfiniteTag, sem o `$`. Ela não é segredo e não precisa de API Key.
+3. `BASE_URL` precisa ser HTTPS público: a InfinitePay manda o aviso de pagamento para `BASE_URL/webhooks/infinitepay`
+   e devolve a pessoa para `BASE_URL/app/assinatura/retorno`.
+
+Como é protegido:
+* O aviso (webhook) da InfinitePay não é assinado. Por isso o ClubPay nunca confia nele sozinho: cada aviso é conferido
+  em `POST https://api.checkout.infinitepay.io/payment_check` antes de liberar o plano.
+* Um pedido pago só libera o plano uma vez, mesmo que o aviso chegue repetido.
+* Não existe ambiente de testes na InfinitePay: para testar, faça um pagamento real de valor baixo e estorne pelo app.
+
+Empresas novas têm 7 dias grátis com tudo liberado. Quando o plano vence, os cartões dos clientes continuam funcionando,
+mas o painel só abre a página de Assinatura até a renovação. Os planos e preços ficam em `src/services/billing.js`.
