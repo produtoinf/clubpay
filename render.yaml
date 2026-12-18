@@ -22,6 +22,9 @@ services:
       # Opcional: domínio próprio. Sem ele, usa a URL .onrender.com (RENDER_EXTERNAL_URL).
       - key: BASE_URL
         sync: false
+      # Assinaturas pela InfinitePay: InfiniteTag sem o "$" (não é segredo)
+      - key: INFINITEPAY_HANDLE
+        value: breno-branco-vcv
       # Apple Wallet (opcional; ver docs/WALLETS.md)
       - key: APPLE_PASS_TYPE_ID
         sync: false
