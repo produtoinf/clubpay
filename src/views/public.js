@@ -1,5 +1,4 @@
 'use strict';
-const { pricingTable } = require('./pricing');
 const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard, appMockup } = require('./components');
@@ -180,18 +179,6 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <li>Limites de compras e de pontos para conter fraudes</li>
       <li>Comunicação de marketing apenas com consentimento (LGPD)</li>
     </ul>
-  </div>
-</section>
-
-<section class="section pricing-section" id="planos">
-  <div class="container">
-    <header class="section-head reveal"><p class="eyebrow">Planos</p><h2>Escolha o plano do seu negócio</h2>
-      <p class="lead">Escolha o plano e pague na hora, por mês ou por ano. Prefere testar antes? Clique em <a href="${cta}">Começar agora</a> e use 3 dias grátis, sem cartão.</p></header>
-    <div class="reveal">${pricingTable({
-      cycle: 'mensal',
-      cycleHref: () => '#planos',
-      cta: (p) => html`<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${user || staticSite ? cta : `/cadastro?plano=${p.id}&ciclo=mensal`}"${user || staticSite ? '' : html` data-cycle-link="/cadastro?plano=${p.id}"`}>${staticSite || user ? 'Começar 3 dias grátis' : `Assinar ${p.name}`}</a>`,
-    })}</div>
   </div>
 </section>
 

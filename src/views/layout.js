@@ -62,7 +62,6 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
       <a href="${sec('recursos')}">Recursos</a>
       <a href="${sec('carteiras')}">Carteiras</a>
       <a href="${sec('seguranca')}">Segurança</a>
-      <a href="${sec('planos')}">Planos</a>
       <a class="nav-create${current === 'builder' ? ' is-current' : ''}" href="${builderHref}"${current === 'builder' ? html` aria-current="page"` : ''}>Crie seu cartão</a>
     </nav>
     <div class="nav-actions">
