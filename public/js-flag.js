@@ -5,12 +5,12 @@
   var root = document.documentElement;
   var KEY = 'clubpay:tema';
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var read = function () { try { return localStorage.getItem(KEY) || 'claro'; } catch (e) { return 'claro'; } };
+  var read = function () { try { return localStorage.getItem(KEY) || 'escuro'; } catch (e) { return 'escuro'; } };
   var apply = function (pref) {
     var dark = pref === 'escuro' || (pref === 'auto' && mq && mq.matches);
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#141416' : '#5c2d0e');
+    if (meta) meta.setAttribute('content', dark ? '#0a0a0b' : '#5c2d0e');
   };
   apply(read());
   if (mq) {

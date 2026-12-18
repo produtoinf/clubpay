@@ -17,8 +17,8 @@ const asset = (name, base = '/static/') => {
 /** Logotipo: símbolo (public/logo-mark.svg) + nome. `base` é o caminho dos arquivos estáticos. */
 const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 const brand = brandFor();
-/** Logotipo da barra superior do site: ícone de cartões + "ClubPay". */
-const navBrand = (base = '/static/') => html`<span class="brand brand-word"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
+/** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
+const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club <span>Pay</span></span></span>`;
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
@@ -28,8 +28,9 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#5c2d0e">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assetBase}fonts/inter-extralight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
 <script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
@@ -54,10 +55,10 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   return html`${head(title, { bodyClass, assetBase: base })}
 <header class="site-header">
   <div class="container nav">
-    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand(base)}</a>
-    ${user
-      ? html`<a class="nav-live" href="/app"><i aria-hidden="true"></i>Abrir painel</a>`
-      : html`<p class="nav-live"><i aria-hidden="true"></i>3 dias grátis para testar</p>`}
+    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
+    ${staticSite
+      ? html`<a class="nav-link-thin" href="${ctaHref}">Começar agora</a>`
+      : html`<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a>`}
   </div>
 </header>
 <main id="conteudo">${body}</main>
