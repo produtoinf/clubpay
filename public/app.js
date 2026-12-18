@@ -473,6 +473,53 @@
     }).catch(function () {});
   }
 
+  // ---------- Topo: carteira de demonstração (clique traz o cartão para a frente) ----------
+  var wallet = document.querySelector('[data-wallet-cards]');
+  if (wallet) {
+    var wCards = $$('.hw-card', wallet), wStage = wallet.closest('.hw-stage'), wTimer = 0, wVisible = false, wUser = false;
+    wCards.forEach(function (c, i) {
+      c.style.setProperty('--n', i);
+      // depois da entrada, solta a animação para não travar o transform das trocas
+      c.addEventListener('animationend', function () { c.style.animation = 'none'; }, { once: true });
+    });
+    var openCard = function (card) {
+      if (card.classList.contains('is-open')) return;
+      var before = wCards.map(function (c) { return c.getBoundingClientRect().top; });
+      var cur = wallet.querySelector('.hw-card.is-open');
+      if (cur) { cur.classList.remove('is-open'); cur.setAttribute('aria-expanded', 'false'); }
+      card.classList.add('is-open'); card.setAttribute('aria-expanded', 'true');
+      wallet.appendChild(card); // o cartão escolhido vai para a frente; os outros mantêm a ordem
+      if (reduceMotion) return;
+      wCards.forEach(function (c, i) {
+        var dy = before[i] - c.getBoundingClientRect().top;
+        if (!dy) return;
+        c.style.transition = 'none'; c.style.transform = 'translateY(' + dy + 'px)';
+        c.getBoundingClientRect();
+        c.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)'; c.style.transform = '';
+        setTimeout(function () { c.style.transition = ''; }, 650);
+      });
+    };
+    var stopAuto = function () { clearInterval(wTimer); wTimer = 0; };
+    var startAuto = function () {
+      if (reduceMotion || wUser || wHover || wTimer || !wVisible) return;
+      wTimer = setInterval(function () { openCard(wallet.firstElementChild); }, 3200);
+    };
+    // não troca sozinho enquanto a pessoa está com o mouse ou o dedo sobre a carteira
+    var wHover = false;
+    wallet.addEventListener('pointerenter', function () { wHover = true; stopAuto(); });
+    wallet.addEventListener('pointerleave', function () { wHover = false; startAuto(); });
+    wallet.addEventListener('focusin', stopAuto);
+    wallet.addEventListener('click', function (e) {
+      var card = e.target.closest('.hw-card'); if (!card) return;
+      wUser = true; stopAuto(); if (wStage) wStage.classList.add('touched');
+      openCard(card);
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { wVisible = en[0].isIntersecting; if (wVisible) startAuto(); else stopAuto(); }).observe(wallet);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); else startAuto(); });
+  }
+
   // ---------- Cartões que aparecem aos poucos conforme a rolagem ----------
   var cards = $$('.scroll-card');
   if (cards.length) {
