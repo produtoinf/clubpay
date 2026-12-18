@@ -128,3 +128,35 @@ test('conta nova do comerciante recebe e-mail de boas-vindas com os dias grátis
   assert.doesNotMatch(mail.body.html, /<Sol>/);
   assert.match(mail.body.text, /\/app\/programa/);
 });
+
+test('plano escolhido na página inicial vai do cadastro direto ao pagamento com o valor do plano', async () => {
+  config.infinitepay.handle = 'loja-teste';
+  const prev = global.fetch;
+  let linkBody = null;
+  global.fetch = async (url, opts) => {
+    if (String(url) === 'https://api.checkout.infinitepay.io/links') {
+      linkBody = JSON.parse(opts.body);
+      return new Response(JSON.stringify({ url: 'https://checkout.infinitepay.io/loja-teste?lenc=abc' }), { status: 200 });
+    }
+    return prev(url, opts);
+  };
+  try {
+    const home = await (await fetch(baseUrl + '/')).text();
+    assert.match(home, /href="\/cadastro\?plano=profissional"[^>]*>Assinar Profissional/);
+
+    const { cookie, csrf, body } = await openForm('/cadastro?plano=profissional');
+    assert.match(body, /name="plan" value="profissional"/);
+    const r = await post('/cadastro', cookie, { _csrf: csrf, plan: 'profissional', company_name: 'Loja Plano', owner_name: 'Rita Lima', email: 'rita@plano.com', password: 'SenhaForte123', accept: '1' });
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), 'https://checkout.infinitepay.io/loja-teste?lenc=abc');
+    assert.equal(linkBody.items[0].price, 11990);
+    assert.match(linkBody.items[0].description, /Profissional/);
+    assert.equal(linkBody.customer.email, 'rita@plano.com');
+    const order = dbm.get().prepare(`SELECT plan, cycle, amount_cents, status FROM billing_orders WHERE order_nsu = ?`).get(linkBody.order_nsu);
+    assert.deepEqual({ ...order }, { plan: 'profissional', cycle: 'mensal', amount_cents: 11990, status: 'pending' });
+
+    // plano inventado é ignorado: cadastro normal
+    const f2 = await openForm('/cadastro?plano=gratis');
+    assert.doesNotMatch(f2.body, /name="plan"/);
+  } finally { global.fetch = prev; config.infinitepay.handle = ''; }
+});
