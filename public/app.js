@@ -15,7 +15,7 @@
         entries.forEach(function (e) {
           if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+      }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
       reveals.forEach(function (el) { io.observe(el); });
     }
   } catch (err) {
@@ -398,52 +398,65 @@
   }
 
   // ---------- Profundidade ao rolar: fundo contínuo com chiado e seções que chegam de longe ----------
+  // Desempenho: as posições são medidas só ao carregar/redimensionar (nada de ler o layout durante a rolagem),
+  // e cada quadro escreve apenas transform/opacity, que a placa de vídeo anima sem recalcular a página.
   var depth = document.querySelector('.depth');
   if (depth) {
     var root = document.documentElement;
     var frame = document.querySelector('.hx-frame');
     var stage = document.querySelector('.hw .hw-stage');
-    var secs = $$('main > section:not(.hw), .site-footer');
-    if (!reduceMotion) secs.forEach(function (el) { el.classList.add('depth-sec'); });
+    var secs = reduceMotion ? [] : $$('main > section:not(.hw), .site-footer');
+    var small = window.matchMedia('(max-width: 760px)');
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var smooth = function (t) { return t * t * (3 - 2 * t); };
-    var dTick = false;
+    var pageTop = function (el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; };
+    var dTick = false, vh = 0, max = 1, frameH = 1, stageTop = 0, boxes = [];
 
+    var measure = function () {
+      vh = window.innerHeight;
+      max = Math.max(1, root.scrollHeight - vh);
+      frameH = frame ? frame.offsetHeight : 1;
+      stageTop = stage ? pageTop(stage) : 0;
+      boxes = secs.map(function (el) { return { el: el, top: pageTop(el), h: el.offsetHeight }; });
+    };
     var updDepth = function () {
       dTick = false;
-      var y = window.scrollY, vh = window.innerHeight;
-      var max = Math.max(1, root.scrollHeight - vh);
-      root.style.setProperty('--sy', (y / max).toFixed(4));
+      var y = window.scrollY;
+      depth.style.setProperty('--sy', (y / max).toFixed(3));
       if (reduceMotion) return;
-      if (frame) root.style.setProperty('--hp', smooth(clamp(y / (frame.offsetHeight * .9))).toFixed(4));
-      if (stage) {
-        var st = stage.getBoundingClientRect().top;
-        stage.style.setProperty('--sp', smooth(clamp((vh * 1.05 - st) / (vh * .7))).toFixed(4));
+      if (frame) {
+        var hp = smooth(clamp(y / (frameH * .9)));
+        if (frame.__hp !== hp) {
+          frame.__hp = hp; frame.style.setProperty('--hp', hp.toFixed(3));
+          frame.classList.toggle('is-off', hp >= .999);   // fora da tela: pausa as luzes e o chiado do topo
+        }
       }
-      secs.forEach(function (el) {
-        // posição sem o efeito aplicado: usa o topo do layout
-        var top = el.offsetTop - y, h = el.offsetHeight, bottom = top + h;
-        // termina de chegar quando o topo alcança 1/4 da tela (ou o ponto mais alto que ele consegue chegar, no fim da página)
-        var endTop = Math.max(vh * .25, el.offsetTop - max);
-        var enter = smooth(clamp((vh - top) / Math.max(1, vh - endTop)));  // 0 longe → 1 chegou
-        var leave = smooth(clamp((vh * .35 - bottom) / (vh * .5)));  // 0 na tela → 1 passou
-        var s = (.9 + enter * .1) + leave * .06;
-        var o = (.15 + enter * .85) * (1 - leave * .75);
-        var dy = (1 - enter) * 60 - leave * 30;
-        var key = s.toFixed(3) + o.toFixed(3) + dy.toFixed(1);
-        if (el.__dk === key) return;
-        el.__dk = key;
-        el.style.setProperty('--ds', s.toFixed(4));
-        el.style.setProperty('--do', o.toFixed(3));
-        el.style.setProperty('--dy', dy.toFixed(1) + 'px');
-      });
+      if (stage) stage.style.setProperty('--sp', smooth(clamp((vh * 1.05 - (stageTop - y)) / (vh * .6))).toFixed(3));
+      var lite = small.matches;
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i], top = b.top - y, bottom = top + b.h;
+        // chega por completo quando o topo alcança 70% da tela (ou o mais alto que consegue, no fim da página)
+        var endTop = Math.max(vh * .7, b.top - max);
+        var enter = smooth(clamp((vh - top) / Math.max(1, vh - endTop)));
+        var leave = smooth(clamp((vh * .3 - bottom) / (vh * .5)));
+        var s = lite ? 1 : (.95 + enter * .05) + leave * .04;
+        var o = (.35 + enter * .65) * (1 - leave * .6);
+        var dy = (1 - enter) * (lite ? 28 : 48) - leave * 24;
+        var key = (s * 1000 | 0) + ':' + (o * 1000 | 0) + ':' + (dy | 0);
+        if (b.key === key) continue;
+        b.key = key;
+        var done = enter >= 1 && leave <= 0;
+        b.el.style.transform = done ? '' : 'translate3d(0,' + dy.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+        b.el.style.opacity = done ? '' : o.toFixed(3);
+      }
     };
-    var onDepth = function () {
-      if (!dTick) { dTick = true; requestAnimationFrame(updDepth); }
-    };
+    var onDepth = function () { if (!dTick) { dTick = true; requestAnimationFrame(updDepth); } };
+    var remeasure = function () { measure(); onDepth(); };
+    measure(); updDepth();
     window.addEventListener('scroll', onDepth, { passive: true });
-    window.addEventListener('resize', onDepth);
-    updDepth();
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('load', remeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(function () { remeasure(); }).observe(document.querySelector('main') || document.body);
   }
 
   // ---------- Botão sol/lua: alterna tema claro e escuro com uma transição circular ----------
