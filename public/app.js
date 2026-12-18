@@ -397,7 +397,7 @@
     updCards();
   }
 
-  // ---------- Profundidade ao rolar: fundo contínuo, poeira em 3D e seções que chegam de longe ----------
+  // ---------- Profundidade ao rolar: fundo contínuo com chiado e seções que chegam de longe ----------
   var depth = document.querySelector('.depth');
   if (depth) {
     var root = document.documentElement;
@@ -407,7 +407,7 @@
     if (!reduceMotion) secs.forEach(function (el) { el.classList.add('depth-sec'); });
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var smooth = function (t) { return t * t * (3 - 2 * t); };
-    var lastY = window.scrollY, speed = 0, dTick = false;
+    var dTick = false;
 
     var updDepth = function () {
       dTick = false;
@@ -423,7 +423,9 @@
       secs.forEach(function (el) {
         // posição sem o efeito aplicado: usa o topo do layout
         var top = el.offsetTop - y, h = el.offsetHeight, bottom = top + h;
-        var enter = smooth(clamp((vh - top) / (vh * .75)));          // 0 longe → 1 chegou
+        // termina de chegar quando o topo alcança 1/4 da tela (ou o ponto mais alto que ele consegue chegar, no fim da página)
+        var endTop = Math.max(vh * .25, el.offsetTop - max);
+        var enter = smooth(clamp((vh - top) / Math.max(1, vh - endTop)));  // 0 longe → 1 chegou
         var leave = smooth(clamp((vh * .35 - bottom) / (vh * .5)));  // 0 na tela → 1 passou
         var s = (.9 + enter * .1) + leave * .06;
         var o = (.15 + enter * .85) * (1 - leave * .75);
@@ -437,70 +439,44 @@
       });
     };
     var onDepth = function () {
-      var y = window.scrollY;
-      speed += Math.abs(y - lastY);
-      lastY = y;
       if (!dTick) { dTick = true; requestAnimationFrame(updDepth); }
     };
     window.addEventListener('scroll', onDepth, { passive: true });
     window.addEventListener('resize', onDepth);
     updDepth();
+  }
 
-    // Poeira luminosa: partículas em 3D que vêm na direção da tela; a rolagem acelera a viagem.
-    var cv = depth.querySelector('.depth-dust');
-    var ctx = cv && cv.getContext && cv.getContext('2d');
-    if (ctx) {
-      var W = 0, H = 0, dpr = 1, parts = [];
-      var N = window.innerWidth < 700 ? 55 : 110;
-      var spawn = function (p, far) {
-        p.x = (Math.random() * 2 - 1) * 1.4;
-        p.y = (Math.random() * 2 - 1) * 1.1;
-        p.z = far ? .9 + Math.random() * .1 : .05 + Math.random() * .95;
-        p.warm = Math.random() < .55;
-        p.r = .5 + Math.random() * 1.1;
-        return p;
-      };
-      for (var k = 0; k < N; k++) parts.push(spawn({}, false));
-      var size = function () {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        W = cv.clientWidth; H = cv.clientHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      var draw = function (dz) {
-        ctx.clearRect(0, 0, W, H);
-        var cx = W / 2, cy = H * .45, f = Math.min(W, H) * .55;
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
-          p.z -= dz;
-          if (p.z < .04) spawn(p, true);
-          var sx = cx + p.x / p.z * f, sy2 = cy + p.y / p.z * f;
-          if (sx < -20 || sx > W + 20 || sy2 < -20 || sy2 > H + 20) { spawn(p, true); continue; }
-          var a = Math.min(1, (1 - p.z) * 1.4) * .55;
-          var r = p.r / p.z * .6;
-          ctx.fillStyle = p.warm ? 'rgba(255,150,70,' + a.toFixed(3) + ')' : 'rgba(255,240,225,' + (a * .8).toFixed(3) + ')';
-          ctx.beginPath(); ctx.arc(sx, sy2, Math.min(r, 3.2), 0, 6.283); ctx.fill();
-        }
-      };
-      size();
-      window.addEventListener('resize', size);
-      if (reduceMotion) { draw(0); }
-      else {
-        var vel = 0, running = true;
-        var loop = function () {
-          if (!running) return;
-          // rolagem acumulada vira velocidade, que decai suavemente
-          vel += speed * .000012; speed = 0;
-          vel *= .92;
-          draw(.0009 + Math.min(vel, .03));
-          requestAnimationFrame(loop);
-        };
-        document.addEventListener('visibilitychange', function () {
-          var was = running; running = !document.hidden;
-          if (running && !was) requestAnimationFrame(loop);
-        });
-        requestAnimationFrame(loop);
-      }
+  // ---------- Botão sol/lua: alterna tema claro e escuro com uma transição circular ----------
+  var tApi = window.__clubpayTheme;
+  $$('[data-theme-toggle]').forEach(function (btn) {
+    var sync = function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-label', dark ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
+      btn.title = dark ? 'Tema claro' : 'Tema escuro';
+    };
+    sync();
+    btn.addEventListener('click', function () {
+      if (!tApi) return;
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'claro' : 'escuro';
+      var r = btn.getBoundingClientRect();
+      var root = document.documentElement;
+      root.style.setProperty('--tt-x', Math.round(r.left + r.width / 2) + 'px');
+      root.style.setProperty('--tt-y', Math.round(r.top + r.height / 2) + 'px');
+      var swap = function () { tApi.set(next); sync(); };
+      if (document.startViewTransition && !reduceMotion) document.startViewTransition(swap);
+      else swap();
+    });
+  });
+
+  // ---------- Legendas do celular: as linhas se desenham quando o aparelho aparece ----------
+  var notesStage = document.querySelector('.hw-stage');
+  if (notesStage && document.querySelector('.hw-note')) {
+    if (reduceMotion || !('IntersectionObserver' in window)) notesStage.classList.add('notes-in');
+    else {
+      var nio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { notesStage.classList.add('notes-in'); nio.disconnect(); } });
+      }, { threshold: .35 });
+      nio.observe(notesStage);
     }
   }
 })();

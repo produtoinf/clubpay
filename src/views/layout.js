@@ -52,10 +52,13 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   const home = staticSite ? './' : '/';
   const base = assetBase || (staticSite ? './static/' : '/static/');
   return html`${head(title, { bodyClass, assetBase: base })}
-<div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><canvas class="depth-dust"></canvas><i class="depth-grain"></i><i class="depth-fog"></i></div>
+<div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><i class="depth-grain"></i><i class="depth-fog"></i></div>
 <header class="site-header">
   <div class="container nav">
     <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
+    <button class="tt" type="button" data-theme-toggle aria-label="Mudar para o tema claro" title="Tema claro">
+      <span class="tt-track" aria-hidden="true"></span><svg class="tt-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><svg class="tt-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
     ${staticSite
       ? html`<a class="nav-link-thin" href="${ctaHref}">Começar agora</a>`
       : html`<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a>`}
