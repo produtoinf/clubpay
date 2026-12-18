@@ -874,6 +874,8 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .bld-summary div + div { border-top: 1px solid #f1ebe6; }
 .bld-summary dt { color: var(--muted); font-size: .9rem; } .bld-summary dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .bld-summary .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.bld-soon { display: grid; gap: 4px; margin: 0 0 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--accent, #ab561e); background: rgba(171,86,30,.12); color: var(--ink); line-height: 1.45; }
+.bld-soon span { color: var(--muted); font-size: .92rem; }
 .bld-final { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .bld-nav { margin-top: 24px; }
 .bld-nav .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }

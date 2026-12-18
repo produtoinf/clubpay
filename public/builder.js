@@ -151,6 +151,9 @@
     else if (b.hasAttribute('data-logo-remove')) { state.logo = ''; $('[data-logo-input]').value = ''; update(); }
     else if (b.hasAttribute('data-next')) { if (canNext()) go(cur + 1); }
     else if (b.hasAttribute('data-back')) go(cur - 1);
+    else if (b.hasAttribute('data-soon')) {
+      var note = $('[data-soon-note]'); if (note) { note.hidden = false; b.setAttribute('aria-expanded', 'true'); note.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }
     else if (b.hasAttribute('data-restart')) {
       state = { type: '', name: '', logo: '', color: def.color, icon: def.icon, bg: 'degrade', mode: def.mode, goal: def.goal, reward: def.reward };
       touched = {}; $('[data-logo-input]').value = ''; update(); go(1);

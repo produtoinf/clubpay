@@ -10,7 +10,7 @@
 <link rel="preload" href="./public/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
 <script src="./public/js-flag.js?v=b4d7737d91"></script>
-<link rel="stylesheet" href="./public/app.css?v=dfb7febee3">
+<link rel="stylesheet" href="./public/app.css?v=da2a1a85ba">
 <script src="./public/app.js?v=732645ff2a" defer></script>
 </head>
 <body class="site builder-page">
@@ -168,8 +168,12 @@
               <span><b>Veja a página dos seus clientes</b><small>Onde eles se cadastram e recebem o cartão no celular e por e-mail.</small></span>
               <span class="bld-client-go" aria-hidden="true">→</span></a>
             <div class="bld-final">
-              <a class="btn btn-primary btn-lg" href="./#em-breve" data-finish>Criar minha conta <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <button type="button" class="btn btn-primary btn-lg" data-soon aria-expanded="false" aria-controls="bld-soon">Criar minha conta <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button type="button" class="btn btn-ghost btn-lg" data-restart>Recomeçar</button>
+            </div>
+            <div class="bld-soon" id="bld-soon" data-soon-note role="status" hidden>
+              <b>O cadastro ainda não abriu.</b>
+              <span>Seu cartão ficou salvo neste navegador. Quando o cadastro abrir, volte a esta página e clique em <em>Criar minha conta</em>: tudo o que você montou continua aqui.</span>
             </div>
             <p class="muted small">Seu modelo fica salvo neste navegador para você continuar depois.</p>
 </fieldset>
@@ -183,7 +187,7 @@
     </div>
   </div>
 </section>
-<script src="./public/builder.js?v=db1e5bcf6f" defer></script></main>
+<script src="./public/builder.js?v=162de1e177" defer></script></main>
 <footer class="site-footer">
   <div class="container footer-grid">
     <div><span class="brand"><img class="logo-mark" src="./public/logo-mark.svg?v=147757a750" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
