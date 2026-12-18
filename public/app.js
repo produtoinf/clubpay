@@ -68,6 +68,13 @@
 
   // ---------- Planos: alternância mensal/anual sem recarregar ----------
   $$('[data-pricing]').forEach(function (box) {
+    // Clicar (ou chegar pelo teclado) num cartão de plano o seleciona: a luz passa a girar em volta dele.
+    var planCards = $$('.plan[data-plan]', box);
+    var pickPlan = function (card) { planCards.forEach(function (c) { c.classList.toggle('is-selected', c === card); }); };
+    planCards.forEach(function (card) {
+      card.addEventListener('click', function () { pickPlan(card); });
+      card.addEventListener('focusin', function () { pickPlan(card); });
+    });
     $$('[data-set-cycle]', box).forEach(function (opt) {
       opt.addEventListener('click', function (ev) {
         ev.preventDefault();
