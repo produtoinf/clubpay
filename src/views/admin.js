@@ -103,7 +103,7 @@ function counter(req, res, { card = null, ctx = null, redemption = null, query =
       <label class="grow"><span class="sr-only">Código do cartão</span>
         <input name="cartao" value="${query}" placeholder="Código do cartão ou leitura do QR" autocomplete="off" autofocus data-scan-target></label>
       <button class="btn btn-primary" type="submit">Buscar</button>
-      <button class="btn btn-ghost" type="button" data-scan hidden>Ler QR com a câmera</button>
+      <button class="btn btn-ghost" type="button" data-scan data-jsqr="/static/vendor/jsQR.js" hidden>Ler QR com a câmera</button>
     </form>
     <video class="scan-video" data-scan-video playsinline muted hidden></video>
     <p class="small muted">Leitores de QR USB funcionam como teclado: posicione o cursor no campo e leia o cartão.</p>
