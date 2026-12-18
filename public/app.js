@@ -312,10 +312,17 @@
     var rotLon = 40 * D2R, tilt = 18 * D2R, vLon = 0, vTilt = 0, dragging = false, last = null, idleAt = 0, target = null;
     var visible = false, raf = 0, active = null;
 
+    // O tamanho visível do canvas vem do CSS (100% do contêiner); aqui só se ajusta a resolução interna.
+    // Mede de novo sempre que o contêiner muda (fontes, barra do navegador, rotação), não só no resize da janela.
     var size = function () {
-      dpr = Math.min(window.devicePixelRatio || 1, 2); W = globe.clientWidth; R = W * 0.4;
-      cv.width = W * dpr; cv.height = W * dpr; cv.style.width = cv.style.height = W + 'px';
+      var w = Math.round(globe.clientWidth);
+      if (!w) return false;
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      if (w === W && d === dpr) return false;
+      dpr = d; W = w; R = W * 0.4;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
     };
     var project = function (lat, lon) {
       var cl = Math.cos(lat), x = cl * Math.sin(lon + rotLon), y = Math.sin(lat), z = cl * Math.cos(lon + rotLon);
@@ -419,7 +426,11 @@
     });
 
     size(); draw();
-    window.addEventListener('resize', function () { size(); draw(); });
+    var refit = function () { if (size()) { draw(); kick(); } };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
+    window.addEventListener('load', refit);
+    if ('ResizeObserver' in window) new ResizeObserver(refit).observe(globe);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(globe);
     } else { visible = true; kick(); }

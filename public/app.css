@@ -713,7 +713,7 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .globe { position: relative; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
 .globe.is-dragging { cursor: grabbing; }
 .globe:focus-visible { box-shadow: 0 0 0 3px #f89552; border-radius: 50%; }
-.globe canvas { display: block; position: absolute; inset: 0; filter: drop-shadow(0 40px 60px rgba(127,66,25,.22)); }
+.globe canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; filter: drop-shadow(0 40px 60px rgba(127,66,25,.22)); }
 .globe::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2%; height: 6%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(92,45,14,.22), transparent); pointer-events: none; }
 .globe-pins { position: absolute; inset: 0; }
