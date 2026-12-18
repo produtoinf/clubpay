@@ -1237,14 +1237,14 @@ span.jn-btn[aria-disabled="true"] { cursor: default; opacity: .7; transform: non
 @media (max-width: 760px) { .hw-hint { display: none; } }
 
 /* iPhone Pro Max (mockup em CSS): titânio natural escovado com espessura lateral, bezel OLED fino,
-   Dynamic Island, botões físicos e sombra projetada. Tamanhos em cqw (1cqw = 1% da largura do aparelho),
+   Dynamic Island, botões físicos e sombra projetada. Tamanhos em cqw (1cqw = 1% da largura do aparelho; o contêiner é .hw-iphone, para o próprio .hw-device também medir pelo aparelho),
    para o aparelho inteiro escalar igual em qualquer tela. A tela não tem reflexos: fica limpa e fosca. */
 .hw-stage { height: auto; overflow: visible; padding: 8px 0 clamp(80px, 9vw, 120px); }
-.hw-iphone { position: relative; width: min(410px, 84vw); margin: 0 auto;
+.hw-iphone { position: relative; container-type: inline-size; width: min(410px, 84vw); margin: 0 auto;
   transform: perspective(1200px) rotateY(-12deg) rotateX(4deg) rotateZ(-2deg); animation: hw-rise 1s cubic-bezier(.2,.8,.2,1) both; }
 .hw-shadow { position: absolute; left: 4%; right: -10%; bottom: -7%; height: 14%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(10, 8, 6, .5), rgba(10, 8, 6, .18) 60%, transparent); filter: blur(22px); transform: translateX(6%) skewX(-14deg); }
-.hw-device { position: relative; container-type: inline-size; aspect-ratio: 9 / 19.5; border-radius: 16.5cqw;
+.hw-device { position: relative; width: 100%; aspect-ratio: 9 / 19.5; border-radius: 16.5cqw;
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, rgba(0,0,0,.035) 1px 3px),
     linear-gradient(135deg, #e6e1d8 0%, #aaa39a 18%, #77726b 42%, #b9b3a9 68%, #ebe6dd 100%);

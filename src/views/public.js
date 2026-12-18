@@ -39,7 +39,7 @@ function walletCard(c, i, open, base) {
   const hasImg = c.img && fs.existsSync(path.join(__dirname, '..', '..', 'public', 'hero', c.img));
   const [n, total] = c.stamps || c.points;
   const body = c.stamps
-    ? html`<span class="hw-stamps" style="--cols:${total > 5 ? Math.ceil(total / 2) : total}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
+    ? html`<span class="hw-stamps" style="--cols:${Math.min(total, 5)}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
     : html`<span class="hw-points"><span class="hw-bar"><i style="width:${Math.round((n / total) * 100)}%"></i></span><span class="hw-points-txt">${n} de ${total} pontos</span></span>`;
   const left = total - n;
   return html`<button type="button" class="hw-card${open ? ' is-open' : ''}${c.ticket ? ' is-ticket' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
