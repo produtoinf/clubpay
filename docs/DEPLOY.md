@@ -182,7 +182,7 @@ Como é protegido:
 * Um pedido pago só libera o plano uma vez, mesmo que o aviso chegue repetido.
 * Não existe ambiente de testes na InfinitePay: para testar, faça um pagamento real de valor baixo e estorne pelo app.
 
-Empresas novas têm 7 dias grátis com tudo liberado. Quando o plano vence, os cartões dos clientes continuam funcionando,
+Empresas novas têm 3 dias grátis com tudo liberado. Quando o plano vence, os cartões dos clientes continuam funcionando,
 mas o painel só abre a página de Assinatura até a renovação. Os planos e preços ficam em `src/services/billing.js`.
 
 ## E-mail do cartão (Resend)
