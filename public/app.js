@@ -271,11 +271,11 @@
       ctx.clearRect(0, 0, W, W);
       // halo / atmosfera
       var halo = ctx.createRadialGradient(c, c, R * 0.92, c, c, R * 1.22);
-      halo.addColorStop(0, 'rgba(139,92,246,.34)'); halo.addColorStop(1, 'rgba(139,92,246,0)');
+      halo.addColorStop(0, 'rgba(123,123,123,.34)'); halo.addColorStop(1, 'rgba(123,123,123,0)');
       ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(c, c, R * 1.22, 0, 7); ctx.fill();
       // esfera com luz vinda de cima à esquerda
       var body = ctx.createRadialGradient(c - R * .38, c - R * .42, R * .08, c, c, R);
-      body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#f1ecff'); body.addColorStop(1, '#d8ccfb');
+      body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#efefef'); body.addColorStop(1, '#d2d2d2');
       ctx.fillStyle = body; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       // pontos dos continentes
       if (landDots) {
@@ -283,13 +283,13 @@
           var p = project(landDots[i], landDots[i + 1]);
           if (p.z <= 0) continue;
           var a = .25 + .75 * p.z, s = R * .0105 * (.55 + .45 * p.z);
-          ctx.fillStyle = 'rgba(' + Math.round(91 + 40 * (1 - p.z)) + ',33,182,' + a.toFixed(3) + ')';
+          var gv = Math.round(64 + 46 * (1 - p.z)); ctx.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',' + a.toFixed(3) + ')';
           ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
         }
       }
       // borda e brilho
       var rim = ctx.createRadialGradient(c, c, R * .78, c, c, R);
-      rim.addColorStop(0, 'rgba(76,29,149,0)'); rim.addColorStop(1, 'rgba(76,29,149,.22)');
+      rim.addColorStop(0, 'rgba(60,60,60,0)'); rim.addColorStop(1, 'rgba(60,60,60,.22)');
       ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       var shine = ctx.createRadialGradient(c - R * .45, c - R * .5, 0, c - R * .45, c - R * .5, R * .55);
       shine.addColorStop(0, 'rgba(255,255,255,.55)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
