@@ -67,8 +67,8 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
     <div class="nav-actions">
       ${themePicker}
       ${user ? html`<a class="btn btn-cta btn-sm" href="/app">Abrir painel</a>`
-        : staticSite ? html`<a class="btn btn-cta btn-sm" href="${ctaHref}">Começar agora</a>`
-        : html`<a class="btn btn-glass btn-sm liquid-glass" href="/entrar">Entrar</a><a class="btn btn-cta btn-sm" href="${ctaHref}">Começar agora</a>`}
+        : staticSite ? html`<a class="btn btn-cta btn-sm" href="${ctaHref}">Começar<span class="cta-more"> agora</span></a>`
+        : html`<a class="btn btn-glass btn-sm liquid-glass" href="/entrar">Entrar</a><a class="btn btn-cta btn-sm" href="${ctaHref}">Começar<span class="cta-more"> agora</span></a>`}
     </div>
   </div>
 </header>
