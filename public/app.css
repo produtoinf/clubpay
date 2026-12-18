@@ -735,7 +735,7 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
   .globe-pin img { width: 26px; height: 26px; border-width: 2px; }
   .flag-strip img { width: 26px; height: 26px; }
 }
-@media (max-width: 560px) { .globe-chip { font-size: .66rem; letter-spacing: .1em; white-space: nowrap; } }
+@media (max-width: 560px) { .globe-chip { max-width: 100%; font: 700 .8rem/1.2 var(--font-display); letter-spacing: 0; text-transform: none; padding: 7px 14px; white-space: nowrap; } .globe-chip span { flex: none; } }
 
 /* Cartões que surgem conforme a rolagem (passos e recursos): --p vai de 0 a 1 pelo app.js */
 .js .scroll-card { --e: var(--p, 0); opacity: var(--e); transform-origin: 50% 100%; will-change: transform, opacity;
@@ -750,3 +750,4 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
   .js .scroll-card, .js .scroll-card .step-n, .js .scroll-card h3, .js .scroll-card p { opacity: 1; transform: none; }
 }
 .globe { isolation: isolate; z-index: 0; }
+@media (max-width: 319px) { .globe-chip { white-space: normal; text-align: center; } }
