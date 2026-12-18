@@ -1432,3 +1432,15 @@ html:not([data-theme="dark"]) .theme-menu.liquid-glass button svg { color: #6e6e
 html:not([data-theme="dark"]) .theme-menu.liquid-glass button:hover { background: rgba(0, 0, 0, .05); }
 html:not([data-theme="dark"]) .theme-menu.liquid-glass button[aria-checked="true"],
 html:not([data-theme="dark"]) .theme-menu.liquid-glass button[aria-checked="true"] svg { color: var(--brand); }
+
+/* ---------- Barra superior no celular: cabe sem rolagem lateral ---------- */
+@media (max-width: 560px) {
+  .site-header .container.nav { gap: 8px; width: calc(100% - 28px); }
+  .brand-word .brand-name, .js .landing .site-header.on-dark .brand-word .brand-name { font-size: 1.22rem; }
+  .nav-actions { gap: 6px; }
+  .nav-actions .btn-sm { padding: .5em .85em; font-size: .82rem; }
+  .theme-btn.liquid-glass, .js .landing .site-header.on-dark .theme-btn.liquid-glass,
+  html[data-theme="dark"] body:not(.customer):not(.customer-app) .theme-btn.liquid-glass { width: 36px; height: 36px; }
+  .theme-btn.liquid-glass svg { width: 17px; height: 17px; }
+}
+@media (max-width: 400px) { .cta-more { display: none; } }
