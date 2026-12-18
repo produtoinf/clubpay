@@ -13,13 +13,45 @@ const COUNTRIES = [
   ['ma', 'Marrocos', 31.8, -6.5], ['za', 'África do Sul', -29, 24.5], ['ae', 'Emirados Árabes', 24, 54.3], ['in', 'Índia', 22, 79],
   ['cn', 'China', 35, 104], ['kr', 'Coreia do Sul', 36.5, 127.9], ['jp', 'Japão', 36.2, 138.3], ['au', 'Austrália', -25, 134],
 ];
-/** Cartões fictícios da ilustração do topo (lojas inventadas). */
+/** Cartões fictícios da ilustração do topo (lojas inventadas). `stamps` = cartela de selos; `points` = barra de pontos. */
 const WALLET_CARDS = [
-  { name: 'Café Aurora', icon: '☕', label: 'Selos', value: '6/10', bg: '#5c2d0e', fg: '#fff' },
-  { name: 'Padaria Sol', icon: '🥐', label: 'Pontos', value: '340', bg: '#f2b33d', fg: '#2a1a05' },
-  { name: 'Barbearia Navalha', icon: '💈', label: 'Cortes', value: '3/5', bg: '#1f2733', fg: '#fff' },
-  { name: 'Açaí da Praia', icon: '🍇', label: 'Selos', value: '4/8', bg: '#6b2fb8', fg: '#fff' },
+  { name: 'Café Aurora', icon: '☕', bg: '#5b2c0f', bg2: '#8a4a1f', fg: '#fff', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA' },
+  { name: 'Padaria Sol', icon: '🥐', bg: '#f0a92b', bg2: '#f7c75c', fg: '#2a1a05', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
+  { name: 'Barbearia Navalha', icon: '💈', bg: '#1b222c', bg2: '#38475a', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
+  { name: 'Açaí da Praia', icon: '🍇', bg: '#5b21b6', bg2: '#8b5cf6', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
+  { name: 'Pizzaria Forno', icon: '🍕', bg: '#d4501a', bg2: '#f59a4c', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
 ];
+const STRIP = ['es', 'mx', 'us', 'ar', 'it', 'br'];
+/** QR Code de verdade (SVG) para a ilustração; o conteúdo é só um código de demonstração. */
+function qrSvg(text) {
+  const q = require('qrcode').create(text, { errorCorrectionLevel: 'L' });
+  const n = q.modules.size;
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.modules.get(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return html`<svg viewBox="-1 -1 ${n + 2} ${n + 2}" aria-hidden="true" shape-rendering="crispEdges"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+}
+const SIGNAL = html`<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>`;
+const WIFI = html`<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M8 11.6l2.4-2.9a3.6 3.6 0 00-4.8 0z"/><path d="M8 5.4a6.7 6.7 0 014.4 1.6l1.4-1.7A9 9 0 008 3.1a9 9 0 00-5.8 2.2l1.4 1.7A6.7 6.7 0 018 5.4z"/><path d="M8 0a12.3 12.3 0 017.9 2.9L14.5 4.6A10.1 10.1 0 008 2.2a10.1 10.1 0 00-6.5 2.4L.1 2.9A12.3 12.3 0 018 0z"/></svg>`;
+const BATTERY = html`<svg viewBox="0 0 27 13" width="27" height="13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4a2 2 0 000-4z" opacity=".45"/></svg>`;
+function walletCard(c, i, open) {
+  const [n, total] = c.stamps || c.points;
+  const body = c.stamps
+    ? html`<span class="hw-stamps" style="--cols:${total > 5 ? Math.ceil(total / 2) : total}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
+    : html`<span class="hw-points"><span class="hw-bar"><i style="width:${Math.round((n / total) * 100)}%"></i></span><span class="hw-points-txt">${n} de ${total} pontos</span></span>`;
+  const left = total - n;
+  return html`<button type="button" class="hw-card${open ? ' is-open' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
+    aria-label="${`Cartão ${c.name}: ${c.stamps ? `${n} de ${total} ${c.label.toLowerCase()}` : `${n} de ${total} pontos`}. Prêmio: ${c.reward}.`}" style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg}">
+    <span class="hw-card-head"><span class="hw-logo">${c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span></span>
+    <span class="hw-card-body">
+      ${body}
+      <span class="hw-card-foot">
+        <span><small>Cliente</small>${c.holder}</span>
+        <span><small>Faltam ${left} para</small>${c.reward}</span>
+        <span class="hw-qr">${qrSvg(`CP:DEMO${i}${c.name.length}`)}</span>
+      </span>
+    </span>
+  </button>`;
+}
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
 
@@ -53,24 +85,25 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
       <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
       <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
     </div>
+    <a class="flag-strip" href="#mundo" aria-label="Ver o mapa de países">
+      ${STRIP.map((c, i) => html`<img src="${base}flags/${c}.svg" alt="" width="30" height="30" style="--i:${i}">`)}
+    </a>
   </div>
   <div class="hw-stage">
-    <div class="hw-phone" role="img" aria-label="Ilustração: celular com a carteira digital aberta e cinco cartões fidelidade de lojas diferentes empilhados; na frente, o cartão da Pizzaria Forno com 8 de 10 selos.">
+    <div class="hw-device" data-wallet>
+      <span class="hw-key hw-key-action" aria-hidden="true"></span><span class="hw-key hw-key-up" aria-hidden="true"></span>
+      <span class="hw-key hw-key-down" aria-hidden="true"></span><span class="hw-key hw-key-power" aria-hidden="true"></span>
       <div class="hw-screen">
-        <div class="hw-status"><span>9:41</span><span class="hw-notch"></span><span class="hw-bars"></span></div>
-        <div class="hw-top"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
-        <div class="hw-cards">
-          ${WALLET_CARDS.map((c, i) => html`<div class="hw-card" style="--bg:${c.bg};--fg:${c.fg};--i:${i}">
-            <div class="hw-card-head"><span class="hw-logo">${c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.value}</span></div>
-          </div>`)}
-          <div class="hw-card hw-front" style="--i:${WALLET_CARDS.length}">
-            <div class="hw-card-head"><span class="hw-logo">🍕</span><b>Pizzaria Forno</b><span class="hw-val"><small>Selos</small>8/10</span></div>
-            <div class="hw-stamps">${Array.from({ length: 10 }, (_, i) => html`<span class="${i < 8 ? 'on' : ''}">${i < 8 ? '★' : ''}</span>`)}</div>
-            <div class="hw-card-foot"><span><small>Faltam 2 para</small>Uma pizza grátis</span><span class="hw-qr" aria-hidden="true"></span></div>
-          </div>
+        <span class="hw-island" aria-hidden="true"><i></i></span>
+        <div class="hw-status" aria-hidden="true"><span class="hw-time">9:41</span><span class="hw-sys">${SIGNAL}${WIFI}${BATTERY}</span></div>
+        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
+        <p class="sr-only">Demonstração: carteira digital com cinco cartões fidelidade. Toque num cartão para trazê-lo para a frente.</p>
+        <div class="hw-cards" data-wallet-cards>
+          ${WALLET_CARDS.map((c, i) => walletCard(c, i, i === WALLET_CARDS.length - 1))}
         </div>
       </div>
     </div>
+    <p class="hw-hint" aria-hidden="true">Toque num cartão</p>
   </div>
 </section>
 
