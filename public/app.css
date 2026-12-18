@@ -1463,3 +1463,15 @@ html:not([data-theme="dark"]) .site-header:not(.on-dark), html:not([data-theme="
 .btn-glass.liquid-glass:hover { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .24); }
 @media (max-width: 560px) { .brand-word .logo-mark { width: 34px; height: 25px; } .brand-word { gap: 7px; } }
 @media (max-width: 370px) { .brand-word .logo-mark { display: none; } }
+
+/* ---------- Barra superior minimalista: só o logo à esquerda e um aviso à direita ---------- */
+.site-header .container.nav { display: flex; justify-content: space-between; }
+.nav-live { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; font-weight: 500;
+  color: rgba(245, 245, 247, .86); text-decoration: none; white-space: nowrap; }
+.nav-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 10px var(--brand); flex: none; }
+a.nav-live:hover { color: #fff; }
+html:not([data-theme="dark"]) .site-header:not(.on-dark) .nav-live { color: var(--ink); }
+.footer-links { margin-top: 12px; }
+.footer-links a { color: var(--brand); font-weight: 600; text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
+@media (max-width: 400px) { .nav-live { font-size: 13px; gap: 7px; } }

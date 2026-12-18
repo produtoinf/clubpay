@@ -52,29 +52,20 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   const home = staticSite ? './' : '/';
   const base = assetBase || (staticSite ? './static/' : '/static/');
   const logo = brandFor(base);
-  const sec = (id) => (staticSite ? `./#${id}` : `/#${id}`);
   return html`${head(title, { bodyClass, assetBase: base })}
 <header class="site-header">
   <div class="container nav">
     <a href="${home}" aria-label="ClubPay — página inicial">${navBrand(base)}</a>
-    <nav aria-label="Principal" class="nav-links liquid-glass">
-      <a href="${sec('como-funciona')}">Como funciona</a>
-      <a href="${sec('recursos')}">Recursos</a>
-      <a href="${sec('carteiras')}">Carteiras</a>
-      <a href="${sec('seguranca')}">Segurança</a>
-    </nav>
-    <div class="nav-actions">
-      ${themePicker}
-      ${user ? html`<a class="btn btn-cta btn-sm" href="/app">Abrir painel</a>`
-        : staticSite ? html`<a class="btn btn-cta btn-sm" href="${ctaHref}">Começar<span class="cta-more"> agora</span></a>`
-        : html`<a class="btn btn-glass btn-sm liquid-glass" href="/entrar">Entrar</a><a class="btn btn-cta btn-sm" href="${ctaHref}">Começar<span class="cta-more"> agora</span></a>`}
-    </div>
+    ${user
+      ? html`<a class="nav-live" href="/app"><i aria-hidden="true"></i>Abrir painel</a>`
+      : html`<p class="nav-live"><i aria-hidden="true"></i>3 dias grátis para testar</p>`}
   </div>
 </header>
 <main id="conteudo">${body}</main>
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div>${logo}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p></div>
+    <div>${logo}<p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
+      ${staticSite ? '' : html`<p class="small footer-links"><a href="/entrar">Entrar na minha conta</a> · <a href="${ctaHref}">Criar conta</a></p>`}</div>
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
   </div>
