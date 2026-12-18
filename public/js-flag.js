@@ -10,7 +10,7 @@
     var dark = pref === 'escuro' || (pref === 'auto' && mq && mq.matches);
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0e0b09' : '#5c2d0e');
+    if (meta) meta.setAttribute('content', dark ? '#141416' : '#5c2d0e');
   };
   apply(read());
   if (mq) {

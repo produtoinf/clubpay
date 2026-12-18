@@ -17,6 +17,8 @@ const asset = (name, base = '/static/') => {
 /** Logotipo: símbolo (public/logo-mark.svg) + nome. `base` é o caminho dos arquivos estáticos. */
 const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 const brand = brandFor();
+/** Logotipo só tipográfico (barra superior do site). */
+const wordmark = html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
@@ -51,24 +53,22 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   const base = assetBase || (staticSite ? './static/' : '/static/');
   const logo = brandFor(base);
   const sec = (id) => (staticSite ? `./#${id}` : `/#${id}`);
-  const builderHref = staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao';
   return html`${head(title, { bodyClass, assetBase: base })}
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="container nav">
-    <a href="${home}" aria-label="ClubPay — página inicial">${logo}</a>
-    <nav aria-label="Principal" class="nav-links">
+    <a href="${home}" aria-label="ClubPay — página inicial">${wordmark}</a>
+    <nav aria-label="Principal" class="nav-links liquid-glass">
       <a href="${sec('como-funciona')}">Como funciona</a>
       <a href="${sec('recursos')}">Recursos</a>
       <a href="${sec('carteiras')}">Carteiras</a>
       <a href="${sec('seguranca')}">Segurança</a>
-      <a class="nav-create${current === 'builder' ? ' is-current' : ''}" href="${builderHref}"${current === 'builder' ? html` aria-current="page"` : ''}>Crie seu cartão</a>
     </nav>
     <div class="nav-actions">
       ${themePicker}
-      ${user ? html`<a class="btn btn-primary btn-sm" href="/app">Abrir painel</a>`
-        : staticSite ? html`<a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`
-        : html`<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a><a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`}
+      ${user ? html`<a class="btn btn-gold btn-sm" href="/app">Abrir painel</a>`
+        : staticSite ? html`<a class="btn btn-gold btn-sm" href="${ctaHref}">Começar agora</a>`
+        : html`<a class="btn btn-glass btn-sm liquid-glass" href="/entrar">Entrar</a><a class="btn btn-gold btn-sm" href="${ctaHref}">Começar agora</a>`}
     </div>
   </div>
 </header>
@@ -86,11 +86,11 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 /** Engrenagem de aparência (claro, escuro, automático). Só aparece com JavaScript, que a controla. */
 const svg = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const themePicker = html`<div class="theme-pick" data-theme-pick hidden>
-  <button class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tema-menu" data-theme-btn title="Aparência">
+  <button class="theme-btn liquid-glass glass-gear" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tema-menu" data-theme-btn title="Aparência">
     ${svg('M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z')}
     <span class="sr-only">Aparência do site</span>
   </button>
-  <div class="theme-menu" id="tema-menu" role="menu" aria-label="Aparência" hidden>
+  <div class="theme-menu liquid-glass" id="tema-menu" role="menu" aria-label="Aparência" hidden>
     <p class="theme-menu-title" aria-hidden="true">Aparência</p>
     <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="claro">${svg('M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4')}<span>Claro</span></button>
     <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="escuro">${svg('M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z')}<span>Escuro</span></button>
