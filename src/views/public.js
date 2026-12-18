@@ -1,7 +1,7 @@
 'use strict';
 const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
-const { csrfField, passCard, appMockup } = require('./components');
+const { csrfField, passCard } = require('./components');
 
 /** Países com bandeira no globo: [código ISO, nome, latitude, longitude]. */
 const COUNTRIES = [
@@ -13,7 +13,13 @@ const COUNTRIES = [
   ['ma', 'Marrocos', 31.8, -6.5], ['za', 'África do Sul', -29, 24.5], ['ae', 'Emirados Árabes', 24, 54.3], ['in', 'Índia', 22, 79],
   ['cn', 'China', 35, 104], ['kr', 'Coreia do Sul', 36.5, 127.9], ['jp', 'Japão', 36.2, 138.3], ['au', 'Austrália', -25, 134],
 ];
-const STRIP = ['es', 'mx', 'us', 'ar', 'it', 'br'];
+/** Cartões fictícios da ilustração do topo (lojas inventadas). */
+const WALLET_CARDS = [
+  { name: 'Café Aurora', icon: '☕', label: 'Selos', value: '6/10', bg: '#5c2d0e', fg: '#fff' },
+  { name: 'Padaria Sol', icon: '🥐', label: 'Pontos', value: '340', bg: '#f2b33d', fg: '#2a1a05' },
+  { name: 'Barbearia Navalha', icon: '💈', label: 'Cortes', value: '3/5', bg: '#1f2733', fg: '#fff' },
+  { name: 'Açaí da Praia', icon: '🍇', label: 'Selos', value: '4/8', bg: '#6b2fb8', fg: '#fff' },
+];
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
 
@@ -25,7 +31,6 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   const cta = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : '#em-breve') : '/cadastro';
   const base = assetBase || (staticSite ? './static/' : '/static/');
   const pass = (p) => passCard({ ...demo, ...p });
-  const check = html`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   const features = [
     ['Programa com a sua marca', 'Nome, logotipo, cores, regras de pontuação e recompensas configuráveis em minutos.'],
@@ -39,30 +44,32 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   ];
 
   return publicPage(null, html`
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-bg" aria-hidden="true"><span class="hero-grid-lines"></span><span class="hero-glow g1"></span><span class="hero-glow g2"></span></div>
-  <div class="container hero-stack">
-    <div class="hero-copy hero-center">
-      <p class="hero-badge reveal"><span class="dot" aria-hidden="true"></span>Cartões para Apple Wallet e Google Wallet</p>
-      <h1 id="hero-title" class="reveal">Cadastre-se no <span class="grad">ClubPay</span></h1>
-      <p class="lead reveal">Crie seu programa de fidelidade digital e facilite a vida dos seus clientes.</p>
-      <div class="hero-cta reveal">
-        <a class="btn btn-primary btn-lg" href="${cta}">Começar agora <span aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
-      </div>
-      <ul class="hero-points reveal" aria-label="Destaques">
-        <li>${check}Sem aplicativo para o cliente instalar</li>
-        <li>${check}Pontos e recompensas atualizados na hora</li>
-        <li>${check}Painel completo para sua equipe</li>
-      </ul>
-      <a class="flag-strip reveal" href="#mundo" aria-label="Ver o mapa de países">
-        ${STRIP.map((c, i) => html`<img src="${base}flags/${c}.svg" alt="" width="30" height="30" style="--i:${i}">`)}
-      </a>
+<section class="hw" aria-labelledby="hero-title">
+  <div class="container hw-copy">
+    <p class="hw-eyebrow">Cartão fidelidade digital</p>
+    <h1 id="hero-title">Seus clientes, sempre de volta.</h1>
+    <p class="hw-lead">Cartões de selos e pontos direto na Apple Wallet e na Google Wallet. Sem papel e sem aplicativo para instalar.</p>
+    <div class="hw-cta">
+      <a class="btn btn-primary btn-lg" href="${cta}">Começar agora</a>
+      <a class="btn btn-ghost btn-lg" href="${staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao'}">Crie seu cartão</a>
     </div>
-    <div class="hero-visual reveal">
-      ${appMockup({ logoSrc: `${base}logo-mark.svg` })}
-      <div class="float-chip chip-a" aria-hidden="true"><span class="chip-ico">★</span><span><b>+1 selo</b><small>Compra registrada no caixa</small></span></div>
-      <div class="float-chip chip-b" aria-hidden="true"><span class="chip-ico ok">✓</span><span><b>Cartão na carteira</b><small>Apple Wallet · Google Wallet</small></span></div>
+  </div>
+  <div class="hw-stage">
+    <div class="hw-phone" role="img" aria-label="Ilustração: celular com a carteira digital aberta e cinco cartões fidelidade de lojas diferentes empilhados; na frente, o cartão da Pizzaria Forno com 8 de 10 selos.">
+      <div class="hw-screen">
+        <div class="hw-status"><span>9:41</span><span class="hw-notch"></span><span class="hw-bars"></span></div>
+        <div class="hw-top"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
+        <div class="hw-cards">
+          ${WALLET_CARDS.map((c, i) => html`<div class="hw-card" style="--bg:${c.bg};--fg:${c.fg};--i:${i}">
+            <div class="hw-card-head"><span class="hw-logo">${c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.value}</span></div>
+          </div>`)}
+          <div class="hw-card hw-front" style="--i:${WALLET_CARDS.length}">
+            <div class="hw-card-head"><span class="hw-logo">🍕</span><b>Pizzaria Forno</b><span class="hw-val"><small>Selos</small>8/10</span></div>
+            <div class="hw-stamps">${Array.from({ length: 10 }, (_, i) => html`<span class="${i < 8 ? 'on' : ''}">${i < 8 ? '★' : ''}</span>`)}</div>
+            <div class="hw-card-foot"><span><small>Faltam 2 para</small>Uma pizza grátis</span><span class="hw-qr" aria-hidden="true"></span></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
