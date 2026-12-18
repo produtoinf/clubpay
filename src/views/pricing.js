@@ -15,13 +15,15 @@ const money = (cents) => fmtMoney(cents).replace(/\s/g, ' ');
  */
 function pricingTable({ cycle = 'mensal', cta, current = '', cycleHref = (c) => `?ciclo=${c}` }) {
   const plans = billing.PLAN_IDS.map((id) => billing.PLANS[id]);
+  // Plano destacado de início: o atual (se houver) ou o recomendado. Dá para escolher outro clicando no cartão.
+  const selected = current || (plans.find((p) => p.featured) || plans[0]).id;
   const seg = (c, label, extra = '') => html`<a class="cycle-opt" href="${cycleHref(c)}" data-set-cycle="${c}" aria-pressed="${cycle === c ? 'true' : 'false'}">${label}${extra}</a>`;
   return html`<div class="pricing" data-pricing data-cycle="${cycle}">
   <div class="cycle-switch" role="group" aria-label="Forma de cobrança">
     ${seg('mensal', 'Mensal')}${seg('anual', 'Anual', html` <span class="cycle-save">2 meses grátis</span>`)}
   </div>
   <div class="plans">
-    ${plans.map((p) => html`<article class="plan${p.featured ? ' is-featured' : ''}${current === p.id ? ' is-current' : ''}">
+    ${plans.map((p) => html`<article class="plan${p.featured ? ' is-featured' : ''}${current === p.id ? ' is-current' : ''}${selected === p.id ? ' is-selected' : ''}" data-plan="${p.id}">
       ${p.featured ? html`<span class="plan-flag">Recomendado</span>` : ''}
       <header><h3>${p.name}</h3><p>${p.tagline}</p></header>
       <div class="plan-price only-mensal"><strong>${money(p.monthly)}</strong><span>/mês</span></div>

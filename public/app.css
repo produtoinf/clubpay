@@ -993,9 +993,6 @@ html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-summary { bo
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-bg[aria-pressed="true"] { border-color: var(--surface); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-error { color: #f87171; }
-html[data-theme="dark"] body:not(.customer):not(.customer-app) .cycle-switch, html[data-theme="dark"] body:not(.customer):not(.customer-app) .pm { background: var(--surface); }
-html[data-theme="dark"] body:not(.customer):not(.customer-app) .plan { background: var(--surface); }
-html[data-theme="dark"] body:not(.customer):not(.customer-app) .plan.is-featured { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, var(--brand), var(--violet)) border-box; }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .billing-expired { border-color: rgba(251,191,36,.35); background: linear-gradient(135deg, var(--warn-bg), var(--surface)); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .billing-banner { border-color: #4a2f1d; }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .billing-banner.is-warn { border-color: rgba(251,191,36,.35); }
@@ -1453,3 +1450,63 @@ html:not([data-theme="dark"]) .site-header:not(.on-dark) .nav-live { color: var(
 body.landing { --font-geist: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font: var(--font-geist); --font-display: var(--font-geist); --font-sf: var(--font-geist); font-family: var(--font-geist); }
 body.landing .hw-screen { --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif; }
+
+/* ---------- Escolha de plano: cartões escuros, botões de vidro e luz girando em volta do plano selecionado ---------- */
+@property --plan-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pricing[data-pricing] { position: relative; padding: clamp(22px, 3.5vw, 40px); border-radius: 26px; color: #f5f5f7; isolation: isolate;
+  background: radial-gradient(70% 60% at 50% 0%, rgba(240,117,29,.10), transparent 70%), #0c0c0e; border: 1px solid rgba(255,255,255,.06); }
+.pricing[data-pricing] .cycle-switch { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.pricing[data-pricing] .cycle-opt { color: #8e8e93; font-weight: 500; }
+.pricing[data-pricing] .cycle-opt:hover { color: #f5f5f7; }
+.pricing[data-pricing] .cycle-opt[aria-pressed="true"] { color: #fff; background: rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 14px -6px rgba(0,0,0,.6); }
+.pricing[data-pricing] .cycle-save { background: rgba(240,117,29,.16); color: #ffb37a; }
+.pricing[data-pricing] .cycle-opt[aria-pressed="true"] .cycle-save { background: rgba(240,117,29,.24); color: #ffd2ad; }
+.pricing[data-pricing] .plans { gap: 18px; }
+.pricing[data-pricing] .plan { cursor: pointer; border-radius: 20px; padding: 26px 22px 22px; color: #f5f5f7; box-shadow: none; outline: none;
+  background: linear-gradient(180deg, #19191c, #111113); border: 1px solid rgba(255,255,255,.08); transition: border-color .3s, transform .3s var(--ease), box-shadow .3s; }
+.pricing[data-pricing] .plan:hover { transform: none; border-color: rgba(255,255,255,.16); }
+.pricing[data-pricing] .plan.is-selected { border-color: rgba(255,255,255,.16);
+  background: radial-gradient(90% 50% at 50% 0%, rgba(255,255,255,.06), transparent 70%), linear-gradient(180deg, #1d1d21, #131315);
+  box-shadow: 0 30px 60px -30px rgba(240,117,29,.35); }
+/* a luz: um anel com gradiente cônico que gira, recortado só na borda do cartão */
+.pricing[data-pricing] .plan::before, .pricing[data-pricing] .plan::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .45s; }
+.pricing[data-pricing] .plan::before { padding: 1.5px;
+  background: conic-gradient(from var(--plan-ang), transparent 0deg 250deg, rgba(240,117,29,.15) 280deg, #f0751d 320deg, #ffe0c2 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.pricing[data-pricing] .plan::after { z-index: -1; inset: -2px; filter: blur(14px);
+  background: conic-gradient(from var(--plan-ang), transparent 0deg 270deg, rgba(240,117,29,.55) 325deg, rgba(255,200,150,.4) 345deg, transparent 360deg); }
+.pricing[data-pricing] .plan.is-selected::before { opacity: 1; animation: plan-orbit 4.2s linear infinite; }
+.pricing[data-pricing] .plan.is-selected::after { opacity: .55; animation: plan-orbit 4.2s linear infinite; }
+@keyframes plan-orbit { to { --plan-ang: 360deg; } }
+.pricing[data-pricing] .plan-flag { top: 24px; left: auto; right: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; letter-spacing: 0;
+  font-size: .76rem; font-weight: 600; color: #ffb37a; background: rgba(240,117,29,.10); border: 1px solid rgba(240,117,29,.5); }
+.pricing[data-pricing] .plan-flag::before { content: "✦"; font-size: .7rem; color: #f0751d; }
+.pricing[data-pricing] .plan.is-featured header { padding-right: 118px; }
+.pricing[data-pricing] .plan header h3 { color: #fff; font-weight: 600; letter-spacing: -.01em; }
+.pricing[data-pricing] .plan header p, .pricing[data-pricing] .plan-note, .pricing[data-pricing] .plan-price span { color: #8e8e93; }
+.pricing[data-pricing] .plan-price strong { color: #fff; font-weight: 700; letter-spacing: -.03em; }
+.pricing[data-pricing] .plan-feats { border-top-color: rgba(255,255,255,.08); }
+.pricing[data-pricing] .plan-feats li { color: #d1d1d6; font-size: .93rem; }
+.pricing[data-pricing] .plan-feats li::before { background: rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23d1d1d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.pricing[data-pricing] .plan.is-selected .plan-feats li::before { background-color: rgba(240,117,29,.14); box-shadow: inset 0 0 0 1px rgba(240,117,29,.45); }
+.pricing[data-pricing] .plan-cta .btn { border-radius: 999px; min-height: 46px; font-weight: 600; color: #f5f5f7; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); transition: background .3s, border-color .3s, box-shadow .3s; }
+.pricing[data-pricing] .plan-cta .btn:hover:not([disabled]) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.24); }
+.pricing[data-pricing] .plan.is-selected .plan-cta .btn { background: linear-gradient(180deg, #2b211b, #1a1512); border-color: rgba(240,117,29,.6);
+  box-shadow: inset 0 1px 0 rgba(255,210,170,.18), 0 0 22px -6px rgba(240,117,29,.65); }
+.pricing[data-pricing] .plan-cta .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pricing[data-pricing] .plan-cta .btn[disabled] { opacity: .5; }
+.pricing[data-pricing] .plan-cta .small { color: #8e8e93; }
+.pricing[data-pricing] .plan.is-current { outline: 0; }
+.pricing[data-pricing] .plans-foot { color: #8e8e93; }
+.pricing[data-pricing] .plans-foot strong { color: #d1d1d6; }
+.pricing[data-pricing] .pm { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #e5e5ea; }
+@media (max-width: 900px) { .pricing[data-pricing] .plan.is-featured { order: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pricing[data-pricing] .plan.is-selected::before, .pricing[data-pricing] .plan.is-selected::after { animation: none; }
+}
