@@ -40,6 +40,8 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
   const base = assetBase || (staticSite ? './static/' : '/static/');
   const clientPage = staticSite ? './pagina-do-cliente.html' : '/pagina-do-cliente';
   const signup = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : './#em-breve') : '/cadastro';
+  // Página estática sem servidor publicado: não existe cadastro para onde ir. O botão não sai da página.
+  const soon = staticSite && !appUrl && !user;
 
   return publicPage('Crie seu cartão', html`
 <section class="bld" data-builder data-types="${JSON.stringify(TYPES)}" data-signup="${signup}" data-steps="${STEPS}" aria-labelledby="bld-title">
@@ -142,9 +144,15 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
               <span><b>Veja a página dos seus clientes</b><small>Onde eles se cadastram e recebem o cartão no celular e por e-mail.</small></span>
               <span class="bld-client-go" aria-hidden="true">→</span></a>
             <div class="bld-final">
-              <a class="btn btn-primary btn-lg" href="${signup}" data-finish>Criar minha conta ${arrow}</a>
+              ${soon
+    ? html`<button type="button" class="btn btn-primary btn-lg" data-soon aria-expanded="false" aria-controls="bld-soon">Criar minha conta ${arrow}</button>`
+    : html`<a class="btn btn-primary btn-lg" href="${signup}" data-finish>Criar minha conta ${arrow}</a>`}
               <button type="button" class="btn btn-ghost btn-lg" data-restart>Recomeçar</button>
             </div>
+            ${soon ? html`<div class="bld-soon" id="bld-soon" data-soon-note role="status" hidden>
+              <b>O cadastro ainda não abriu.</b>
+              <span>Seu cartão ficou salvo neste navegador. Quando o cadastro abrir, volte a esta página e clique em <em>Criar minha conta</em>: tudo o que você montou continua aqui.</span>
+            </div>` : ''}
             <p class="muted small">Seu modelo fica salvo neste navegador para você continuar depois.</p>`)}
         </form>
 
