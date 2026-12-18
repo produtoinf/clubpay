@@ -4,10 +4,6 @@
   src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2-variations"), url("fonts/plus-jakarta-sans-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face { /* Geist — SIL Open Font License 1.1 (fonts/Geist-OFL.txt); usada na página inicial */
-  font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 100 900;
-  src: url("fonts/geist-variable.woff2") format("woff2-variations"), url("fonts/geist-variable.woff2") format("woff2");
-}
 @font-face {
   font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
   src: url("fonts/inter-latin.woff2") format("woff2-variations"), url("fonts/inter-latin.woff2") format("woff2");
@@ -1446,9 +1442,13 @@ html:not([data-theme="dark"]) .site-header:not(.on-dark) .nav-live { color: var(
 .footer-links a:hover { text-decoration: underline; }
 @media (max-width: 400px) { .nav-live { font-size: 13px; gap: 7px; } }
 
-/* ---------- Página inicial com a fonte Geist (a tela do iPhone continua com a fonte do sistema da Apple) ---------- */
-body.landing { --font-geist: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font: var(--font-geist); --font-display: var(--font-geist); --font-sf: var(--font-geist); font-family: var(--font-geist); }
+/* ---------- Tipografia: tudo em Inter. Textos grandes (títulos) em Inter Bold 700; textos menores em Inter Regular 400.
+   A tela do iPhone da ilustração continua com a fonte do sistema da Apple. ---------- */
+:root, body.landing { --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: var(--font-inter); --font-display: var(--font-inter); --font-sf: var(--font-inter); }
+body { font-family: var(--font-inter); font-weight: 400; }
+h1, h2, h3, h4 { font-family: var(--font-inter) !important; font-weight: 700 !important; }
+.plan-price strong, .cx-points strong, .jn-intro h1, .hw-eyebrow { font-weight: 700 !important; }
 body.landing .hw-screen { --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif; }
 
 /* ---------- Escolha de plano: cartões escuros, botões de vidro e luz girando em volta do plano selecionado ---------- */
