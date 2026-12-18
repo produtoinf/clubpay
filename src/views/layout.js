@@ -18,7 +18,7 @@ const asset = (name, base = '/static/') => {
 const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
 const brand = brandFor();
 /** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
-const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club <span>Pay</span></span></span>`;
+const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
   return html`<!DOCTYPE html>
