@@ -23,6 +23,49 @@
   }
   window.__clubpayReady = true;
 
+  // ---------- Engrenagem de aparência (claro / escuro / automático) ----------
+  var themeApi = window.__clubpayTheme;
+  $$('[data-theme-pick]').forEach(function (pick) {
+    if (!themeApi) return;
+    var btn = pick.querySelector('[data-theme-btn]');
+    var menu = pick.querySelector('[role="menu"]');
+    var items = $$('[data-theme-set]', pick);
+    pick.hidden = false;
+    var mark = function () {
+      var cur = themeApi.get();
+      items.forEach(function (it) { it.setAttribute('aria-checked', it.getAttribute('data-theme-set') === cur ? 'true' : 'false'); });
+    };
+    var close = function (focusBtn) {
+      if (menu.hidden) return;
+      menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      if (focusBtn) btn.focus();
+    };
+    var open = function () {
+      mark(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      var sel = items.filter(function (i) { return i.getAttribute('aria-checked') === 'true'; })[0] || items[0];
+      sel.focus();
+    };
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) open(); else close(false); });
+    items.forEach(function (it, i) {
+      it.addEventListener('click', function () {
+        var root = document.documentElement;
+        if (!reduceMotion) { root.classList.add('theme-anim'); setTimeout(function () { root.classList.toggle('theme-anim', false); }, 350); }
+        themeApi.set(it.getAttribute('data-theme-set'));
+        try { document.dispatchEvent(new CustomEvent('clubpay:theme')); } catch (err) { /* navegador antigo */ }
+        mark(); close(true);
+      });
+      it.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+        }
+      });
+    });
+    document.addEventListener('click', function (e) { if (!pick.contains(e.target)) close(false); });
+    pick.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
+    pick.addEventListener('focusout', function (e) { if (e.relatedTarget && !pick.contains(e.relatedTarget)) close(false); });
+  });
+
   // ---------- Planos: alternância mensal/anual sem recarregar ----------
   $$('[data-pricing]').forEach(function (box) {
     $$('[data-set-cycle]', box).forEach(function (opt) {
@@ -287,8 +330,10 @@
       halo.addColorStop(0, 'rgba(237,102,13,.34)'); halo.addColorStop(1, 'rgba(237,102,13,0)');
       ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(c, c, R * 1.22, 0, 7); ctx.fill();
       // esfera com luz vinda de cima à esquerda
+      var darkGlobe = document.documentElement.getAttribute('data-theme') === 'dark';
       var body = ctx.createRadialGradient(c - R * .38, c - R * .42, R * .08, c, c, R);
-      body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#feefe6'); body.addColorStop(1, '#fad4ba');
+      if (darkGlobe) { body.addColorStop(0, '#4a2c18'); body.addColorStop(.55, '#2a1a10'); body.addColorStop(1, '#150d08'); }
+      else { body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#feefe6'); body.addColorStop(1, '#fad4ba'); }
       ctx.fillStyle = body; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       // pontos dos continentes
       if (landDots) {
@@ -296,16 +341,18 @@
           var p = project(landDots[i], landDots[i + 1]);
           if (p.z <= 0) continue;
           var a = .25 + .75 * p.z, s = R * .0105 * (.55 + .45 * p.z);
-          ctx.fillStyle = 'rgba(' + Math.round(196 + 40 * (1 - p.z)) + ',' + Math.round(84 + 30 * (1 - p.z)) + ',18,' + a.toFixed(3) + ')';
+          ctx.fillStyle = darkGlobe
+            ? 'rgba(' + Math.round(238 + 14 * (1 - p.z)) + ',' + Math.round(120 + 50 * (1 - p.z)) + ',' + Math.round(40 + 40 * (1 - p.z)) + ',' + a.toFixed(3) + ')'
+            : 'rgba(' + Math.round(196 + 40 * (1 - p.z)) + ',' + Math.round(84 + 30 * (1 - p.z)) + ',18,' + a.toFixed(3) + ')';
           ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
         }
       }
       // borda e brilho
       var rim = ctx.createRadialGradient(c, c, R * .78, c, c, R);
-      rim.addColorStop(0, 'rgba(127,66,25,0)'); rim.addColorStop(1, 'rgba(127,66,25,.22)');
+      rim.addColorStop(0, 'rgba(127,66,25,0)'); rim.addColorStop(1, darkGlobe ? 'rgba(0,0,0,.45)' : 'rgba(127,66,25,.22)');
       ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       var shine = ctx.createRadialGradient(c - R * .45, c - R * .5, 0, c - R * .45, c - R * .5, R * .55);
-      shine.addColorStop(0, 'rgba(255,255,255,.55)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
+      shine.addColorStop(0, darkGlobe ? 'rgba(255,190,140,.16)' : 'rgba(255,255,255,.55)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = shine; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
       // bandeiras acompanham o giro; somem atrás do globo
       pins.forEach(function (pin) {
@@ -334,6 +381,8 @@
       if (visible && (!reduceMotion || dragging || target || Math.abs(vLon) > 1e-4)) raf = requestAnimationFrame(frame);
     };
     var kick = function () { if (!raf && visible) raf = requestAnimationFrame(frame); };
+    // Troca de tema: redesenha o globo com as cores novas mesmo parado.
+    document.addEventListener('clubpay:theme', function () { if (landDots && W) draw(); });
 
     var select = function (pin) {
       if (active) active.el.classList.remove('is-active');

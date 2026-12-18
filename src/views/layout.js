@@ -66,6 +66,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
       <a class="nav-create${current === 'builder' ? ' is-current' : ''}" href="${builderHref}"${current === 'builder' ? html` aria-current="page"` : ''}>Crie seu cartão</a>
     </nav>
     <div class="nav-actions">
+      ${themePicker}
       ${user ? html`<a class="btn btn-primary btn-sm" href="/app">Abrir painel</a>`
         : staticSite ? html`<a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`
         : html`<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a><a class="btn btn-primary btn-sm" href="${ctaHref}">Começar agora</a>`}
@@ -82,6 +83,21 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
 </footer>
 </body></html>`;
 }
+
+/** Engrenagem de aparência (claro, escuro, automático). Só aparece com JavaScript, que a controla. */
+const svg = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const themePicker = html`<div class="theme-pick" data-theme-pick hidden>
+  <button class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tema-menu" data-theme-btn title="Aparência">
+    ${svg('M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z')}
+    <span class="sr-only">Aparência do site</span>
+  </button>
+  <div class="theme-menu" id="tema-menu" role="menu" aria-label="Aparência" hidden>
+    <p class="theme-menu-title" aria-hidden="true">Aparência</p>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="claro">${svg('M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4')}<span>Claro</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="escuro">${svg('M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z')}<span>Escuro</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="auto">${svg('M3 4h18v12H3zM8 20h8M12 16v4')}<span>Automático<small>igual ao seu aparelho</small></span></button>
+  </div>
+</div>`;
 
 const NAV = [
   { href: '/app', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10', perm: null },
@@ -133,6 +149,7 @@ function appPage(req, res, title, body, { active = '' } = {}) {
         ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
       <h1>${title}</h1>
       <a class="btn btn-ghost btn-sm" href="/c/${user.company.slug}" target="_blank" rel="noopener">Página de cadastro do cliente ↗</a>
+      ${themePicker}
     </header>
     <main id="conteudo" class="content">
       ${flashBox(res.locals.flash)}
