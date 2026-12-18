@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Trilha de áudio do vídeo do ClubPay: efeitos sonoros + música de fundo + narração.
+Trilha de áudio do vídeo do ClubPay: narração + efeitos sonoros (música de fundo opcional, com MUSICA=1).
 
 Tudo é sintetizado aqui (sem amostras de terceiros), exceto a narração, que vem de
 video/narracao/s1.wav … s9.wav (gerada por video/narrate.py ou gravada por você).
@@ -147,11 +147,12 @@ def main():
         v = read_audio(f); o = int((sc['a'] + .35) * SR); m = min(len(v), n - o)
         voice[o:o + m] += v[:m]
     peak = np.max(np.abs(voice)) or 1; voice = voice / peak * .9
-    # música abaixa (ducking) enquanto há voz
-    mus = np.pad(music(total), (0, n - int(total * SR)))
-    active = lowpass(np.abs(voice), 6) > .01
-    duck = lowpass(np.where(active, .32, 1.0), 3)
-    mix = .9 * voice + .75 * sfx + mus * duck * 1.1
+    mix = .9 * voice + .75 * sfx
+    if os.environ.get('MUSICA') == '1':  # música de fundo opcional (desligada por padrão)
+        mus = np.pad(music(total), (0, n - int(total * SR)))
+        active = lowpass(np.abs(voice), 6) > .01  # música abaixa (ducking) enquanto há voz
+        duck = lowpass(np.where(active, .32, 1.0), 3)
+        mix = mix + mus * duck * 1.1
     mix = np.tanh(mix * 1.1) * .92  # limitador suave
     pcm = (np.clip(mix[:int(total * SR)], -1, 1) * 32767).astype(np.int16)
     with wave.open(out_path, 'wb') as w:
