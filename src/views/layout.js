@@ -26,7 +26,7 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#252525">
+<meta name="theme-color" content="#5c2d0e">
 <link rel="preload" href="${assetBase}fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
@@ -133,7 +133,7 @@ function appPage(req, res, title, body, { active = '' } = {}) {
 /** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
 function customerPage(title, body, program, { bodyClass = 'customer' } = {}) {
   return html`${head(title, { bodyClass })}
-<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#252525'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#dbdbdb'}">
+<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#5c2d0e'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#fddbc4'}">
   ${body}
 </main>
 <footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>

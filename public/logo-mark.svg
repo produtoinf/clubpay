@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 58" role="img" aria-label="ClubPay">
   <defs>
     <linearGradient id="cpBack" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#b4b4b4"/><stop offset=".55" stop-color="#878787"/><stop offset="1" stop-color="#626262"/>
+      <stop offset="0" stop-color="#f9b182"/><stop offset=".55" stop-color="#ee7a2c"/><stop offset="1" stop-color="#bc5d1e"/>
     </linearGradient>
     <linearGradient id="cpFront" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3e3e3e"/><stop offset=".45" stop-color="#1e1e1e"/><stop offset="1" stop-color="#101010"/>
+      <stop offset="0" stop-color="#7e451e"/><stop offset=".45" stop-color="#4c280f"/><stop offset="1" stop-color="#101010"/>
     </linearGradient>
     <linearGradient id="cpEdge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#cccccc"/><stop offset="1" stop-color="#6e6e6e"/>
+      <stop offset="0" stop-color="#fdccab"/><stop offset="1" stop-color="#d16219"/>
     </linearGradient>
     <linearGradient id="cpRibbon" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a0a0a0"/><stop offset="1" stop-color="#747474"/>
+      <stop offset="0" stop-color="#f89a5b"/><stop offset="1" stop-color="#dd6516"/>
     </linearGradient>
     <path id="cpStar" d="M0,-1 L.235,-.324 .951,-.309 .38,.124 .588,.809 0,.4 -.588,.809 -.38,.124 -.951,-.309 -.235,-.324Z"/>
   </defs>
@@ -24,11 +24,11 @@
     <g fill="#fff">
       <circle cx="23" cy="39.5" r="5"/><circle cx="35" cy="39.5" r="5"/><circle cx="47" cy="39.5" r="5"/>
     </g>
-    <g fill="#676767">
+    <g fill="#c95b12">
       <use href="#cpStar" transform="translate(23 39.9) scale(3)"/>
       <use href="#cpStar" transform="translate(35 39.9) scale(3)"/>
       <use href="#cpStar" transform="translate(47 39.9) scale(3)"/>
     </g>
-    <circle cx="60" cy="38" r="4.6" fill="none" stroke="#969696" stroke-width="1.8"/>
+    <circle cx="60" cy="38" r="4.6" fill="none" stroke="#f18f4d" stroke-width="1.8"/>
   </g>
 </svg>

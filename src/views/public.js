@@ -162,7 +162,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
         <p class="muted small">Passe assinado com o certificado da sua conta Apple Developer, atualizado por notificação push.</p>
       </div>
       <div class="reveal" style="--d:120ms">
-        ${androidMockup({ programName: 'Café Premium', companyName: 'Café Premium', memberName: 'Charles Souza', points: 4, bg: '#323232', unit: { title: 'Selos' } })}
+        ${androidMockup({ programName: 'Café Premium', companyName: 'Café Premium', memberName: 'Charles Souza', points: 4, bg: '#703814', unit: { title: 'Selos' } })}
         <h3 class="demo-title">Google Wallet</h3>
         <p class="muted small">Cartão emitido pela Google Wallet API, com saldo e mensagens atualizados automaticamente.</p>
       </div>

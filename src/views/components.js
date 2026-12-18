@@ -102,7 +102,7 @@ const ICONS = {
 };
 const star = html`<svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0,-.95 L.22,-.3 .9,-.29 .36,.12 .56,.77 0,.38 -.56,.77 -.36,.12 -.9,-.29 -.22,-.3Z" fill="currentColor"/></svg>`;
 
-const cupAvatar = html`<span class="cp-avatar"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e5e5e5"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f3f3f3" stroke="#d4d4d4"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d4d4d4" stroke-width="2"/></svg></span>`;
+const cupAvatar = html`<span class="cp-avatar"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#f6e8de"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#fbf4f0" stroke="#efd8c8"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#efd8c8" stroke-width="2"/></svg></span>`;
 
 /** Cabeçalho + cartela de selos (usado no mockup do app e no passe da carteira). */
 function stampCardInner({ program, stamps, total }) {

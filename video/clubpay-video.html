@@ -21,7 +21,7 @@
 html, body { width: 100%; height: 100%; overflow: hidden; background: #050409; }
 body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 .stage { position: absolute; inset: 0; overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 0%, rgba(103,103,103,.3), transparent 70%), radial-gradient(50% 40% at 85% 100%, rgba(157,157,157,.14), transparent 70%), linear-gradient(180deg, #050409, #0c0c0c 60%, #101010); }
+  background: radial-gradient(60% 50% at 50% 0%, rgba(201,91,18,.3), transparent 70%), radial-gradient(50% 40% at 85% 100%, rgba(248,149,82,.14), transparent 70%), linear-gradient(180deg, #050409, #0c0c0c 60%, #101010); }
 .grid { position: absolute; inset: -60px; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
   background-size: 56px 56px; -webkit-mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(60% 60% at 50% 40%, #000 20%, transparent 75%); }
 .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
@@ -32,71 +32,71 @@ body { font-family: Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoo
 .port .art { left: 50%; margin-left: -300px; top: 200px; }
 .port .cap { left: 56px; right: 56px; top: 860px; text-align: center; }
 .chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
-  font: 600 19px/1 Inter, sans-serif; color: #e6e6e6; margin-bottom: 22px; }
-.chip i { width: 9px; height: 9px; border-radius: 50%; background: #9d9d9d; box-shadow: 0 0 0 4px rgba(157,157,157,.2); }
+  font: 600 19px/1 Inter, sans-serif; color: #fee8d8; margin-bottom: 22px; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: #f89552; box-shadow: 0 0 0 4px rgba(248,149,82,.2); }
 h2 { font: 800 50px/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.04em; }
-h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d 45%, #dddddd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 em { font-style: normal; background: linear-gradient(110deg, #fcbc92, #f89552 45%, #fedec8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cap p { font-size: 22px; line-height: 1.5; color: rgba(255,255,255,.74); margin-top: 18px; }
 .port h2 { font-size: 54px; }
 .port .cap p { font-size: 25px; }
 /* barra de passos */
 .steps { position: absolute; left: 50%; top: 34px; display: flex; gap: 8px; transform: translateX(-50%); }
 .steps i { width: 54px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.14); overflow: hidden; }
-.steps i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7b7b7b, #bfbfbf); }
+.steps i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ed660d, #fcbc92); }
 .port .steps { top: 70px; }
 
 /* ---------- peças de interface ---------- */
 .win { position: absolute; border-radius: 22px; overflow: hidden; background: #f6f5fb; color: #111111; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 40px 80px -30px rgba(0,0,0,.85); }
-.win-bar { height: 40px; background: #eaeaea; display: flex; align-items: center; gap: 7px; padding: 0 16px; font: 600 13px/1 Inter; color: #6a6a6a; }
+.win-bar { height: 40px; background: #f7ece4; display: flex; align-items: center; gap: 7px; padding: 0 16px; font: 600 13px/1 Inter; color: #6a6a6a; }
 .win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #d2d2d2; }
 .win-bar span { margin-left: 12px; }
 .win-body { display: flex; height: calc(100% - 40px); }
 .side { width: 54px; background: linear-gradient(180deg, #1a1a1a, #101010); display: flex; flex-direction: column; align-items: center; padding-top: 14px; gap: 14px; }
 .side img { width: 34px; }
 .side i { width: 22px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.2); }
-.side i.on { background: #9d9d9d; }
+.side i.on { background: #f89552; }
 .main { flex: 1; padding: 20px 22px; min-width: 0; }
 .main h4 { font: 800 21px/1.1 "Plus Jakarta Sans"; letter-spacing: -.02em; margin-bottom: 14px; }
 .fld { margin-bottom: 11px; }
 .fld label { display: block; font: 600 12px/1 Inter; color: #4b4b4b; margin-bottom: 6px; }
 .inp { height: 38px; border-radius: 10px; border: 1.5px solid #dadada; background: #fff; padding: 0 12px; display: flex; align-items: center; font: 500 15px/1 Inter; color: #111111; white-space: nowrap; overflow: hidden; }
-.inp.focus { border-color: #7b7b7b; box-shadow: 0 0 0 3px rgba(123,123,123,.18); }
+.inp.focus { border-color: #ed660d; box-shadow: 0 0 0 3px rgba(237,102,13,.18); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.seg { display: flex; border-radius: 10px; background: #eaeaea; padding: 3px; gap: 3px; }
+.seg { display: flex; border-radius: 10px; background: #f7ece4; padding: 3px; gap: 3px; }
 .seg span { flex: 1; height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 14px/1 Inter; color: #6a6a6a; }
-.seg span.on { background: #fff; color: #585858; box-shadow: 0 2px 6px rgba(37,37,37,.15); }
+.seg span.on { background: #fff; color: #ab561e; box-shadow: 0 2px 6px rgba(92,45,14,.15); }
 .sw { display: flex; gap: 8px; }
 .sw b { width: 30px; height: 30px; border-radius: 9px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 11px; font: 700 15px/1 "Plus Jakarta Sans"; color: #fff;
-  background: linear-gradient(135deg, #585858, #7b7b7b); box-shadow: 0 8px 20px -8px rgba(88,88,88,.7); }
+  background: linear-gradient(135deg, #ab561e, #ed660d); box-shadow: 0 8px 20px -8px rgba(171,86,30,.7); }
 .ok { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #dcfce7; color: #14532d; font: 700 15px/1.25 "Plus Jakarta Sans"; }
 .ok b { width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
 .ok small { display: block; font: 500 13px/1.3 Inter; color: #166534; }
-.found { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #e2e2e2; margin-bottom: 12px; }
-.found .av { width: 40px; height: 40px; border-radius: 50%; background: #ebebeb; color: #585858; display: grid; place-items: center; font: 800 17px/1 "Plus Jakarta Sans"; flex: none; }
+.found { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #f4e5da; margin-bottom: 12px; }
+.found .av { width: 40px; height: 40px; border-radius: 50%; background: #feede1; color: #ab561e; display: grid; place-items: center; font: 800 17px/1 "Plus Jakarta Sans"; flex: none; }
 .found b { display: block; font: 700 16px/1.2 "Plus Jakarta Sans"; }
 .found small { font: 500 13px/1.3 Inter; color: #6a6a6a; }
 .found .bal { margin-left: auto; text-align: right; font: 500 11px/1.2 Inter; color: #6a6a6a; }
 .found .bal strong { display: block; font: 800 22px/1 "Plus Jakarta Sans"; color: #111111; }
 
-.ph { position: absolute; width: 230px; height: 470px; border-radius: 40px; padding: 8px; background: linear-gradient(150deg, #282828, #0c0c0c 45%, #212121); box-shadow: 0 0 0 2px #373737, 0 40px 80px -30px rgba(0,0,0,.85); }
-.scr { position: relative; width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #f2f2f2; color: #111111; }
+.ph { position: absolute; width: 230px; height: 470px; border-radius: 40px; padding: 8px; background: linear-gradient(150deg, #282828, #0c0c0c 45%, #4e2d17); box-shadow: 0 0 0 2px #373737, 0 40px 80px -30px rgba(0,0,0,.85); }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #faf4ef; color: #111111; }
 .isl { position: absolute; left: 50%; top: 9px; width: 74px; height: 21px; margin-left: -37px; border-radius: 20px; background: #000; z-index: 9; }
 .view { position: absolute; inset: 0; }
 .cam { background: radial-gradient(80% 60% at 50% 45%, #363636, #101010); }
 .qr { display: block; }
-.scan { position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 3px; background: #9d9d9d; box-shadow: 0 0 18px 5px rgba(157,157,157,.7); }
+.scan { position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 3px; background: #f89552; box-shadow: 0 0 18px 5px rgba(248,149,82,.7); }
 .frm i { position: absolute; width: 28px; height: 28px; border-color: #fff; border-style: solid; border-width: 0; }
 .ptitle { position: absolute; left: 18px; top: 50px; font: 800 23px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
 .pass { position: absolute; left: 10px; right: 10px; border-radius: 18px; padding: 11px 11px 12px; color: #fff;
-  background: radial-gradient(90% 60% at 100% 0%, rgba(157,157,157,.45), transparent 60%), linear-gradient(165deg, #323232, #1a1a1a 70%); box-shadow: 0 14px 30px -14px rgba(37,37,37,.8); }
+  background: radial-gradient(90% 60% at 100% 0%, rgba(248,149,82,.45), transparent 60%), linear-gradient(165deg, #703814, #1a1a1a 70%); box-shadow: 0 14px 30px -14px rgba(92,45,14,.8); }
 .pass-h { display: flex; align-items: center; gap: 8px; }
 .pass-h .cup { width: 32px; height: 32px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
 .pass-h b { display: block; font: 750 13px/1.1 "Plus Jakarta Sans"; }
 .pass-h small { font: 500 9.5px/1.3 Inter; opacity: .75; }
 .stamps { display: grid; grid-template-columns: repeat(5, 30px); justify-content: center; gap: 7px 8px; margin: 12px 0 8px; }
 .stamps.sm { grid-template-columns: repeat(5, 26px); gap: 6px; }
-.st { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #7b7b7b; display: grid; place-items: center; color: #676767; }
+.st { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ed660d; display: grid; place-items: center; color: #c95b12; }
 .stamps.sm .st { width: 26px; height: 26px; }
 .st svg { width: 16px; height: 16px; opacity: 0; }
 .st.on { background: #fff; border-color: #fff; }
@@ -105,10 +105,10 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
 .toast { position: absolute; display: flex; align-items: center; gap: 11px; padding: 11px 16px 11px 11px; border-radius: 16px; background: #fff; color: #111111; white-space: nowrap;
   box-shadow: 0 24px 50px -18px rgba(0,0,0,.65); font: 700 16px/1.2 "Plus Jakarta Sans"; }
 .toast small { display: block; font: 500 13px/1.3 Inter; color: #6a6a6a; }
-.toast .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 17px; background: linear-gradient(135deg, #676767, #808080); flex: none; }
+.toast .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 17px; background: linear-gradient(135deg, #c95b12, #f4690c); flex: none; }
 .toast .ic.g { background: linear-gradient(135deg, #16a34a, #22c55e); }
 .notif { position: absolute; left: 8px; right: 8px; top: 40px; z-index: 8; padding: 10px 11px; border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 12px 26px -10px rgba(0,0,0,.4); display: flex; gap: 9px; }
-.notif .ic { width: 30px; height: 30px; border-radius: 9px; flex: none; background: linear-gradient(135deg, #676767, #808080); display: grid; place-items: center; color: #fff; font-size: 15px; }
+.notif .ic { width: 30px; height: 30px; border-radius: 9px; flex: none; background: linear-gradient(135deg, #c95b12, #f4690c); display: grid; place-items: center; color: #fff; font-size: 15px; }
 .notif b { display: block; font: 700 11.5px/1.2 "Plus Jakarta Sans"; }
 .notif span { font: 500 11px/1.35 Inter; color: #4b4b4b; }
 
@@ -121,13 +121,13 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
 .pstamps span { width: 54px; height: 54px; border-radius: 50%; border: 2.5px dashed #b9a27f; display: grid; place-items: center; font: 800 13px/1 "Plus Jakarta Sans"; color: #b42318; }
 .pstamps span.ink { border-style: solid; border-color: rgba(180,35,24,.55); transform: rotate(-12deg); }
 .bubble { position: absolute; padding: 16px 20px; border-radius: 20px 20px 20px 4px; background: #fff; color: #111111; font: 600 19px/1.3 Inter; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
-.tag { position: absolute; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font: 600 17px/1.3 Inter; color: #efefef; white-space: nowrap; }
+.tag { position: absolute; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font: 600 17px/1.3 Inter; color: #feefe6; white-space: nowrap; }
 .tag b { font-size: 22px; }
 
 /* balcão */
 .stand { position: absolute; left: 30px; top: 110px; width: 260px; height: 390px; border-radius: 22px 22px 10px 10px; padding: 22px; text-align: center; color: #111111;
-  background: linear-gradient(170deg, #ffffff, #ececec); box-shadow: 0 40px 70px -30px rgba(0,0,0,.85); }
-.stand::after { content: ""; position: absolute; left: -16px; right: -16px; bottom: -22px; height: 24px; border-radius: 8px; background: #262626; }
+  background: linear-gradient(170deg, #ffffff, #f8eee8); box-shadow: 0 40px 70px -30px rgba(0,0,0,.85); }
+.stand::after { content: ""; position: absolute; left: -16px; right: -16px; bottom: -22px; height: 24px; border-radius: 8px; background: #563219; }
 .stand img { width: 64px; }
 .stand h5 { font: 800 22px/1.15 "Plus Jakarta Sans"; margin: 8px 0 4px; letter-spacing: -.02em; }
 .stand p { font: 500 14px/1.35 Inter; color: #6a6a6a; }
@@ -135,29 +135,29 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
 
 /* dashboard */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-.tile { border-radius: 14px; background: #fff; border: 1.5px solid #eaeaea; padding: 12px; }
+.tile { border-radius: 14px; background: #fff; border: 1.5px solid #f7ece4; padding: 12px; }
 .tile small { display: block; font: 600 11.5px/1.2 Inter; color: #6a6a6a; margin-bottom: 7px; }
 .tile strong { font: 800 26px/1 "Plus Jakarta Sans"; letter-spacing: -.03em; }
-.chart { height: 150px; border-radius: 14px; background: #fff; border: 1.5px solid #eaeaea; padding: 14px 14px 10px; display: flex; align-items: flex-end; gap: 8px; }
-.chart i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #9d9d9d, #585858); transform-origin: 50% 100%; }
+.chart { height: 150px; border-radius: 14px; background: #fff; border: 1.5px solid #f7ece4; padding: 14px 14px 10px; display: flex; align-items: flex-end; gap: 8px; }
+.chart i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f89552, #ab561e); transform-origin: 50% 100%; }
 .illus { font: 500 11px/1 Inter; color: #8a8a8a; margin-top: 8px; }
 
 /* resumo */
 .list { position: absolute; left: 20px; right: 20px; top: 70px; display: grid; gap: 16px; }
 .li { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font: 700 23px/1.25 "Plus Jakarta Sans"; }
-.li b { width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, #585858, #808080); }
+.li b { width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, #ab561e, #f4690c); }
 
 /* final */
 .outro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 60px; }
 .logo { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
 .logo img { width: 104px; height: 76px; }
 .logo span { font: 800 60px/1 "Plus Jakarta Sans"; letter-spacing: -.04em; }
-.logo span em { font-style: normal; color: #9d9d9d; }
+.logo span em { font-style: normal; color: #f89552; }
 .outro h2 { font-size: 66px; }
 .outro p { font-size: 25px; color: rgba(255,255,255,.74); margin-top: 18px; max-width: 32ch; line-height: 1.45; }
 .cta { margin-top: 38px; display: inline-flex; align-items: center; gap: 12px; padding: 19px 32px; border-radius: 18px; font: 700 25px/1 "Plus Jakarta Sans";
-  background: linear-gradient(135deg, #585858, #7b7b7b); box-shadow: 0 18px 50px -12px rgba(123,123,123,.85); }
-.bigmark { position: absolute; left: 150px; top: 110px; width: 300px; filter: drop-shadow(0 30px 50px rgba(103,103,103,.45)); }
+  background: linear-gradient(135deg, #ab561e, #ed660d); box-shadow: 0 18px 50px -12px rgba(237,102,13,.85); }
+.bigmark { position: absolute; left: 150px; top: 110px; width: 300px; filter: drop-shadow(0 30px 50px rgba(201,91,18,.45)); }
 </style>
 </head>
 <body>
@@ -206,7 +206,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
             <div class="fld"><label>Nome do programa</label><div class="inp focus" data-type="Clube Café da Esquina" data-at="0.7" data-dur="1.2"></div></div>
             <div class="row2">
               <div class="fld"><label>Tipo</label><div class="seg"><span>Pontos</span><span data-on="2.1">Selos</span></div></div>
-              <div class="fld"><label>Cores</label><div class="sw"><b style="background:#323232"></b><b style="background:#fff;box-shadow:inset 0 0 0 1px #dadada"></b><b style="background:#bfbfbf"></b></div></div>
+              <div class="fld"><label>Cores</label><div class="sw"><b style="background:#703814"></b><b style="background:#fff;box-shadow:inset 0 0 0 1px #dadada"></b><b style="background:#fcbc92"></b></div></div>
             </div>
             <div class="row2">
               <div class="fld"><label>Regra</label><div class="inp" data-type="1 compra = 1 selo" data-at="2.5" data-dur=".9"></div></div>
@@ -241,13 +241,13 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
           <div class="frm" style="position:absolute;left:30px;top:115px;width:154px;height:154px"><i style="left:0;top:0;border-left-width:4px;border-top-width:4px;border-top-left-radius:10px"></i><i style="right:0;top:0;border-right-width:4px;border-top-width:4px;border-top-right-radius:10px"></i><i style="left:0;bottom:0;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:10px"></i><i style="right:0;bottom:0;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:10px"></i>
             <div class="scan" data-scan="1.1 2.4"></div></div>
         </div>
-        <div class="view" style="background:#f2f2f2;padding:46px 16px 0" data-show="2.6" data-hide="4.9">
+        <div class="view" style="background:#faf4ef;padding:46px 16px 0" data-show="2.6" data-hide="4.9">
           <div style="font:800 19px/1.15 'Plus Jakarta Sans';margin-bottom:14px">Clube Café da Esquina</div>
           <div class="fld"><label>Seu nome</label><div class="inp focus" style="height:34px;font-size:14px" data-type="Lucas Andrade" data-at="2.8" data-dur=".9"></div></div>
           <div class="fld"><label>E-mail</label><div class="inp" style="height:34px;font-size:14px" data-type="lucas@email.com" data-at="3.7" data-dur=".7"></div></div>
           <div class="btn" style="width:100%;height:38px;font-size:13px;margin-top:6px;background:#111" data-click="4.6">Adicionar à carteira</div>
         </div>
-        <div class="view" style="background:#f2f2f2" data-show="4.9">
+        <div class="view" style="background:#faf4ef" data-show="4.9">
           <div class="ptitle">Carteira</div>
           <div class="pass" style="top:92px" data-at="4.9" data-fx="up">
             <div class="pass-h"><span class="cup" data-cup></span><span><b>Café da Esquina</b><small>Cartão Fidelidade</small></span></div>
@@ -301,7 +301,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
     <div class="art">
       <div class="ph" style="left:10px;top:60px" data-at="0.1" data-fx="up"><div class="scr"><div class="isl"></div>
         <div class="view" style="padding:50px 16px 0;text-align:center">
-          <div style="font:700 11px/1 Inter;letter-spacing:.1em;color:#585858">CÓDIGO DE RESGATE</div>
+          <div style="font:700 11px/1 Inter;letter-spacing:.1em;color:#ab561e">CÓDIGO DE RESGATE</div>
           <div style="font:800 19px/1.2 'Plus Jakarta Sans';margin:8px 0 14px">Café grátis</div>
           <div style="font:800 32px/1 'Plus Jakarta Sans';letter-spacing:.05em;color:#111111">4821 7730</div>
           <svg class="qr" data-qr="23" viewBox="0 0 25 25" shape-rendering="crispEdges" style="width:120px;height:120px;margin:18px auto 12px"></svg>
@@ -342,7 +342,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
             <div class="illus">Números ilustrativos</div>
           </div></div>
       </div>
-      <div class="ph" style="right:-40px;top:190px;width:200px;height:400px" data-at="2.3" data-fx="up"><div class="scr" style="background:linear-gradient(180deg,#252525,#101010)"><div class="isl"></div>
+      <div class="ph" style="right:-40px;top:190px;width:200px;height:400px" data-at="2.3" data-fx="up"><div class="scr" style="background:linear-gradient(180deg,#5c2d0e,#101010)"><div class="isl"></div>
         <div style="position:absolute;left:0;right:0;top:110px;text-align:center;color:#fff;font:300 54px/1 Inter">16:12</div>
         <div class="notif" style="top:200px" data-at="3.2" data-fx="up"><span class="ic">☕</span><div><b>Café da Esquina · agora</b><span>Sexta tem selo em dobro! Passe para tomar o seu.</span></div></div>
       </div></div>
@@ -405,7 +405,7 @@ h2 em { font-style: normal; background: linear-gradient(110deg, #bfbfbf, #9d9d9d
     return '<g fill="#111">' + c + f(0, 0) + f(18, 0) + f(0, 18) + '</g>';
   }
   all(document, '[data-qr]').forEach(function (el) { el.innerHTML = qrSvg(Number(el.getAttribute('data-qr'))); });
-  var cup = '<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#e5e5e5"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#f3f3f3" stroke="#d4d4d4"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#d4d4d4" stroke-width="2"/></svg>';
+  var cup = '<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="24" fill="#fff"/><ellipse cx="22" cy="33" rx="13" ry="3.2" fill="#f6e8de"/><path d="M12 20h20v6a10 10 0 01-20 0z" fill="#fbf4f0" stroke="#efd8c8"/><ellipse cx="22" cy="20" rx="10" ry="2.6" fill="#6b3f1d"/><path d="M32 21.5a4 4 0 010 7" fill="none" stroke="#efd8c8" stroke-width="2"/></svg>';
   all(document, '[data-cup]').forEach(function (el) { el.innerHTML = cup; });
   var star = '<svg viewBox="-1 -1 2 2"><path d="M0,-.95 L.22,-.3 .9,-.29 .36,.12 .56,.77 0,.38 -.56,.77 -.36,.12 -.9,-.29 -.22,-.3Z" fill="currentColor"/></svg>';
   all(document, '[data-stamps]').forEach(function (el) { var h = ''; for (var i = 0; i < 10; i++) h += '<span class="st">' + star + '</span>'; el.innerHTML = h; });
