@@ -1446,7 +1446,9 @@ html:not([data-theme="dark"]) .site-header:not(.on-dark) .nav-live { color: var(
    A tela do iPhone da ilustração continua com a fonte do sistema da Apple. ---------- */
 :root, body.landing { --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font: var(--font-inter); --font-display: var(--font-inter); --font-sf: var(--font-inter); }
-body { font-family: var(--font-inter); font-weight: 400; }
+/* textos menores finos e minimalistas: Inter em peso leve, com um respiro entre as letras */
+body { font-family: var(--font-inter); font-weight: 350; letter-spacing: .005em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+p, li, dd, td, label, small, .lead, .muted { font-weight: 350; }
 h1, h2, h3, h4 { font-family: var(--font-inter) !important; font-weight: 700 !important; }
 .plan-price strong, .cx-points strong, .jn-intro h1, .hw-eyebrow { font-weight: 700 !important; }
 body.landing .hw-screen { --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif; }
@@ -1510,3 +1512,13 @@ body.landing .hw-screen { --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro 
 @media (prefers-reduced-motion: reduce) {
   .pricing[data-pricing] .plan.is-selected::before, .pricing[data-pricing] .plan.is-selected::after { animation: none; }
 }
+
+/* Lista de recursos dos planos: letra fina e cinza clara, com quadradinho de ✓ laranja */
+.pricing[data-pricing] .plan-feats { gap: 14px; }
+.pricing[data-pricing] .plan-feats li { padding-left: 36px; min-height: 24px; display: flex; align-items: center;
+  font-size: 1rem; font-weight: 350; letter-spacing: .01em; color: #a1a1a6; }
+.pricing[data-pricing] .plan-feats li::before, .pricing[data-pricing] .plan.is-selected .plan-feats li::before {
+  top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 7px;
+  background: #3a2a21 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.4l3 3L14.5 7' fill='none' stroke='%23f0751d' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 1px 0 rgba(0,0,0,.3); }
+.pricing[data-pricing] .plan.is-selected .plan-feats li { color: #c7c7cc; }
