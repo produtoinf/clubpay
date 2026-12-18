@@ -12,9 +12,12 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? '#0a0a0b' : '#5c2d0e');
   };
-  apply(read());
+  // As páginas públicas têm um único visual (preto e laranja); a escolha de tema vale só no painel.
+  var isPanel = /^\/app(\/|$)/.test(location.pathname);
+  var current = function () { return isPanel ? read() : 'escuro'; };
+  apply(current());
   if (mq) {
-    var onChange = function () { if (read() === 'auto') apply('auto'); };
+    var onChange = function () { if (current() === 'auto') apply('auto'); };
     if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
   }
   window.__clubpayTheme = {
