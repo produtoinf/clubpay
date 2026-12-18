@@ -16,7 +16,7 @@ const sec = require('../security');
 
 const db = () => dbm.get();
 const API = 'https://api.checkout.infinitepay.io';
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 3;
 
 class BillingError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; this.expose = true; }

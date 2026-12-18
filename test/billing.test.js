@@ -34,12 +34,12 @@ before(async () => {
 });
 after(() => { global.fetch = realFetch; server.close(); });
 
-test('empresa nova começa em teste grátis de 7 dias com limites do Premium', () => {
+test('empresa nova começa em teste grátis de 3 dias com limites do Premium', () => {
   const st = billing.status(A.companyId);
   assert.equal(st.state, 'trial');
-  assert.equal(st.daysLeft, 7);
+  assert.equal(st.daysLeft, 3);
   assert.equal(st.limits.customers, null);
-  const later = new Date(Date.now() + 8 * 86400000);
+  const later = new Date(Date.now() + 4 * 86400000);
   assert.equal(billing.status(A.companyId, later).state, 'expired');
 });
 
