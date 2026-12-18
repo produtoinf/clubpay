@@ -15,11 +15,11 @@ const COUNTRIES = [
 ];
 /** Cartões fictícios da ilustração do topo (lojas inventadas). `stamps` = cartela de selos; `points` = barra de pontos. */
 const WALLET_CARDS = [
-  { name: 'Café Aurora', icon: '☕', bg: '#5b2c0f', bg2: '#8a4a1f', fg: '#fff', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA' },
-  { name: 'Padaria Sol', icon: '🥐', bg: '#f0a92b', bg2: '#f7c75c', fg: '#2a1a05', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
-  { name: 'Barbearia Navalha', icon: '💈', bg: '#1b222c', bg2: '#38475a', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
-  { name: 'Açaí da Praia', icon: '🍇', bg: '#5b21b6', bg2: '#8b5cf6', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
-  { name: 'Pizzaria Forno', icon: '🍕', bg: '#d4501a', bg2: '#f59a4c', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
+  { name: 'Barbearia Navalha', icon: '💈', bg: '#141519', bg2: '#2a2d34', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
+  { name: 'Padaria Sol', icon: '🥐', bg: '#eeeef1', bg2: '#ffffff', fg: '#1d1d1f', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA', ticket: true },
+  { name: 'Açaí da Praia', icon: '🍇', bg: '#4c1d95', bg2: '#7c3aed', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
+  { name: 'Pizzaria Forno', icon: '🍕', bg: '#c8461a', bg2: '#f08a44', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
+  { name: 'Café Aurora', icon: '☕', bg: '#b59a5f', bg2: '#d8c58f', fg: '#1d1608', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA', tags: ['MEMBRO OURO', 'DESDE 2024'] },
 ];
 const STRIP = ['es', 'mx', 'us', 'ar', 'it', 'br'];
 /** QR Code de verdade (SVG) para a ilustração; o conteúdo é só um código de demonstração. */
@@ -39,11 +39,12 @@ function walletCard(c, i, open) {
     ? html`<span class="hw-stamps" style="--cols:${total > 5 ? Math.ceil(total / 2) : total}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
     : html`<span class="hw-points"><span class="hw-bar"><i style="width:${Math.round((n / total) * 100)}%"></i></span><span class="hw-points-txt">${n} de ${total} pontos</span></span>`;
   const left = total - n;
-  return html`<button type="button" class="hw-card${open ? ' is-open' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
+  return html`<button type="button" class="hw-card${open ? ' is-open' : ''}${c.ticket ? ' is-ticket' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
     aria-label="${`Cartão ${c.name}: ${c.stamps ? `${n} de ${total} ${c.label.toLowerCase()}` : `${n} de ${total} pontos`}. Prêmio: ${c.reward}.`}" style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg}">
     <span class="hw-card-head"><span class="hw-logo">${c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span></span>
     <span class="hw-card-body">
       ${body}
+      ${c.tags ? html`<span class="hw-tags">${c.tags.map((t) => html`<em>${t}</em>`)}</span>` : ''}
       <span class="hw-card-foot">
         <span><small>Cliente</small>${c.holder}</span>
         <span><small>Faltam ${left} para</small>${c.reward}</span>
@@ -90,18 +91,21 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
     </a>
   </div>
   <div class="hw-stage">
+    <div class="hw-tilt" data-wallet-tilt>
     <div class="hw-device" data-wallet>
+      <span class="hw-back" aria-hidden="true"></span>
       <span class="hw-key hw-key-action" aria-hidden="true"></span><span class="hw-key hw-key-up" aria-hidden="true"></span>
       <span class="hw-key hw-key-down" aria-hidden="true"></span><span class="hw-key hw-key-power" aria-hidden="true"></span>
       <div class="hw-screen">
         <span class="hw-island" aria-hidden="true"><i></i></span>
         <div class="hw-status" aria-hidden="true"><span class="hw-time">9:41</span><span class="hw-sys">${SIGNAL}${WIFI}${BATTERY}</span></div>
-        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
+        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><span class="hw-pill"><i class="hw-search"></i><i>···</i></span></span></div>
         <p class="sr-only">Demonstração: carteira digital com cinco cartões fidelidade. Toque num cartão para trazê-lo para a frente.</p>
         <div class="hw-cards" data-wallet-cards>
           ${WALLET_CARDS.map((c, i) => walletCard(c, i, i === WALLET_CARDS.length - 1))}
         </div>
       </div>
+    </div>
     </div>
     <p class="hw-hint" aria-hidden="true">Toque num cartão</p>
   </div>
