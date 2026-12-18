@@ -976,6 +976,13 @@ html[data-theme="dark"] body:not(.customer):not(.customer-app) .nav-links a.is-c
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .hero-bg { background: linear-gradient(180deg, #1a120d 0%, var(--bg) 70%); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .hero-badge { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .grad { background: linear-gradient(115deg, #f39a5c 5%, #f4690c 50%, #fcbc92 95%); -webkit-background-clip: text; background-clip: text; }
+/* Tema escuro: a seção escura começa na cor do fundo (sem borda reta) e o brilho laranja é suave. */
+html[data-theme="dark"] body:not(.customer):not(.customer-app) .section-dark {
+  background:
+    linear-gradient(180deg, var(--bg) 0, rgba(14,11,9,0) 180px),
+    radial-gradient(70% 90% at 82% 0%, rgba(237,102,13,.26), rgba(92,45,14,.16) 45%, transparent 75%),
+    linear-gradient(180deg, #120d0a, #0b0907);
+}
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .section-alt { background: linear-gradient(180deg, #13100d, #0e0b09); }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .site-footer { background: #0b0907; }
 html[data-theme="dark"] body:not(.customer):not(.customer-app) .section-dots a { background: #3d332d; }
