@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastro · Seu negócio · ClubPay</title>
+<meta name="description" content="ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.">
+<meta name="theme-color" content="#5c2d0e">
+<link rel="preload" href="./public/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./public/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
+<script src="./public/js-flag.js?v=b4d7737d91"></script>
+<link rel="stylesheet" href="./public/app.css?v=dfb7febee3">
+<script src="./public/app.js?v=732645ff2a" defer></script>
+</head>
+<body class="customer join-page">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<main id="conteudo" class="customer-main" style="--brand-bg:#c2410c;--brand-fg:#ffffff;--brand-label:#fddbc4">
+  <div class="jn" style="--jn-bg:#c2410c;--jn-fg:#ffffff;--jn-label:#fddbc4;--jn-accent:#c2410c" data-j-root>
+  <div class="jn-demo-bar" role="note"><span><b>Prévia</b> da página onde os seus clientes se cadastram. Nesta demonstração nada é enviado.</span>
+    <a href="./crie-seu-cartao.html">← Voltar ao montador</a></div>
+  <header class="jn-top">
+    <span class="jn-brand"><span class="jn-brand-logo" data-j-logo-top>SN</span><b data-j-name-top>Seu negócio</b></span>
+  </header>
+  <div class="jn-grid">
+    <section class="jn-intro">
+      <p class="jn-chip"><i aria-hidden="true"></i>Cartão fidelidade</p>
+      <h1><span class="jn-nw">Cadastre-se</span> e ganhe <span class="jn-accent" data-j-reward>um presente surpresa</span></h1>
+      <p class="jn-lead" data-j-rule>Cada compra soma um selo. Com 10 selos, um presente surpresa é seu.</p>
+    </section>
+    <div class="jn-stage">
+      <div class="jn-card" data-j-card>
+  <div class="jn-card-head">
+    <span class="jn-card-logo" data-j-logo>SN</span>
+    <b class="jn-card-name" data-j-name>Seu negócio</b>
+    <span class="jn-card-count"><small data-j-unit>Selos</small><strong data-j-count>3/10</strong></span>
+  </div>
+  <div class="jn-card-strip is-two" data-j-strip>
+    <i class="st on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg></i><i class="st on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg></i><i class="st on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st gift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.5 0-4.5-1-4.5-2.6C7.5 3 9.6 2.4 12 7zm0 0c2.5 0 4.5-1 4.5-2.6C16.5 3 14.4 2.4 12 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>
+  </div>
+  <div class="jn-card-foot">
+    <span><small>Prêmio</small><b data-j-reward-card>Um presente surpresa</b></span>
+    <span class="r"><small>Cliente</small><b data-j-client>Você</b></span>
+  </div>
+</div>
+      <p class="jn-caption">Exemplo do cartão</p>
+    </div>
+    <section class="jn-panel" aria-live="polite" data-j-panel><form class="jn-form" method="post" action="#" novalidate data-j-form>
+  
+  <p class="jn-kicker">Passo 1</p>
+  <h2>Seus dados</h2>
+  
+  <p class="jn-err" data-j-err hidden></p>
+  <label class="jn-field"><span>Nome <i aria-hidden="true">*</i></span><input name="name" required maxlength="80" autocomplete="name" value="" placeholder="Seu nome"></label>
+  <label class="jn-field"><span>E-mail <i aria-hidden="true">*</i></span><input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" value="" placeholder="voce@email.com"></label>
+  <fieldset class="jn-birth">
+    <legend>Aniversário <small>· opcional</small></legend>
+    <div class="jn-birth-row">
+      <select name="birth_day" aria-label="Dia do aniversário" autocomplete="bday-day"><option value="">Dia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select>
+      <select name="birth_month" aria-label="Mês do aniversário" autocomplete="bday-month"><option value="">Mês</option><option value="1">janeiro</option><option value="2">fevereiro</option><option value="3">março</option><option value="4">abril</option><option value="5">maio</option><option value="6">junho</option><option value="7">julho</option><option value="8">agosto</option><option value="9">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option></select>
+    </div>
+    <p class="jn-help">Assim <span data-j-name-help>Seu negócio</span> pode lembrar do seu dia.</p>
+  </fieldset>
+  <label class="jn-check"><input type="checkbox" name="privacy" value="1" required><span>Li e aceito a <a href="#privacidade">política de privacidade</a></span></label>
+  <label class="jn-optin">
+    <span class="jn-optin-txt"><small class="jn-kicker"><i aria-hidden="true"></i>Presentes e novidades</small>
+      <b>Sim, quero receber os avisos</b>
+      <span>Presentes, recompensas e novidades de <span data-j-name-opt>Seu negócio</span> direto no cartão do celular. Sem spam: dá para desligar quando quiser.</span></span>
+    <input type="checkbox" name="marketing_consent" value="1">
+  </label>
+  <button class="jn-btn" type="submit">Quero meu cartão <span aria-hidden="true">→</span></button>
+  <p class="jn-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Seus dados ficam com <span data-j-name-safe>Seu negócio</span> e o ClubPay, só para o programa de fidelidade.</span></p>
+</form>
+      <template data-j-done><div class="jn-done">
+  <span class="jn-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <h2>Pronto, o cartão é seu!</h2>
+  <p>Guarde no celular: vamos somar seus selos a cada visita.
+    Também enviamos o link do cartão por e-mail.</p>
+  <form class="jn-optin is-cta" method="post" action="#" data-j-optin>
+    <input type="hidden" name="on" value="1"><input type="hidden" name="volta" value="pronto">
+    <small class="jn-kicker"><i aria-hidden="true"></i>Presentes e novidades</small>
+    <b>Quer que avisemos dos presentes?</b>
+    <span>Presentes, recompensas e novidades direto no cartão do celular. Sem spam: dá para desligar quando quiser.</span>
+    <button class="jn-btn" type="submit">Sim, quero receber <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="jn-wallets"><span class="jn-wallet is-off" aria-disabled="true">Adicionar à Apple Wallet</span><span class="jn-wallet is-off" aria-disabled="true">Adicionar à Google Wallet</span></div>
+      <p class="jn-note">Na página real, estes botões guardam o cartão no celular do cliente.</p>
+  <span class="jn-btn jn-btn-ghost" aria-disabled="true">Abrir meu cartão</span>
+  
+</div></template></section>
+    <ol class="jn-steps">
+      <li><span>Passo 1</span><b>Cadastre-se</b><small>Leva 30 segundos, uma vez só</small></li>
+      <li><span>Passo 2</span><b>Guarde no celular</b><small>Apple Wallet ou Google Wallet, sem aplicativo</small></li>
+      <li><span>Passo 3</span><b>Mostre no caixa</b><small>e acumule selos a cada compra</small></li>
+    </ol>
+  </div>
+  <section class="jn-privacy" id="privacidade" aria-labelledby="pv-t">
+    <h2 id="pv-t">Política de privacidade</h2>
+    <p><b>Quem cuida dos dados:</b> <span data-j-name-pv>Seu negócio</span>, com a plataforma ClubPay.
+      <b>Quais dados:</b> nome, e-mail, aniversário (se você informar) e o histórico de selos e resgates.
+      <b>Para quê:</b> emitir e atualizar o seu cartão de fidelidade e, só se você aceitar, mandar avisos de presentes e novidades no cartão.
+      <b>Seus direitos (LGPD):</b> você pode pedir acesso, correção ou exclusão dos seus dados ao estabelecimento. Os avisos podem ser desligados a qualquer momento na página do seu cartão.</p>
+  </section>
+  <footer class="jn-foot"><span>Cartão digital para Apple Wallet e Google Wallet. Sem aplicativo.</span><span class="brand"><img class="logo-mark" src="./public/logo-mark.svg?v=147757a750" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span></footer>
+</div>
+<script src="./public/join-demo.js?v=2e49c1e9f6" defer></script>
+</main>
+
+</body></html>

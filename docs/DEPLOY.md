@@ -184,3 +184,14 @@ Como é protegido:
 
 Empresas novas têm 7 dias grátis com tudo liberado. Quando o plano vence, os cartões dos clientes continuam funcionando,
 mas o painel só abre a página de Assinatura até a renovação. Os planos e preços ficam em `src/services/billing.js`.
+
+## E-mail do cartão (Resend)
+
+Quando o cliente se cadastra em `/c/<empresa>`, o ClubPay manda o link do cartão para o e-mail dele.
+Se ele tentar se cadastrar de novo com o mesmo e-mail, o link é reenviado para esse e-mail (nunca aparece na tela).
+
+1. Crie uma conta em resend.com e verifique o domínio de onde os e-mails vão sair.
+2. Defina no servidor `RESEND_API_KEY` (segredo: só nas variáveis do servidor, nunca no repositório) e `EMAIL_FROM`,
+   por exemplo `Cartão Fidelidade <cartao@seudominio.com.br>`.
+
+Sem essas variáveis, nenhum e-mail é enviado e as telas não dizem que foi.

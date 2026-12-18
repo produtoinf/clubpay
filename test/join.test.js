@@ -1,0 +1,114 @@
+'use strict';
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const dbm = require('../src/db');
+
+dbm.setInstance(dbm.open(':memory:'));
+const config = require('../src/config');
+const loyalty = require('../src/services/loyalty');
+
+let A, server, baseUrl;
+const realFetch = global.fetch;
+const mails = [];
+
+before(async () => {
+  config.mail.resendKey = 're_teste';
+  config.mail.from = 'ClubPay <cartao@exemplo.com>';
+  A = loyalty.createCompany({ companyName: 'Café Aurora', ownerName: 'Dona', email: 'dona@aurora.com', password: 'SenhaForte123' });
+  const p = loyalty.getProgram(A.companyId);
+  loyalty.updateProgram(A.companyId, { ...p, loyalty_mode: 'stamps', stamps_per_purchase: '1', min_purchase: '', max_points_per_purchase: '1000', max_purchases_per_day: '3' });
+  loyalty.saveReward(A.companyId, { name: 'Café grátis', points_cost: '10', active: '1' });
+  global.fetch = async (url, opts) => {
+    if (String(url) === 'https://api.resend.com/emails') {
+      mails.push({ headers: opts.headers, body: JSON.parse(opts.body) });
+      return new Response(JSON.stringify({ id: 'x' }), { status: 200 });
+    }
+    return realFetch(url, opts);
+  };
+  const { createApp } = require('../src/app');
+  server = createApp().listen(0);
+  await new Promise((r) => server.once('listening', r));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => { global.fetch = realFetch; server.close(); });
+
+async function openForm(path) {
+  const page = await fetch(baseUrl + path);
+  const cookie = page.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const body = await page.text();
+  return { cookie, body, csrf: body.match(/name="_csrf" value="([^"]+)"/)[1] };
+}
+const post = (path, cookie, data) => fetch(baseUrl + path, { method: 'POST', redirect: 'manual',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie }, body: new URLSearchParams(data) });
+
+test('página de inscrição mostra o prêmio e a regra do programa', async () => {
+  const { body } = await openForm('/c/cafe-aurora');
+  assert.match(body, /Cadastre-se<\/span> e ganhe <span class="jn-accent" data-j-reward>café grátis<\/span>/);
+  assert.match(body, /Com 10 selos, café grátis é seu\./);
+  assert.match(body, /O link do cartão também vai para o seu e-mail/);
+});
+
+test('cadastro cria o cartão, guarda o aniversário e manda o link por e-mail', async () => {
+  const { cookie, csrf } = await openForm('/c/cafe-aurora');
+  const r = await post('/c/cafe-aurora', cookie, { _csrf: csrf, name: 'Flávia Souza', email: 'Flavia@Exemplo.com', birth_day: '29', birth_month: '2', privacy: '1' });
+  assert.equal(r.status, 303);
+  assert.match(r.headers.get('location'), /^\/cartao\/[\w-]+\/pronto\?email=1$/);
+  const c = dbm.get().prepare('SELECT * FROM customers WHERE email = ?').get('flavia@exemplo.com');
+  assert.equal(c.birth_day, 29); assert.equal(c.birth_month, 2); assert.equal(c.marketing_consent, 0);
+  const mail = mails.pop();
+  assert.equal(mail.headers.Authorization, 'Bearer re_teste');
+  assert.deepEqual(mail.body.to, ['flavia@exemplo.com']);
+  assert.match(mail.body.html, /\/cartao\/[\w-]+/);
+  assert.match(mail.body.subject, /Seu cartão/);
+
+  // tela de cartão pronto
+  const done = await (await fetch(baseUrl + r.headers.get('location'), { headers: { cookie } })).text();
+  assert.match(done, /Pronto, o cartão é seu!/);
+  assert.match(done, /Também enviamos o link para <b>fl/);
+  assert.match(done, /Quer que avisemos dos presentes\?/);
+  assert.match(done, /data-j-client>Flávia</);
+});
+
+test('o cliente liga e desliga os avisos de presentes', async () => {
+  const token = dbm.get().prepare(`SELECT k.public_token FROM cards k JOIN customers c ON c.id = k.customer_id WHERE c.email = 'flavia@exemplo.com'`).get().public_token;
+  const { cookie, csrf } = await openForm(`/cartao/${token}/pronto`);
+  let r = await post(`/cartao/${token}/avisos`, cookie, { _csrf: csrf, on: '1', volta: 'pronto' });
+  assert.equal(r.status, 303);
+  assert.equal(r.headers.get('location'), `/cartao/${token}/pronto?avisos=1`);
+  assert.equal(dbm.get().prepare(`SELECT marketing_consent FROM customers WHERE email = 'flavia@exemplo.com'`).get().marketing_consent, 1);
+  r = await post(`/cartao/${token}/avisos`, cookie, { _csrf: csrf, on: '0' });
+  assert.equal(dbm.get().prepare(`SELECT marketing_consent FROM customers WHERE email = 'flavia@exemplo.com'`).get().marketing_consent, 0);
+  const cardPage = await (await fetch(`${baseUrl}/cartao/${token}?avisos=off`)).text();
+  assert.match(cardPage, /Avisos desligados/);
+  assert.match(cardPage, /Ligar avisos/);
+});
+
+test('e-mail já cadastrado: reenvia o link só para o dono do e-mail, sem mostrar na tela', async () => {
+  const { cookie, csrf } = await openForm('/c/cafe-aurora');
+  const r = await post('/c/cafe-aurora', cookie, { _csrf: csrf, name: 'Outra Pessoa', email: 'flavia@exemplo.com', privacy: '1' });
+  const body = await r.text();
+  assert.equal(r.status, 200);
+  assert.match(body, /Você já participa!/);
+  assert.doesNotMatch(body, /\/cartao\/[\w-]{20,}/);
+  assert.deepEqual(mails.pop().body.to, ['flavia@exemplo.com']);
+});
+
+test('exige a política de privacidade e valida o aniversário', async () => {
+  const { cookie, csrf } = await openForm('/c/cafe-aurora');
+  let r = await post('/c/cafe-aurora', cookie, { _csrf: csrf, name: 'Bia', email: 'bia@exemplo.com' });
+  assert.equal(r.status, 400);
+  assert.match(await r.text(), /aceite a política de privacidade/);
+  r = await post('/c/cafe-aurora', cookie, { _csrf: csrf, name: 'Bia', email: 'bia@exemplo.com', privacy: '1', birth_day: '31', birth_month: '4' });
+  assert.equal(r.status, 400);
+  assert.match(await r.text(), /Aniversário inválido/);
+});
+
+test('sem e-mail configurado, nada é enviado e a tela não diz que foi', async () => {
+  config.mail.resendKey = '';
+  const { cookie, csrf } = await openForm('/c/cafe-aurora');
+  const r = await post('/c/cafe-aurora', cookie, { _csrf: csrf, name: 'Caio', email: 'caio@exemplo.com', privacy: '1' });
+  assert.match(r.headers.get('location'), /\/pronto$/);
+  const done = await (await fetch(baseUrl + r.headers.get('location'))).text();
+  assert.doesNotMatch(done, /Também enviamos/);
+  config.mail.resendKey = 're_teste';
+});

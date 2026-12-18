@@ -200,6 +200,10 @@ function open(file = config.databasePath) {
 
 /** Colunas adicionadas depois da primeira versão (bancos existentes não as têm). */
 const ADDED_COLUMNS = {
+  customers: {
+    birth_day: 'INTEGER',
+    birth_month: 'INTEGER',
+  },
   companies: {
     plan: 'TEXT',
     plan_cycle: 'TEXT',

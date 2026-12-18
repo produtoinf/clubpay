@@ -210,6 +210,18 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
 </section>`, { user, staticSite, ctaHref: cta, assetBase, bodyClass: 'site landing' });
 }
 
+/** Prévia da página de inscrição do cliente, preenchida no navegador com o cartão do montador (nada é enviado). */
+function clientDemo({ staticSite = false, assetBase = null } = {}) {
+  const { join } = require('./join');
+  const base = assetBase || (staticSite ? './static/' : '/static/');
+  return join({ locals: { csrf: '' } }, {
+    company: { name: 'Seu negócio', slug: 'demo' },
+    program: { name: 'Seu negócio', bg_color: '#c2410c', fg_color: '#ffffff', label_color: '#fddbc4', loyalty_mode: 'stamps', stamps_per_purchase: 1, points_per_real: 1 },
+    rewards: [{ name: 'Um presente surpresa', points_cost: 10, active: 1 }],
+    demo: true, demoBack: staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao', assetBase: base,
+  });
+}
+
 function authShell(title, subtitle, inner, flash) {
   return publicPage(title, html`
 <section class="auth">
@@ -255,4 +267,4 @@ function errorPage(status, message) {
   <p class="muted">${message}</p><a class="btn btn-primary" href="/">Voltar ao início</a></div></section>`);
 }
 
-module.exports = { landing, signup, login, errorPage, builder: require('./builder').builder };
+module.exports = { landing, signup, login, errorPage, builder: require('./builder').builder, clientDemo };

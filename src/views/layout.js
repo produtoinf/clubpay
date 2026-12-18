@@ -162,12 +162,13 @@ function appPage(req, res, title, body, { active = '' } = {}) {
 }
 
 /** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
-function customerPage(title, body, program, { bodyClass = 'customer' } = {}) {
-  return html`${head(title, { bodyClass })}
+function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/' } = {}) {
+  const joinPage = bodyClass.includes('join-page');
+  return html`${head(title, { bodyClass, assetBase })}
 <main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#5c2d0e'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#fddbc4'}">
   ${body}
 </main>
-<footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>
+${joinPage ? '' : html`<footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>`}
 </body></html>`;
 }
 

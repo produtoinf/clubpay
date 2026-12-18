@@ -193,7 +193,9 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
       <label>Telefone<input name="phone" type="tel" value="${customer.phone || ''}"></label></div>
       <label class="check"><input type="checkbox" name="marketing_consent" value="1" ${customer.marketing_consent ? raw('checked') : ''}> <span>Aceita comunicações de marketing</span></label>
       <button class="btn btn-ghost" type="submit">Salvar alterações</button></form>`
-      : html`<dl class="dl"><dt>E-mail</dt><dd>${customer.email || '—'}</dd><dt>Telefone</dt><dd>${customer.phone || '—'}</dd></dl>`}
+      : html`<dl class="dl"><dt>E-mail</dt><dd>${customer.email || '—'}</dd><dt>Telefone</dt><dd>${customer.phone || '—'}</dd>
+        <dt>Aniversário</dt><dd>${customer.birth_day ? `${String(customer.birth_day).padStart(2, '0')}/${String(customer.birth_month).padStart(2, '0')}` : '—'}</dd>
+        <dt>Avisos</dt><dd>${customer.marketing_consent ? 'Aceitou receber' : 'Não aceitou'}</dd></dl>`}
     <p class="small muted">Cliente desde ${fmtDate(customer.created_at)}.</p>
   </section>
 

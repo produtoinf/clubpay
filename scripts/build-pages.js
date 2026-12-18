@@ -10,7 +10,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { landing, builder } = require('../src/views/public');
+const { landing, builder, clientDemo } = require('../src/views/public');
 
 const root = path.join(__dirname, '..');
 const publicDir = path.join(root, 'public');
@@ -26,6 +26,7 @@ if (outArg) {
   fs.mkdirSync(path.join(out, 'static'), { recursive: true });
   fs.writeFileSync(path.join(out, 'index.html'), String(landing(opts)));
   fs.writeFileSync(path.join(out, 'crie-seu-cartao.html'), String(builder(opts)));
+  fs.writeFileSync(path.join(out, 'pagina-do-cliente.html'), String(clientDemo(opts)));
   fs.cpSync(publicDir, path.join(out, 'static'), { recursive: true });
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
   console.log(`Página estática gerada em ${out}`);
@@ -33,6 +34,7 @@ if (outArg) {
   // Na raiz: reaproveita public/ como pasta de arquivos estáticos
   fs.writeFileSync(path.join(root, 'index.html'), String(landing({ ...opts, assetBase: './public/' })));
   fs.writeFileSync(path.join(root, 'crie-seu-cartao.html'), String(builder({ ...opts, assetBase: './public/' })));
+  fs.writeFileSync(path.join(root, 'pagina-do-cliente.html'), String(clientDemo({ ...opts, assetBase: './public/' })));
   fs.writeFileSync(path.join(root, '.nojekyll'), ''); // sem Jekyll: o Pages publica o index.html em vez do README
   console.log('Página estática gerada em index.html (raiz). Faça commit de index.html, crie-seu-cartao.html e .nojekyll.');
 }

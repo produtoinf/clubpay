@@ -10,7 +10,7 @@
 | Domínio | US$ 10–15/ano | Sim |
 | Certificado TLS | Gratuito (Let's Encrypt) | Sim (HTTPS) |
 | Backup externo do banco (S3, R2 etc.) | Centavos a poucos dólares/mês | Recomendado |
-| E-mail transacional (reenvio de link, recuperação de senha) | A partir de US$ 0–15/mês | Não implementado ainda |
+| E-mail transacional (Resend: link do cartão para o cliente) | Plano gratuito com limite mensal (confira os preços atuais) | Recomendado |
 | D-U-N-S (para conta Apple de pessoa jurídica) | Gratuito | Sim, para empresas |
 | InfinitePay (recebimento das assinaturas) | Taxas do Link de Pagamento da conta | Sim, para cobrar os planos |
 
@@ -39,7 +39,8 @@ Valores de referência; confira os preços atuais de cada fornecedor.
 * **SQLite** em um único servidor: atende bem a centenas de empresas e milhões de transações, mas não permite rodar várias instâncias em paralelo.
   Para escalar horizontalmente, migre para PostgreSQL (consultas em SQL padrão, concentradas em `src/services` e `src/routes`).
 * **Rate limit em memória**: ele zera quando o processo reinicia e não é compartilhado entre instâncias. Com várias instâncias, use Redis.
-* Sem envio de e-mail/SMS: não há recuperação de senha por e-mail nem reenvio automático do link do cartão. O atendente mostra o QR do cartão no painel.
+* E-mail só para o link do cartão (no cadastro e quando o cliente tenta se cadastrar de novo). Sem recuperação de senha por e-mail e sem SMS.
+* O aniversário do cliente fica guardado, mas o envio de presente de aniversário ainda não é automático.
 * Assinaturas pela InfinitePay (Checkout Integrado): cada mensalidade ou anuidade é um link de pagamento avulso,
   porque a InfinitePay não oferece cobrança recorrente automática nessa API. O painel avisa quando o plano está perto de vencer.
 * Sem painel de superadministrador.

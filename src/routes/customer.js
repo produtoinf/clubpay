@@ -7,6 +7,8 @@ const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const { solidPng } = require('../wallet/assets');
 const views = require('../views/customer');
+const joinViews = require('../views/join');
+const mailer = require('../services/mailer');
 
 const router = express.Router();
 const publicLimiter = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: 'Muitas solicitações. Aguarde alguns minutos.' });
@@ -28,25 +30,67 @@ router.get('/c/:slug', (req, res) => {
   const company = loyalty.getCompanyBySlug(req.params.slug);
   if (!company) return res.status(404).send('Programa não encontrado.');
   const program = loyalty.getProgram(company.id);
-  res.send(String(views.join(res, { company, program, logoUrl: logoUrlFor(program, company.slug) })));
+  res.send(String(joinViews.join(res, { company, program, rewards: loyalty.listRewards(company.id, { onlyActive: true }), logoUrl: logoUrlFor(program, company.slug), mailOn: mailer.configured() })));
 });
 
-router.post('/c/:slug', publicLimiter, sec.verifyCsrf, (req, res, next) => {
+const cardUrl = (token) => `${config.baseUrl}/cartao/${token}`;
+const mailInfo = (company, program, name) => ({ name, companyName: company.name, programName: program.name, accent: joinViews.accentFor(program.bg_color) });
+
+router.post('/c/:slug', publicLimiter, sec.verifyCsrf, async (req, res, next) => {
   const company = loyalty.getCompanyBySlug(req.params.slug);
   if (!company) return res.status(404).send('Programa não encontrado.');
   const program = loyalty.getProgram(company.id);
+  const rewards = loyalty.listRewards(company.id, { onlyActive: true });
+  const logoUrl = logoUrlFor(program, company.slug);
   const b = req.body || {};
   try {
-    if (!b.privacy) throw new loyalty.DomainError('É necessário concordar com o uso dos dados para participar.');
-    if (!b.email) throw new loyalty.DomainError('Informe seu e-mail.');
-    const result = loyalty.createCustomerWithCard(company.id, b);
+    if (!String(b.email || '').trim()) throw new loyalty.DomainError('Informe seu e-mail.');
+    if (!b.privacy) throw new loyalty.DomainError('Para participar, aceite a política de privacidade.');
+    const result = loyalty.createCustomerWithCard(company.id, { name: b.name, email: b.email, marketing_consent: b.marketing_consent, birth_day: b.birth_day, birth_month: b.birth_month });
     sec.audit(req, 'customer.self_signup', 'customer', result.customerId, null, company.id);
-    res.redirect(303, `/cartao/${result.public_token}?novo=1`);
+    const sent = await mailer.sendCardLink(String(b.email).trim().toLowerCase(), { ...mailInfo(company, program, b.name), cardUrl: cardUrl(result.public_token) });
+    res.redirect(303, `/cartao/${result.public_token}/pronto${sent ? '?email=1' : ''}`);
   } catch (e) {
     if (!e.expose) return next(e);
-    if (e.status === 409) return res.send(String(views.joinExists(program, company)));
+    if (e.status === 409) {
+      // Reenvia o link só para o próprio e-mail cadastrado; nada é mostrado na tela.
+      const found = loyalty.findActiveCardByEmail(company.id, b.email);
+      const sent = found ? await mailer.sendCardLink(found.email, { ...mailInfo(company, program, found.name), cardUrl: cardUrl(found.public_token) }) : false;
+      return res.send(String(joinViews.joinExists(res, { company, program, rewards, logoUrl, emailSent: sent })));
+    }
     if (e.status === 402) e.message = 'As inscrições neste programa estão temporariamente fechadas. Fale com o estabelecimento.';
-    res.status(400).send(String(views.join(res, { company, program, values: b, error: e.message, logoUrl: logoUrlFor(program, company.slug) })));
+    res.status(400).send(String(joinViews.join(res, { company, program, rewards, values: b, error: e.message, logoUrl, mailOn: mailer.configured() })));
+  }
+});
+
+// Cartão pronto (logo depois do cadastro)
+router.get('/cartao/:token/pronto', (req, res) => {
+  const ctx = loyalty.getCardContextByToken(req.params.token);
+  if (!ctx) return res.status(404).send('Cartão não encontrado.');
+  const wallets = wallet.status();
+  let googleUrl = null;
+  if (wallets.google.configured && ctx.card.status === 'active') {
+    try { googleUrl = wallet.google.saveUrl(ctx); } catch (e) { console.error('[google] saveUrl:', e.message); }
+  }
+  res.set('Cache-Control', 'no-store');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.send(String(joinViews.joinDone(res, {
+    ctx, wallets, googleUrl, logoUrl: logoUrlFor(ctx.program, ctx.card.company_slug),
+    emailSent: req.query.email === '1', optinDone: req.query.avisos === '1',
+  })));
+});
+
+// Avisos de presentes e novidades: o próprio cliente liga ou desliga
+router.post('/cartao/:token/avisos', publicLimiter, sec.verifyCsrf, (req, res, next) => {
+  try {
+    const on = req.body.on === '1';
+    const row = loyalty.setMarketingConsentByToken(req.params.token, on);
+    sec.audit(req, on ? 'customer.optin' : 'customer.optout', 'customer', row.customer_id, null, row.company_id);
+    if (req.body.volta === 'pronto') return res.redirect(303, `/cartao/${req.params.token}/pronto${on ? '?avisos=1' : ''}`);
+    res.redirect(303, `/cartao/${req.params.token}?avisos=${on ? 'on' : 'off'}#avisos`);
+  } catch (e) {
+    if (!e.expose) return next(e);
+    res.status(e.status || 400).send(e.message);
   }
 });
 
@@ -66,6 +110,7 @@ async function renderCard(req, res, extra = {}) {
     qrSvg: await qrSvg(`CP:${ctx.card.serial}`),
     logoUrl: logoUrlFor(ctx.program, ctx.card.company_slug),
     created: req.query.novo === '1',
+    avisos: ['on', 'off'].includes(req.query.avisos) ? req.query.avisos : null,
     ...extra,
   })));
 }

@@ -38,6 +38,7 @@ const step = (n, title, hint, body) => html`
 
 function builder({ user = null, staticSite = false, appUrl = '', assetBase = null } = {}) {
   const base = assetBase || (staticSite ? './static/' : '/static/');
+  const clientPage = staticSite ? './pagina-do-cliente.html' : '/pagina-do-cliente';
   const signup = user ? '/app' : staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : './#em-breve') : '/cadastro';
 
   return publicPage('Crie seu cartão', html`
@@ -136,6 +137,10 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
 
           ${step(6, 'Seu cartão está pronto!', 'Confira o resumo. Ao criar sua conta, você ajusta tudo isso no painel.', html`
             <dl class="bld-summary" data-summary></dl>
+            <a class="bld-client-link" href="${clientPage}">
+              <span class="bld-client-ico" aria-hidden="true">👀</span>
+              <span><b>Veja a página dos seus clientes</b><small>Onde eles se cadastram e recebem o cartão no celular e por e-mail.</small></span>
+              <span class="bld-client-go" aria-hidden="true">→</span></a>
             <div class="bld-final">
               <a class="btn btn-primary btn-lg" href="${signup}" data-finish>Criar minha conta ${arrow}</a>
               <button type="button" class="btn btn-ghost btn-lg" data-restart>Recomeçar</button>

@@ -200,16 +200,43 @@ function createCustomerWithCard(companyId, input, { userId = null } = {}) {
   if (email && !isEmail(email)) throw new DomainError('E-mail inválido.');
   if (!email && !phone) throw new DomainError('Informe e-mail ou telefone.');
   const consent = input.marketing_consent ? 1 : 0;
+  const birth = parseBirthday(input.birth_day, input.birth_month);
   require('./billing').assertCanAddCustomer(companyId);
   return dbm.tx(db(), () => {
     if (email && db().prepare('SELECT 1 FROM customers WHERE company_id = ? AND email = ?').get(companyId, email)) {
       throw new DomainError('Já existe um cliente com este e-mail neste programa.', 409);
     }
-    const customerId = Number(db().prepare(`INSERT INTO customers (company_id, name, email, phone, marketing_consent) VALUES (?,?,?,?,?)`)
-      .run(companyId, name, email, phone, consent).lastInsertRowid);
+    const customerId = Number(db().prepare(`INSERT INTO customers (company_id, name, email, phone, marketing_consent, birth_day, birth_month) VALUES (?,?,?,?,?,?,?)`)
+      .run(companyId, name, email, phone, consent, birth.day, birth.month).lastInsertRowid);
     const card = issueCardTx(companyId, customerId, userId);
     return { customerId, ...card };
   });
+}
+
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+/** Aniversário opcional (dia e mês, sem ano). Os dois juntos ou nenhum. */
+function parseBirthday(dayIn, monthIn) {
+  const d = String(dayIn ?? '').trim(), m = String(monthIn ?? '').trim();
+  if (!d && !m) return { day: null, month: null };
+  const day = Number(d), month = Number(m);
+  if (!Number.isInteger(day) || !Number.isInteger(month) || month < 1 || month > 12 || day < 1 || day > DAYS_IN_MONTH[month - 1]) {
+    throw new DomainError('Aniversário inválido: escolha o dia e o mês.');
+  }
+  return { day, month };
+}
+
+/** Liga ou desliga os avisos de presentes e novidades, pelo próprio cliente (link do cartão). */
+function setMarketingConsentByToken(token, on) {
+  const row = db().prepare('SELECT customer_id, company_id FROM cards WHERE public_token = ?').get(String(token || ''));
+  if (!row) throw new DomainError('Cartão não encontrado.', 404);
+  db().prepare('UPDATE customers SET marketing_consent = ? WHERE id = ? AND company_id = ?').run(on ? 1 : 0, row.customer_id, row.company_id);
+  return row;
+}
+
+/** Cartão ativo de um cliente pelo e-mail (para reenviar o link ao próprio dono do e-mail). */
+function findActiveCardByEmail(companyId, email) {
+  return db().prepare(`SELECT k.public_token, c.name, c.email FROM customers c JOIN cards k ON k.customer_id = c.id
+    WHERE c.company_id = ? AND c.email = ? AND k.status = 'active' ORDER BY k.id DESC LIMIT 1`).get(companyId, clean(email, 254).toLowerCase());
 }
 
 function issueCardTx(companyId, customerId, userId) {
@@ -276,7 +303,8 @@ function getCardBySerial(companyId, serial) {
 /** Usado pela página pública do cliente e pelas carteiras (sem company_id: o token é o segredo). */
 function getCardContextByToken(publicToken) {
   if (typeof publicToken !== 'string' || publicToken.length < 20) return null;
-  const card = db().prepare(`SELECT k.*, c.name AS customer_name, co.name AS company_name, co.slug AS company_slug
+  const card = db().prepare(`SELECT k.*, c.name AS customer_name, c.email AS customer_email, c.marketing_consent,
+    co.name AS company_name, co.slug AS company_slug
     FROM cards k JOIN customers c ON c.id = k.customer_id JOIN companies co ON co.id = k.company_id
     WHERE k.public_token = ? AND co.status = 'active'`).get(publicToken);
   return card ? withProgram(card) : null;
@@ -536,7 +564,7 @@ module.exports = {
   DomainError, events, slugify, UNITS, unitOf, qty, stampBar, parseMoneyToCents, isEmail,
   createCompany, getCompanyBySlug,
   getProgram, updateProgram, setLogo, setNews, listRewards, saveReward,
-  createCustomerWithCard, issueCard, updateCustomer, setCardStatus, getCard, getCardBySerial,
+  createCustomerWithCard, parseBirthday, setMarketingConsentByToken, findActiveCardByEmail, issueCard, updateCustomer, setCardStatus, getCard, getCardBySerial,
   getCardContextByToken, getCardContextBySerial, getCardContextById, searchCustomers, getCustomer,
   earnPoints, adjustPoints, requestRedemption, lookupRedemption, confirmRedemption, redeemDirect,
   touchCard, dashboard, exportRows, toCsv, REDEMPTION_TTL_MS,

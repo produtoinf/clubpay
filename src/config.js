@@ -51,6 +51,11 @@ const config = {
     wwdrCertPath: env.APPLE_WWDR_CERT_PATH || '',
     apnsHost: env.APPLE_APNS_HOST || 'https://api.push.apple.com',
   },
+  mail: {
+    // E-mail transacional pela API da Resend (resend.com). Sem estas duas, nada é enviado e as telas não dizem que foi.
+    resendKey: env.RESEND_API_KEY || '',
+    from: env.EMAIL_FROM || '',
+  },
   infinitepay: {
     // InfiniteTag da conta que recebe as assinaturas, sem o "$" (não é segredo).
     handle: String(env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, ''),

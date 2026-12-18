@@ -3,34 +3,7 @@ const { html, raw, fmtInt } = require('./html');
 const { customerPage, flashBox } = require('./layout');
 const { csrfField, progressBar } = require('./components');
 
-function join(res, { company, program, values = {}, error = null, logoUrl }) {
-  return customerPage(`Cadastro — ${program.name}`, html`
-<section class="c-card-wrap">
-  <header class="c-hero">
-    ${logoUrl ? html`<img class="c-logo" src="${logoUrl}" alt="Logotipo ${company.name}" width="64" height="64">` : ''}
-    <p class="c-eyebrow">${company.name}</p>
-    <h1>${program.name}</h1>
-    <p>Cadastre-se para receber seu cartão de fidelidade digital e ${program.loyalty_mode === 'stamps' ? 'ganhar selos' : 'acumular pontos'} a cada compra.</p>
-  </header>
-  <div class="c-panel">
-    ${flashBox(error && { type: 'error', message: error })}
-    <form method="post" action="/c/${company.slug}" class="form" novalidate>
-      ${csrfField(res)}
-      <label>Nome completo<input name="name" required maxlength="80" autocomplete="name" value="${values.name || ''}"></label>
-      <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" value="${values.email || ''}"></label>
-      <label>Celular (opcional)<input name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="${values.phone || ''}"></label>
-      <label class="check"><input type="checkbox" name="marketing_consent" value="1" ${values.marketing_consent ? raw('checked') : ''}>
-        <span>Quero receber avisos de ${program.loyalty_mode === 'stamps' ? 'selos' : 'pontos'}, recompensas e novidades de ${company.name}.</span></label>
-      <label class="check"><input type="checkbox" name="privacy" value="1" required>
-        <span>Concordo com o uso dos meus dados para o programa de fidelidade, conforme a LGPD.</span></label>
-      <button class="btn btn-brand btn-block btn-lg" type="submit">Receber meu cartão</button>
-    </form>
-    ${program.terms ? html`<details class="terms"><summary>Regras do programa</summary><p>${program.terms}</p></details>` : ''}
-  </div>
-</section>`, program);
-}
-
-function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemptionQr, error, created }) {
+function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemptionQr, error, created, avisos }) {
   const { card: k, program, rewards, available, next } = ctx;
   const statusText = k.status === 'active' ? null : k.status === 'suspended' ? 'Suspenso' : 'Cancelado';
   const firstName = String(k.customer_name).trim().split(/\s+/)[0];
@@ -65,6 +38,7 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
   <div class="cx-body">
     ${created ? html`<div class="flash flash-ok" role="status">Cadastro concluído! Adicione o cartão à carteira do seu celular.</div>` : ''}
     ${flashBox(error && { type: 'error', message: error })}
+    ${avisos === 'on' ? html`<div class="flash flash-ok" role="status">Avisos ligados.</div>` : avisos === 'off' ? html`<div class="flash flash-ok" role="status">Avisos desligados. Você não vai mais receber novidades deste programa.</div>` : ''}
     ${redemption ? html`<section class="cx-panel redemption" role="status" aria-live="polite">
       <p class="c-eyebrow">Código de resgate · ${redemption.reward.name}</p>
       <div class="redeem-code">${redemption.code.slice(0, 4)} ${redemption.code.slice(4)}</div>
@@ -122,6 +96,13 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
         </div></li>`)}</ul>` : html`<p class="muted">Nenhuma recompensa cadastrada ainda.</p>`}
     </section>
 
+    <section class="cx-panel" id="avisos" aria-labelledby="cx-av">
+      <h2 id="cx-av">Avisos de presentes e novidades</h2>
+      <p class="small c-note">${k.marketing_consent ? `Ligados: você recebe presentes, recompensas e novidades de ${k.company_name} no cartão.` : 'Desligados: você só recebe as atualizações do seu saldo.'}</p>
+      <form method="post" action="/cartao/${k.public_token}/avisos" class="cx-avisos">${csrfField(res)}<input type="hidden" name="on" value="${k.marketing_consent ? '0' : '1'}">
+        <button class="btn ${k.marketing_consent ? 'btn-ghost' : 'btn-brand'} btn-sm" type="submit">${k.marketing_consent ? 'Desligar avisos' : 'Ligar avisos'}</button></form>
+    </section>
+
     ${k.last_message ? html`<section class="cx-panel" id="novidades" aria-labelledby="cx-news"><h2 id="cx-news">Novidades</h2><p>${k.last_message}</p></section>` : ''}
     ${program.terms ? html`<section class="cx-panel" id="regras"><details class="terms"><summary>Regras do programa</summary><p>${program.terms}</p></details></section>` : ''}
     <p class="small muted center">Esta página é pessoal: não compartilhe o link.</p>
@@ -137,11 +118,4 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
 </div>`, program, { bodyClass: 'customer customer-app' });
 }
 
-function joinExists(program, company) {
-  return customerPage(program.name, html`<section class="c-card-wrap"><div class="c-panel">
-  <h1>Você já participa</h1>
-  <p>Já existe um cartão de ${company.name} para este e-mail. Para proteger seus dados, o link do cartão não é exibido aqui:
-  peça ao atendente para mostrar o QR do seu cartão ou reenviar o link.</p></div></section>`, program);
-}
-
-module.exports = { join, card, joinExists };
+module.exports = { card };
