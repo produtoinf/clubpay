@@ -177,3 +177,11 @@ test('conta nova sem plano escolhido vai para a escolha do plano, com os dias gr
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), '/app/assinatura');
 });
+
+test('endereços antigos da vitrine (.html) levam às páginas do servidor', async () => {
+  for (const [from, to] of [['/crie-seu-cartao.html', '/crie-seu-cartao'], ['/pagina-do-cliente.html', '/pagina-do-cliente'], ['/index.html', '/']]) {
+    const r = await fetch(baseUrl + from, { redirect: 'manual' });
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.get('location'), to);
+  }
+});

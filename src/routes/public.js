@@ -15,6 +15,10 @@ const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message
 
 router.get('/', (req, res) => res.send(String(views.landing({ user: req.user }))));
 
+// Endereços da antiga vitrine estática (GitHub Pages), para links já divulgados continuarem funcionando.
+const legacy = { '/index.html': '/', '/crie-seu-cartao.html': '/crie-seu-cartao', '/pagina-do-cliente.html': '/pagina-do-cliente' };
+for (const [from, to] of Object.entries(legacy)) router.get(from, (req, res) => res.redirect(301, to));
+
 router.get('/pagina-do-cliente', (req, res) => res.send(String(views.clientDemo())));
 
 router.get('/crie-seu-cartao', (req, res) => res.send(String(views.builder({ user: req.user }))));
