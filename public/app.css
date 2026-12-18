@@ -1270,12 +1270,13 @@ span.jn-btn[aria-disabled="true"] { cursor: default; opacity: .7; transform: non
 .hw-top b { font: 700 8.8cqw/1 var(--font-sf); letter-spacing: -.025em; color: #fff; }
 .hw-btns { display: flex; gap: 2.2cqw; }
 .hw-btns i { position: relative; display: grid; place-items: center; width: 10.6cqw; height: 10.6cqw; border-radius: 50%; font: 500 5.6cqw/1 var(--font-sf); font-style: normal; color: #fff;
-  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 8px rgba(255,255,255,.06); }
 .hw-btns i:last-child { font-size: 4.2cqw; letter-spacing: .3cqw; }
 .hw-search::before { content: ""; width: 3.6cqw; height: 3.6cqw; border: .55cqw solid #fff; border-radius: 50%; transform: translate(-.5cqw, -.5cqw); }
 .hw-search::after { content: ""; position: absolute; width: 1.8cqw; height: .6cqw; border-radius: .3cqw; background: #fff; transform: translate(1.5cqw, 1.7cqw) rotate(45deg); }
 
+/* Sem backdrop-filter dentro da tela: no Safari, desfoque dentro de elemento girado em 3D deixa a tela preta. */
 /* Pilha de cartões: borda de cima iluminada (1px) e sombra suave entre as camadas; o da frente aberto */
 .hw-cards { display: flex; flex-direction: column; padding: 0 3.4cqw; }
 .hw-card { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; height: 51cqw; margin-top: -36.4cqw;
@@ -1299,7 +1300,6 @@ span.jn-btn[aria-disabled="true"] { cursor: default; opacity: .7; transform: non
 .hw-stamps { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 2.8cqw; margin: 5cqw .4cqw 5cqw; }
 .hw-stamps i { position: relative; aspect-ratio: 1; border-radius: 50%; border: .35cqw dashed color-mix(in srgb, var(--fg) 38%, transparent); }
 .hw-stamps i.on { border: 1px solid color-mix(in srgb, var(--fg) 34%, transparent); background: color-mix(in srgb, var(--fg) 14%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 50%, transparent), inset 0 0 2.4cqw color-mix(in srgb, var(--fg) 10%, transparent), 0 1cqw 2.4cqw -1.4cqw rgba(0,0,0,.5); }
 .hw-stamps i.on::after { content: ""; position: absolute; left: 50%; top: 46%; width: 22%; height: 40%; border: solid var(--fg); border-width: 0 .85cqw .85cqw 0; border-radius: .2cqw; transform: translate(-50%, -50%) rotate(45deg); }
 .hw-points { display: block; margin: 6.5cqw 0 7cqw; }
