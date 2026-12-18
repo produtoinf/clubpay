@@ -19,12 +19,15 @@ router.get('/pagina-do-cliente', (req, res) => res.send(String(views.clientDemo(
 
 router.get('/crie-seu-cartao', (req, res) => res.send(String(views.builder({ user: req.user }))));
 
+const planParam = (v) => (billing.PLANS[String(v || '')] ? String(v) : '');
+const cycleParam = (v) => (v === 'anual' ? 'anual' : 'mensal');
+
 router.get('/cadastro', (req, res) => {
   if (req.user) return res.redirect('/app');
-  res.send(String(views.signup(res)));
+  res.send(String(views.signup(res, { plan: planParam(req.query.plano), cycle: cycleParam(req.query.ciclo), plans: billing.PLANS })));
 });
 
-router.post('/cadastro', signupLimiter, sec.verifyCsrf, (req, res, next) => {
+router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) => {
   const b = req.body || {};
   try {
     if (!b.accept) throw new loyalty.DomainError('É necessário aceitar os termos de uso.');
@@ -39,11 +42,25 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, (req, res, next) => {
       ownerName: b.owner_name, companyName: b.company_name, trialDays: billing.TRIAL_DAYS,
       panelUrl: `${config.baseUrl}/app/programa`, plansUrl: `${config.baseUrl}/app/assinatura`,
     }).catch(() => {});
+    // Plano escolhido na página inicial: vai direto para o pagamento com o valor do plano.
+    const plan = planParam(b.plan);
+    const cycle = cycleParam(b.cycle);
+    if (plan && billing.configured()) {
+      try {
+        const { url, orderNsu } = await billing.createCheckout(companyId, user, plan, cycle);
+        sec.audit(req, 'billing.checkout', 'billing_order', orderNsu, { plan, cycle }, companyId);
+        return res.redirect(303, url);
+      } catch (err) {
+        console.error('[ClubPay] checkout após o cadastro:', err.message);
+        res.flash('error', 'Conta criada, mas não foi possível abrir o pagamento agora. Escolha o plano em Assinatura.');
+        return res.redirect('/app/assinatura');
+      }
+    }
     res.flash('ok', 'Conta criada! Configure seu programa de fidelidade.');
     res.redirect('/app/programa');
   } catch (e) {
     if (!e.expose) return next(e);
-    res.status(400).send(String(views.signup(res, { values: b, error: e.message })));
+    res.status(400).send(String(views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), cycle: cycleParam(b.cycle), plans: billing.PLANS })));
   }
 });
 

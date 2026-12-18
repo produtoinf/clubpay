@@ -75,6 +75,7 @@
         box.setAttribute('data-cycle', c);
         $$('[data-set-cycle]', box).forEach(function (o) { o.setAttribute('aria-pressed', o === opt ? 'true' : 'false'); });
         $$('[data-cycle-input]', box).forEach(function (i) { i.value = c; });
+        $$('[data-cycle-link]', box).forEach(function (a) { a.setAttribute('href', a.getAttribute('data-cycle-link') + '&ciclo=' + c); });
       });
     });
   });
