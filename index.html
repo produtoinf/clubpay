@@ -10,8 +10,8 @@
 <link rel="preload" href="./public/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
 <script src="./public/js-flag.js?v=a5937e56ab"></script>
-<link rel="stylesheet" href="./public/app.css?v=9500fed7d6">
-<script src="./public/app.js?v=44d19effec" defer></script>
+<link rel="stylesheet" href="./public/app.css?v=19fa489ef9">
+<script src="./public/app.js?v=0730b1defa" defer></script>
 </head>
 <body class="site landing">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -47,6 +47,9 @@
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pontos e recompensas atualizados na hora</li>
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".14"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Painel completo para sua equipe</li>
       </ul>
+      <a class="flag-strip reveal" href="#mundo" aria-label="Ver o mapa de países">
+        <img src="./public/flags/es.svg" alt="" width="30" height="30" style="--i:0"><img src="./public/flags/mx.svg" alt="" width="30" height="30" style="--i:1"><img src="./public/flags/us.svg" alt="" width="30" height="30" style="--i:2"><img src="./public/flags/ar.svg" alt="" width="30" height="30" style="--i:3"><img src="./public/flags/it.svg" alt="" width="30" height="30" style="--i:4"><img src="./public/flags/br.svg" alt="" width="30" height="30" style="--i:5">
+      </a>
     </div>
     <div class="hero-visual reveal">
       <figure class="phone" role="img" aria-label="Ilustração do cartão fidelidade ClubPay no celular: 4 de 5 selos, próxima recompensa Café grátis">
@@ -133,6 +136,26 @@
   <a href="#como-funciona" data-dot>Como funciona</a><a href="#recursos" data-dot>Recursos</a>
   <a href="#carteiras" data-dot>Carteiras</a><a href="#seguranca" data-dot>Segurança</a>
 </nav>
+
+<section id="mundo" class="section globe-section" aria-labelledby="globe-title">
+  <div class="container">
+    <header class="section-head globe-head reveal">
+      <p class="globe-chip"><span aria-hidden="true"></span>Apple Wallet · Google Wallet</p>
+      <h2 id="globe-title">Pronto para clientes <span class="grad">do mundo todo.</span></h2>
+      <p>O cartão vai para a carteira do celular do cliente e acompanha ele aonde for. Gire o globo e toque nas bandeiras.</p>
+    </header>
+    <div class="globe-stage reveal">
+      <div class="globe" data-globe data-dots="./public/globe-dots.json?v=c82401aebe" tabindex="0" role="group"
+        aria-label="Globo interativo com bandeiras. Arraste ou use as setas do teclado para girar.">
+        <canvas aria-hidden="true"></canvas>
+        <div class="globe-pins">
+          <button type="button" class="globe-pin" data-lat="39" data-lon="-98" aria-label="Estados Unidos" title="Estados Unidos"><img src="./public/flags/us.svg" alt="" width="34" height="34"><span class="globe-tip">Estados Unidos</span></button><button type="button" class="globe-pin" data-lat="57" data-lon="-106" aria-label="Canadá" title="Canadá"><img src="./public/flags/ca.svg" alt="" width="34" height="34"><span class="globe-tip">Canadá</span></button><button type="button" class="globe-pin" data-lat="23.6" data-lon="-102.5" aria-label="México" title="México"><img src="./public/flags/mx.svg" alt="" width="34" height="34"><span class="globe-tip">México</span></button><button type="button" class="globe-pin" data-lat="4.6" data-lon="-74" aria-label="Colômbia" title="Colômbia"><img src="./public/flags/co.svg" alt="" width="34" height="34"><span class="globe-tip">Colômbia</span></button><button type="button" class="globe-pin" data-lat="7.5" data-lon="-66" aria-label="Venezuela" title="Venezuela"><img src="./public/flags/ve.svg" alt="" width="34" height="34"><span class="globe-tip">Venezuela</span></button><button type="button" class="globe-pin" data-lat="-9.5" data-lon="-75" aria-label="Peru" title="Peru"><img src="./public/flags/pe.svg" alt="" width="34" height="34"><span class="globe-tip">Peru</span></button><button type="button" class="globe-pin" data-lat="-10.5" data-lon="-52" aria-label="Brasil" title="Brasil"><img src="./public/flags/br.svg" alt="" width="34" height="34"><span class="globe-tip">Brasil</span></button><button type="button" class="globe-pin" data-lat="-31" data-lon="-71" aria-label="Chile" title="Chile"><img src="./public/flags/cl.svg" alt="" width="34" height="34"><span class="globe-tip">Chile</span></button><button type="button" class="globe-pin" data-lat="-35" data-lon="-64.5" aria-label="Argentina" title="Argentina"><img src="./public/flags/ar.svg" alt="" width="34" height="34"><span class="globe-tip">Argentina</span></button><button type="button" class="globe-pin" data-lat="53" data-lon="-1.8" aria-label="Reino Unido" title="Reino Unido"><img src="./public/flags/gb.svg" alt="" width="34" height="34"><span class="globe-tip">Reino Unido</span></button><button type="button" class="globe-pin" data-lat="52.3" data-lon="5.5" aria-label="Países Baixos" title="Países Baixos"><img src="./public/flags/nl.svg" alt="" width="34" height="34"><span class="globe-tip">Países Baixos</span></button><button type="button" class="globe-pin" data-lat="46.6" data-lon="2.4" aria-label="França" title="França"><img src="./public/flags/fr.svg" alt="" width="34" height="34"><span class="globe-tip">França</span></button><button type="button" class="globe-pin" data-lat="51.1" data-lon="10.4" aria-label="Alemanha" title="Alemanha"><img src="./public/flags/de.svg" alt="" width="34" height="34"><span class="globe-tip">Alemanha</span></button><button type="button" class="globe-pin" data-lat="52" data-lon="19.4" aria-label="Polônia" title="Polônia"><img src="./public/flags/pl.svg" alt="" width="34" height="34"><span class="globe-tip">Polônia</span></button><button type="button" class="globe-pin" data-lat="49" data-lon="31.4" aria-label="Ucrânia" title="Ucrânia"><img src="./public/flags/ua.svg" alt="" width="34" height="34"><span class="globe-tip">Ucrânia</span></button><button type="button" class="globe-pin" data-lat="39.6" data-lon="-8.1" aria-label="Portugal" title="Portugal"><img src="./public/flags/pt.svg" alt="" width="34" height="34"><span class="globe-tip">Portugal</span></button><button type="button" class="globe-pin" data-lat="40.2" data-lon="-3.7" aria-label="Espanha" title="Espanha"><img src="./public/flags/es.svg" alt="" width="34" height="34"><span class="globe-tip">Espanha</span></button><button type="button" class="globe-pin" data-lat="42.8" data-lon="12.5" aria-label="Itália" title="Itália"><img src="./public/flags/it.svg" alt="" width="34" height="34"><span class="globe-tip">Itália</span></button><button type="button" class="globe-pin" data-lat="45.9" data-lon="25" aria-label="Romênia" title="Romênia"><img src="./public/flags/ro.svg" alt="" width="34" height="34"><span class="globe-tip">Romênia</span></button><button type="button" class="globe-pin" data-lat="39" data-lon="35" aria-label="Turquia" title="Turquia"><img src="./public/flags/tr.svg" alt="" width="34" height="34"><span class="globe-tip">Turquia</span></button><button type="button" class="globe-pin" data-lat="31.8" data-lon="-6.5" aria-label="Marrocos" title="Marrocos"><img src="./public/flags/ma.svg" alt="" width="34" height="34"><span class="globe-tip">Marrocos</span></button><button type="button" class="globe-pin" data-lat="-29" data-lon="24.5" aria-label="África do Sul" title="África do Sul"><img src="./public/flags/za.svg" alt="" width="34" height="34"><span class="globe-tip">África do Sul</span></button><button type="button" class="globe-pin" data-lat="24" data-lon="54.3" aria-label="Emirados Árabes" title="Emirados Árabes"><img src="./public/flags/ae.svg" alt="" width="34" height="34"><span class="globe-tip">Emirados Árabes</span></button><button type="button" class="globe-pin" data-lat="22" data-lon="79" aria-label="Índia" title="Índia"><img src="./public/flags/in.svg" alt="" width="34" height="34"><span class="globe-tip">Índia</span></button><button type="button" class="globe-pin" data-lat="35" data-lon="104" aria-label="China" title="China"><img src="./public/flags/cn.svg" alt="" width="34" height="34"><span class="globe-tip">China</span></button><button type="button" class="globe-pin" data-lat="36.5" data-lon="127.9" aria-label="Coreia do Sul" title="Coreia do Sul"><img src="./public/flags/kr.svg" alt="" width="34" height="34"><span class="globe-tip">Coreia do Sul</span></button><button type="button" class="globe-pin" data-lat="36.2" data-lon="138.3" aria-label="Japão" title="Japão"><img src="./public/flags/jp.svg" alt="" width="34" height="34"><span class="globe-tip">Japão</span></button><button type="button" class="globe-pin" data-lat="-25" data-lon="134" aria-label="Austrália" title="Austrália"><img src="./public/flags/au.svg" alt="" width="34" height="34"><span class="globe-tip">Austrália</span></button>
+        </div>
+      </div>
+      <p class="globe-hint" aria-hidden="true">Arraste para girar · toque numa bandeira</p>
+    </div>
+  </div>
+</section>
 
 <section id="como-funciona" class="section" data-section>
   <div class="container">

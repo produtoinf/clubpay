@@ -689,3 +689,50 @@ body.customer-app .customer-footer { padding-bottom: 110px; }
 .video-sound:hover { transform: translateY(-1px); background: #fff; }
 .video-sound:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
 @media (max-width: 560px) { .video-sound { left: 10px; top: 10px; padding: 8px 12px; font-size: .82rem; } }
+
+/* Faixa de bandeiras no topo */
+.flag-strip { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; padding: 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); text-decoration: none; }
+.flag-strip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 6px 14px -6px rgba(0,0,0,.5);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.flag-strip img + img { margin-left: -2px; }
+.flag-strip:hover img { transform: translateY(-3px); }
+.flag-strip:hover img:nth-child(even) { transform: translateY(-5px); }
+.flag-strip:focus-visible { outline: 3px solid #a78bfa; outline-offset: 3px; }
+
+/* Globo 3D */
+.globe-section { overflow: hidden; background:
+  radial-gradient(60% 50% at 50% 62%, rgba(139,92,246,.10), transparent 70%), #fff; }
+.globe-head { text-align: center; max-width: 760px; margin: 0 auto; }
+.globe-head h2 { font-size: clamp(2.1rem, 5.2vw, 3.9rem); line-height: 1.02; letter-spacing: -.035em; margin: 14px 0 14px; }
+.globe-head p { color: var(--muted); font-size: 1.08rem; }
+.globe-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; border: 1px solid #e6defa;
+  background: #faf8ff; font: 600 .74rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-600); }
+.globe-chip span { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
+.globe-stage { position: relative; margin: 34px auto 0; max-width: 640px; }
+.globe { position: relative; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
+.globe.is-dragging { cursor: grabbing; }
+.globe:focus-visible { box-shadow: 0 0 0 3px #a78bfa; border-radius: 50%; }
+.globe canvas { display: block; position: absolute; inset: 0; filter: drop-shadow(0 40px 60px rgba(76,29,149,.22)); }
+.globe::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2%; height: 6%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(46,16,101,.22), transparent); pointer-events: none; }
+.globe-pins { position: absolute; inset: 0; }
+.globe-pin { position: absolute; left: 0; top: 0; padding: 0 0 9px; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%;
+  transition: opacity .2s ease; will-change: transform; }
+.globe-pin::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 10px; height: 10px; background: #fff; transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px; box-shadow: 2px 2px 4px rgba(46,16,101,.18); }
+.globe-pin img { position: relative; z-index: 1; display: block; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 3px solid #fff;
+  box-sizing: content-box; box-shadow: 0 10px 20px -8px rgba(46,16,101,.55), 0 2px 4px rgba(46,16,101,.18); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.globe-pin:hover img, .globe-pin:focus-visible img, .globe-pin.is-active img { transform: translateY(-4px) scale(1.12); }
+.globe-pin:focus-visible { outline: none; }
+.globe-pin:focus-visible img { box-shadow: 0 0 0 3px #a78bfa, 0 10px 20px -8px rgba(46,16,101,.55); }
+.globe-pin.is-hidden { pointer-events: none; }
+.globe-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 4px); white-space: nowrap; padding: 6px 10px; border-radius: 9px;
+  background: var(--ink); color: #fff; font: 600 .8rem/1 var(--font-display); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+.globe-pin:hover .globe-tip, .globe-pin:focus-visible .globe-tip, .globe-pin.is-active .globe-tip { opacity: 1; transform: translate(-50%, 0); }
+.globe-hint { margin-top: 6px; text-align: center; color: var(--muted); font-size: .86rem; }
+@media (max-width: 560px) {
+  .globe-pin img { width: 26px; height: 26px; border-width: 2px; }
+  .flag-strip img { width: 26px; height: 26px; }
+}
+@media (max-width: 560px) { .globe-chip { font-size: .66rem; letter-spacing: .1em; white-space: nowrap; } }
