@@ -518,6 +518,23 @@
       new IntersectionObserver(function (en) { wVisible = en[0].isIntersecting; if (wVisible) startAuto(); else stopAuto(); }).observe(wallet);
     }
     document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); else startAuto(); });
+    // 3D: o aparelho acompanha o mouse; ao sair, volta a balançar sozinho
+    var tilt = document.querySelector('[data-wallet-tilt]');
+    if (tilt && wStage && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
+      var settle = 0;
+      wStage.addEventListener('pointermove', function (e) {
+        var r = wStage.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        clearTimeout(settle); tilt.classList.remove('is-settling'); tilt.classList.add('is-tracking');
+        tilt.style.setProperty('--ry', (x * 26).toFixed(2) + 'deg');
+        tilt.style.setProperty('--rx', (6 - y * 14).toFixed(2) + 'deg');
+      });
+      wStage.addEventListener('pointerleave', function () {
+        tilt.classList.add('is-settling');
+        tilt.style.setProperty('--ry', '-26deg'); tilt.style.setProperty('--rx', '14deg');
+        settle = setTimeout(function () { tilt.classList.remove('is-tracking', 'is-settling'); tilt.style.removeProperty('--ry'); tilt.style.removeProperty('--rx'); }, 820);
+      });
+    }
   }
 
   // ---------- Cartões que aparecem aos poucos conforme a rolagem ----------
