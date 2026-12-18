@@ -10,11 +10,10 @@
     var dark = pref === 'escuro' || (pref === 'auto' && mq && mq.matches);
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0a0a0b' : '#5c2d0e');
+    if (meta) meta.setAttribute('content', dark ? '#0a0a0b' : '#f3efe9');
   };
-  // As páginas públicas têm um único visual (preto e laranja); a escolha de tema vale só no painel.
-  var isPanel = /^\/app(\/|$)/.test(location.pathname);
-  var current = function () { return isPanel ? read() : 'escuro'; };
+  // Padrão: escuro. Quem escolher o tema claro (botão sol/lua ou painel) mantém a escolha.
+  var current = read;
   apply(current());
   if (mq) {
     var onChange = function () { if (current() === 'auto') apply('auto'); };
