@@ -148,7 +148,7 @@ function appPage(req, res, title, body, { active = '' } = {}) {
 <div class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
     <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a></div>
-    <div class="tenant"><span class="tenant-mark" aria-hidden="true">${user.company.name.slice(0, 1).toUpperCase()}</span>
+    <div class="tenant"><span class="tenant-mark${res.locals.logoUrl ? ' has-img' : ''}" aria-hidden="true">${res.locals.logoUrl ? html`<img src="${res.locals.logoUrl}" alt="">` : user.company.name.slice(0, 1).toUpperCase()}</span>
       <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>
     <nav>${groups.map(([g, list]) => html`<div class="nav-group"><p class="nav-group-title">${g}</p><ul>
       ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}

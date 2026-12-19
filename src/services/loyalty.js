@@ -92,7 +92,10 @@ function stampBar(program, balance, goal) {
 }
 
 function getProgram(companyId) {
-  return db().prepare('SELECT * FROM programs WHERE company_id = ?').get(companyId);
+  const p = db().prepare('SELECT * FROM programs WHERE company_id = ?').get(companyId);
+  // node:sqlite devolve BLOB como Uint8Array; o Express só envia como imagem se for Buffer (senão vira JSON).
+  if (p && p.logo_png && !Buffer.isBuffer(p.logo_png)) p.logo_png = Buffer.from(p.logo_png.buffer, p.logo_png.byteOffset, p.logo_png.byteLength);
+  return p;
 }
 
 function updateProgram(companyId, input) {

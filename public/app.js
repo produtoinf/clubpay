@@ -276,16 +276,51 @@
     });
   } else if (gps) { gps.hidden = true; }
 
+  // ---------- Foto do comércio: qualquer foto vira um PNG quadrado (recorte central) ----------
   var lform = document.querySelector('[data-logo-form]');
   if (lform) {
     var input = lform.querySelector('[data-logo-input]');
     var hidden = lform.querySelector('[data-logo-data]');
+    var prev = lform.querySelector('[data-logo-prev]');
+    var save = lform.querySelector('[data-logo-save]');
+    var tip = lform.querySelector('[data-logo-tip]');
+    var MAX = 500 * 1024; // o servidor aceita até 512 KB
+    var setTip = function (t, bad) { tip.textContent = t; tip.classList.toggle('is-bad', !!bad); };
+    var toPng = function (img, size) {
+      var c = document.createElement('canvas'); c.width = size; c.height = size;
+      var g = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+      return c.toDataURL('image/png');
+    };
     input.addEventListener('change', function () {
       var f = input.files && input.files[0];
+      hidden.value = ''; save.disabled = true;
       if (!f) return;
-      if (f.type !== 'image/png' || f.size > 512 * 1024) { alert('Envie um PNG de até 512 KB.'); input.value = ''; return; }
-      var reader = new FileReader();
-      reader.onload = function () { hidden.value = reader.result; };
+      if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { setTip('Escolha uma imagem (JPG, PNG ou WebP).', true); input.value = ''; return; }
+      if (f.size > 20 * 1024 * 1024) { setTip('A foto tem mais de 20 MB. Escolha uma menor.', true); input.value = ''; return; }
+      setTip('Preparando a foto…');
+      var img = new Image(), reader = new FileReader();
+      img.onload = function () {
+        if (img.naturalWidth < 29 || img.naturalHeight < 29) { setTip('A foto é pequena demais. Use uma com pelo menos 160 pixels.', true); return; }
+        var data = '', sizes = [512, 400, 320, 256];
+        for (var i = 0; i < sizes.length; i++) {
+          data = toPng(img, Math.min(sizes[i], Math.min(img.naturalWidth, img.naturalHeight)));
+          if ((data.length - 22) * 0.75 <= MAX) break;
+        }
+        if ((data.length - 22) * 0.75 > MAX) { setTip('Não foi possível reduzir a foto. Tente outra.', true); return; }
+        hidden.value = data;
+        prev.innerHTML = '<img src="' + data + '" alt="Nova foto do comércio">';
+        prev.classList.add('is-new');
+        save.disabled = false;
+        setTip('Pronto! Confira o recorte e clique em Salvar foto.');
+      };
+      img.onerror = function () {
+        setTip('Este formato não abriu neste navegador (fotos HEIC do iPhone só abrem no Safari). Tente JPG ou PNG.', true);
+      };
+      // a política de segurança aceita imagens data: (não blob:)
+      reader.onload = function () { img.src = String(reader.result); };
+      reader.onerror = function () { setTip('Não foi possível ler a foto. Tente outra.', true); };
       reader.readAsDataURL(f);
     });
     input.removeAttribute('name');

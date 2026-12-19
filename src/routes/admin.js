@@ -29,7 +29,13 @@ router.use((req, res, next) => {
   next();
 });
 // Unidade do programa (pontos ou selos) para os textos do painel.
-router.use((req, res, next) => { res.locals.unit = loyalty.unitOf(loyalty.getProgram(cid(req))); next(); });
+router.use((req, res, next) => {
+  const program = loyalty.getProgram(cid(req));
+  res.locals.unit = loyalty.unitOf(program);
+  // Foto/logo do comércio (aparece no menu do painel)
+  res.locals.logoUrl = program.logo_png ? `/marca/${req.user.company.slug}/logo.png?v=${encodeURIComponent(program.updated_at)}` : null;
+  next();
+});
 
 /** Executa a ação; erros de negócio viram mensagem e voltam para `back`. */
 function action(fn) {
@@ -183,11 +189,11 @@ router.post('/programa', perm('program.edit'), action((req, res) => {
 
 router.post('/programa/logo', perm('program.edit'), action((req, res) => {
   const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.logo_base64 || ''));
-  if (!m) throw new loyalty.DomainError('Selecione uma imagem PNG.');
+  if (!m) throw new loyalty.DomainError('Escolha uma foto antes de salvar.');
   loyalty.setLogo(cid(req), Buffer.from(m[1], 'base64'));
   audit(req, 'program.logo_updated', 'program', cid(req));
-  res.flash('ok', 'Logotipo atualizado.');
-  res.redirect('/app/programa');
+  res.flash('ok', 'Foto do comércio atualizada. Os cartões nas carteiras serão atualizados.');
+  res.redirect('/app/programa#foto');
 }));
 
 router.post('/programa/localizacao', perm('program.edit'), action((req, res) => {
