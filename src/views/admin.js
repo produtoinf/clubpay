@@ -88,6 +88,7 @@ function dashboard(req, res, { totals, daily, recent }, wallets) {
 
   const steps = [
     { done: true, title: 'Conta criada', text: 'Seu programa de fidelidade já existe.' },
+    { done: Boolean(res.locals.logoUrl), title: 'Adicione a foto do comércio', text: 'Sua logo ou fachada no cartão do cliente.', href: '/app/programa#foto', cta: 'Adicionar foto' },
     { done: totals.activeRewards > 0, title: 'Cadastre recompensas', text: 'Dê motivos para o cliente voltar.', href: '/app/recompensas', cta: 'Criar recompensa' },
     { done: wallets.apple.configured || wallets.google.configured, title: 'Ative as carteiras digitais', text: 'Libera os botões de Apple Wallet e Google Wallet.', href: '/app/integracoes', cta: 'Configurar' },
     { done: totals.customers > 0, title: 'Cadastre o primeiro cliente', text: 'Divulgue a página de cadastro no balcão.', href: `/c/${req.user.company.slug}`, cta: 'Abrir página', external: true },
@@ -368,11 +369,20 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
       <h2>Prévia do cartão</h2>
       <div data-preview-card>${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: p.loyalty_mode === 'stamps' ? 4 : 120, unit: U(res), stampsGoal: p.loyalty_mode === 'stamps' ? 10 : 0, nextValue: rewardsCount ? `Sua recompensa · faltam ${p.loyalty_mode === 'stamps' ? 6 : 30}` : '—', bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
       <p class="small muted">Prévia aproximada. Cada carteira aplica o próprio layout.</p>
-      <h2>Logotipo</h2>
-      <form method="post" action="/app/programa/logo" class="form" data-logo-form>${csrfField(res)}
+    </section>
+    <section class="card photo" id="foto" aria-labelledby="photo-title">
+      <h2 id="photo-title">Foto do comércio</h2>
+      <p class="small muted">Use a logo ou uma foto da fachada. Ela aparece no cartão do cliente, na página de cadastro e no menu do painel.</p>
+      <form method="post" action="/app/programa/logo" class="photo-form" data-logo-form>${csrfField(res)}
         <input type="hidden" name="logo_base64" data-logo-data>
-        <label>Imagem PNG (quadrada, mín. 160×160, até 512 KB)<input type="file" accept="image/png" data-logo-input required></label>
-        <button class="btn btn-ghost" type="submit">Enviar logotipo</button>
+        <div class="photo-row">
+          <span class="photo-prev" data-logo-prev>${logoUrl ? html`<img src="${logoUrl}" alt="Foto atual do comércio">` : html`<span>${req.user.company.name.slice(0, 1).toUpperCase()}</span>`}</span>
+          <div class="photo-actions">
+            <label class="btn btn-ghost btn-sm photo-pick">${logoUrl ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" data-logo-input></label>
+            <button class="btn btn-primary btn-sm" type="submit" data-logo-save disabled>Salvar foto</button>
+            <p class="small muted photo-tip" data-logo-tip>JPG, PNG ou WebP, do computador ou do celular. Recortamos em quadrado.</p>
+          </div>
+        </div>
       </form>
     </section>
     ${nearStore(res, p)}

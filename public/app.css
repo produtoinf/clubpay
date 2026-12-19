@@ -2269,3 +2269,21 @@ body.app .near-help ul { margin: 10px 0 0; padding-left: 18px; display: grid; ga
 body.app .program-grid > aside { display: grid; gap: 12px; align-content: start; }
 body.app .program-grid > aside .card.sticky { position: static; }
 body.app .program-grid > aside .near { margin-top: 0; }
+
+/* Painel · Foto do comércio */
+body.app .tenant-mark.has-img { background: #fff; padding: 0; overflow: hidden; border: 1px solid var(--p-line); }
+body.app .tenant-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.app .photo h2 { margin-bottom: 2px; }
+body.app .photo > p { margin: 0 0 14px; }
+body.app .photo-row { display: flex; gap: 16px; align-items: center; }
+body.app .photo-prev { width: 88px; height: 88px; flex: none; border-radius: 22px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(135deg, #ff9a3c, #e8650a); color: #fff; font: 600 2rem/1 var(--font); border: 1px solid var(--p-line);
+  box-shadow: 0 10px 24px -14px rgba(0,0,0,.45); transition: transform .3s cubic-bezier(.2,.9,.3,1.4); }
+body.app .photo-prev img { width: 100%; height: 100%; object-fit: cover; display: block; background: #fff; }
+body.app .photo-prev.is-new { transform: scale(1.04); box-shadow: 0 0 0 3px var(--p-accent-soft), 0 10px 24px -14px rgba(0,0,0,.45); }
+body.app .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+body.app .photo-pick { position: relative; cursor: pointer; }
+body.app .photo-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+body.app .photo-tip { flex-basis: 100%; margin: 2px 0 0; }
+body.app .photo-tip.is-bad { color: #dc2626; }
+body.app .photo-actions .btn[disabled] { opacity: .45; cursor: not-allowed; }
