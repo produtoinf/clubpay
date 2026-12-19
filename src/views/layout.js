@@ -32,6 +32,7 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assetBase}fonts/inter-extralight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assetBase}fonts/clubpay-logo.woff2" as="font" type="font/woff2" crossorigin>
+${bodyClass === 'app' ? raw(`<link rel="preload" href="${assetBase}fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>`) : ''}
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
 <script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
@@ -93,42 +94,65 @@ const themePicker = html`<div class="theme-pick" data-theme-pick hidden>
 </div>`;
 
 const NAV = [
-  { href: '/app', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10', perm: null },
-  { href: '/app/caixa', label: 'Caixa', icon: 'M4 7h16v12H4zM4 11h16M8 15h3', perm: ['transactions.earn', 'transactions.redeem'] },
-  { href: '/app/clientes', label: 'Clientes', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6z', perm: ['customers.view'] },
-  { href: '/app/programa', label: 'Programa', icon: 'M4 6h16v12H4zM8 10h8M8 14h5', perm: ['program.edit'] },
-  { href: '/app/recompensas', label: 'Recompensas', icon: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z', perm: ['program.edit'] },
-  { href: '/app/campanhas', label: 'Campanhas', icon: 'M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 010 6', perm: ['notifications.send'] },
-  { href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
-  { href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
-  { href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
-  { href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
-  { href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
+  { group: 'Operação', href: '/app', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10', perm: null },
+  { group: 'Operação', href: '/app/caixa', label: 'Caixa', icon: 'M4 7h16v12H4zM4 11h16M8 15h3', perm: ['transactions.earn', 'transactions.redeem'] },
+  { group: 'Operação', href: '/app/clientes', label: 'Clientes', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6z', perm: ['customers.view'] },
+  { group: 'Fidelidade', href: '/app/programa', label: 'Programa', icon: 'M4 6h16v12H4zM8 10h8M8 14h5', perm: ['program.edit'] },
+  { group: 'Fidelidade', href: '/app/recompensas', label: 'Recompensas', icon: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z', perm: ['program.edit'] },
+  { group: 'Fidelidade', href: '/app/campanhas', label: 'Campanhas', icon: 'M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 010 6', perm: ['notifications.send'] },
+  { group: 'Gestão', href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
+  { group: 'Gestão', href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
+  { group: 'Gestão', href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
+  { group: 'Conta', href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
+  { group: 'Conta', href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
 ];
 
 const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/** Aviso de teste grátis ou vencimento próximo, no topo do painel. */
+/** Aviso de teste grátis ou vencimento próximo, no topo do painel (com barra de progresso do período). */
 function billingBanner(st, active) {
   if (!st || active === '/app/assinatura') return '';
   const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
-  if (st.state === 'trial') return html`<p class="billing-banner">Teste grátis: faltam <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Escolher um plano</a></p>`;
-  if (st.state === 'active' && st.daysLeft <= 5) return html`<p class="billing-banner is-warn">Seu plano vence em <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Renovar agora</a></p>`;
+  const bar = (left, total) => html`<span class="bb-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Math.round(((total - left) / total) * 100)))}%"></i></span>`;
+  if (st.state === 'trial') {
+    return html`<div class="billing-banner bb"><span class="bb-dot" aria-hidden="true"></span>
+      <p><strong>Teste grátis</strong> · faltam ${dias(st.daysLeft)}</p>${bar(st.daysLeft, 3)}
+      <a class="bb-cta" href="/app/assinatura">Escolher um plano</a></div>`;
+  }
+  if (st.state === 'active' && st.daysLeft <= 5) {
+    return html`<div class="billing-banner bb is-warn"><span class="bb-dot" aria-hidden="true"></span>
+      <p><strong>Plano vencendo</strong> · faltam ${dias(st.daysLeft)}</p>
+      <a class="bb-cta" href="/app/assinatura">Renovar agora</a></div>`;
+  }
   return '';
+}
+
+/** Selo do plano ao lado do nome da empresa. */
+function planChip(st) {
+  if (!st) return '';
+  if (st.state === 'trial') return html`<span class="plan-chip is-trial">Teste</span>`;
+  if (st.state === 'active') return html`<span class="plan-chip">${st.plan ? st.plan.name : 'Ativo'}</span>`;
+  return html`<span class="plan-chip is-off">Vencido</span>`;
 }
 
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '' } = {}) {
   const user = req.user;
   const items = NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
+  const groups = [];
+  for (const n of items) {
+    const last = groups[groups.length - 1];
+    if (last && last[0] === n.group) last[1].push(n); else groups.push([n.group, [n]]);
+  }
   return html`${head(title, { bodyClass: 'app' })}
 <div class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
-    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${brand}</a></div>
-    <div class="tenant"><span class="tenant-label">Empresa</span><strong>${user.company.name}</strong></div>
-    <nav><ul>
-      ${items.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
-    </ul></nav>
+    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a></div>
+    <div class="tenant"><span class="tenant-mark" aria-hidden="true">${user.company.name.slice(0, 1).toUpperCase()}</span>
+      <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>
+    <nav>${groups.map(([g, list]) => html`<div class="nav-group"><p class="nav-group-title">${g}</p><ul>
+      ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
+    </ul></div>`)}</nav>
     <div class="sidebar-foot">
       <div class="me"><span class="avatar" aria-hidden="true">${user.name.slice(0, 1).toUpperCase()}</span>
         <span><strong>${user.name}</strong><small>${user.email}</small></span></div>
@@ -140,8 +164,8 @@ function appPage(req, res, title, body, { active = '' } = {}) {
     <header class="topbar">
       <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
         ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
-      <h1>${title}</h1>
-      <a class="btn btn-ghost btn-sm" href="/c/${user.company.slug}" target="_blank" rel="noopener">Página de cadastro do cliente ↗</a>
+      <div class="topbar-title"><span class="crumb">${user.company.name}</span><h1>${title}</h1></div>
+      <a class="btn btn-ghost btn-sm topbar-link" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Página do cliente</span></a>
       ${themePicker}
     </header>
     <main id="conteudo" class="content">

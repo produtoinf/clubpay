@@ -62,27 +62,77 @@ function dailyChart(daily, u) {
 </figure>`;
 }
 
+const KPI_ICONS = {
+  users: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6zM21 19v-1a3.5 3.5 0 00-2.5-3.4M17 4.6a3 3 0 010 5.8',
+  card: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 10h18M7 15h3',
+  up: 'M4 17l6-6 4 4 6-7M14 8h6v6',
+  gift: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  money: 'M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5 9.2 10.4 12 11s5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3',
+};
+const kIcon = (d) => html`<span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+
+/** Saudação conforme a hora de Brasília. */
+function greeting(name) {
+  const h = Number(new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(new Date()));
+  const part = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const date = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date());
+  return { text: `${part}, ${String(name).split(' ')[0]}`, date: date.charAt(0).toUpperCase() + date.slice(1) };
+}
+
 function dashboard(req, res, { totals, daily, recent }, wallets) {
-  const stat = (label, value, hint = '') => html`<div class="stat"><span class="stat-label">${label}</span><strong class="stat-value">${value}</strong>${hint ? html`<span class="stat-hint">${hint}</span>` : ''}</div>`;
-  const setup = [];
-  if (!wallets.apple.configured || !wallets.google.configured) setup.push(html`<li><a href="/app/integracoes">Configure as carteiras digitais</a> para liberar os botões de Apple Wallet e Google Wallet.</li>`);
-  if (!totals.activeRewards) setup.push(html`<li><a href="/app/recompensas">Cadastre recompensas</a> para motivar seus clientes.</li>`);
-  if (!totals.customers) setup.push(html`<li>Divulgue a <a href="/c/${req.user.company.slug}" target="_blank" rel="noopener">página de cadastro dos clientes</a> no balcão.</li>`);
+  const u = U(res);
+  const kpi = (iconD, label, value, hint = '', tone = '') => html`<div class="kpi${tone ? ` kpi-${tone}` : ''}">
+    <div class="kpi-top">${kIcon(iconD)}<span class="kpi-label">${label}</span></div>
+    <strong class="kpi-value">${value}</strong>${hint ? html`<span class="kpi-hint">${hint}</span>` : ''}</div>`;
+
+  const steps = [
+    { done: true, title: 'Conta criada', text: 'Seu programa de fidelidade já existe.' },
+    { done: totals.activeRewards > 0, title: 'Cadastre recompensas', text: 'Dê motivos para o cliente voltar.', href: '/app/recompensas', cta: 'Criar recompensa' },
+    { done: wallets.apple.configured || wallets.google.configured, title: 'Ative as carteiras digitais', text: 'Libera os botões de Apple Wallet e Google Wallet.', href: '/app/integracoes', cta: 'Configurar' },
+    { done: totals.customers > 0, title: 'Cadastre o primeiro cliente', text: 'Divulgue a página de cadastro no balcão.', href: `/c/${req.user.company.slug}`, cta: 'Abrir página', external: true },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+  const check = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const onboarding = doneCount < steps.length ? html`<section class="card onboard" aria-labelledby="onb-title">
+  <div class="onboard-head">
+    <div><h2 id="onb-title">Primeiros passos</h2><p class="muted">Complete para deixar o ClubPay pronto para os seus clientes.</p></div>
+    <div class="onboard-progress" role="img" aria-label="${doneCount} de ${steps.length} concluídos">
+      <span class="onboard-count"><strong>${doneCount}</strong>/${steps.length}</span>
+      <span class="onboard-bar"><i style="width:${Math.round((doneCount / steps.length) * 100)}%"></i></span>
+    </div>
+  </div>
+  <ol class="steps">${steps.map((st) => html`<li class="${st.done ? 'is-done' : ''}">
+    <span class="step-mark" aria-hidden="true">${st.done ? check : ''}</span>
+    <span class="step-body"><strong>${st.title}</strong><small>${st.text}</small></span>
+    ${st.done ? html`<span class="step-status">Concluído</span>` : html`<a class="btn btn-ghost btn-sm" href="${st.href}" ${st.external ? raw('target="_blank" rel="noopener"') : ''}>${st.cta}</a>`}
+  </li>`)}</ol>
+</section>` : '';
+
+  const g = greeting(req.user.name);
+  const actions = [];
+  if (can(req, 'transactions.earn')) actions.push(html`<a class="btn btn-primary btn-sm" href="/app/caixa">Registrar compra</a>`);
+  if (can(req, 'customers.edit')) actions.push(html`<a class="btn btn-ghost btn-sm" href="/app/clientes/novo">Novo cliente</a>`);
+
   return appPage(req, res, 'Visão geral', html`
-${setup.length ? html`<section class="card notice"><h2>Primeiros passos</h2><ul>${setup}</ul></section>` : ''}
-<section class="stats" aria-label="Indicadores">
-  ${stat('Clientes', fmtInt(totals.customers))}
-  ${stat('Cartões ativos', fmtInt(totals.activeCards), `${fmtInt(totals.issuedCards)} emitidos no total`)}
-  ${stat(`${U(res).title} acumulados`, fmtInt(totals.pointsIssued), `${fmtInt(totals.pointsOutstanding)} em circulação`)}
-  ${stat(`${U(res).title} resgatados`, fmtInt(totals.pointsRedeemed), `${fmtInt(totals.rewardsRedeemed)} resgates`)}
-  ${stat('Recompensas ativas', fmtInt(totals.activeRewards))}
-  ${stat('Vendas pontuadas (30 dias)', fmtMoney(totals.revenue30))}
+<div class="dash-hero">
+  <div><p class="dash-date">${g.date}</p><h2 class="dash-hello">${g.text}</h2></div>
+  ${actions.length ? html`<div class="dash-actions">${actions}</div>` : ''}
+</div>
+${onboarding}
+<section class="kpis" aria-label="Indicadores">
+  ${kpi(KPI_ICONS.users, 'Clientes', fmtInt(totals.customers))}
+  ${kpi(KPI_ICONS.card, 'Cartões ativos', fmtInt(totals.activeCards), `${fmtInt(totals.issuedCards)} emitidos no total`)}
+  ${kpi(KPI_ICONS.up, `${u.title} acumulados`, fmtInt(totals.pointsIssued), `${fmtInt(totals.pointsOutstanding)} em circulação`)}
+  ${kpi(KPI_ICONS.gift, `${u.title} resgatados`, fmtInt(totals.pointsRedeemed), `${fmtInt(totals.rewardsRedeemed)} resgates`)}
+  ${kpi(KPI_ICONS.star, 'Recompensas ativas', fmtInt(totals.activeRewards))}
+  ${kpi(KPI_ICONS.money, 'Vendas pontuadas', fmtMoney(totals.revenue30), 'últimos 30 dias', 'accent')}
 </section>
-<div class="grid-2">
-  <section class="card">${dailyChart(daily, U(res))}</section>
+<div class="grid-2 dash-grid">
+  <section class="card">${dailyChart(daily, u)}</section>
   <section class="card">
-    <div class="row-between"><h2>Atividade recente</h2>${can(req, 'reports.view') ? html`<a class="small" href="/app/relatorios">Relatórios →</a>` : ''}</div>
-    ${recent.length ? html`<ul class="activity">${recent.map((t) => html`<li>
+    <div class="row-between card-head"><h2>Atividade recente</h2>${can(req, 'reports.view') ? html`<a class="small link-arrow" href="/app/relatorios">Ver relatórios</a>` : ''}</div>
+    ${recent.length ? html`<ul class="activity">${recent.slice(0, 7).map((t) => html`<li>
       <span class="act-type act-${t.type}">${TX_LABELS[t.type]}</span>
       <span class="act-main"><a href="/app/clientes/${t.customer_id}">${t.customer_name}</a>
         <small>${t.reward_name || t.note || ''}${t.amount_cents ? ` · ${fmtMoney(t.amount_cents)}` : ''} · ${fmtDate(t.created_at)}</small></span>
