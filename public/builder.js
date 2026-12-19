@@ -11,6 +11,9 @@
   var KEY = 'clubpay:cartao';
   var MAX_LOGO = 2 * 1024 * 1024;
   var byId = {}; TYPES.forEach(function (t) { byId[t.id] = t; });
+  var EMOJI = JSON.parse(root.getAttribute('data-emoji') || '{}');
+  var EMOJI_BASE = root.getAttribute('data-emoji-base') || '';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var def = byId.outro;
   var state = { type: '', name: '', logo: '', color: def.color, icon: def.icon, bg: 'degrade', mode: def.mode, goal: def.goal, reward: def.reward };
@@ -58,7 +61,13 @@
   // ---------- prévia ----------
   var card = $('[data-card]'), strip = $('[data-strip]'), notif = $('[data-notif]');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /** Emoji 3D (imagem) quando existe; senão, o caractere. */
+  var emo = function (ch, cls) {
+    return EMOJI[ch] ? '<img class="e3d' + (cls ? ' ' + cls : '') + '" src="' + EMOJI_BASE + EMOJI[ch] + '.webp" alt="" draggable="false">' : esc(ch);
+  };
   var lastNotif = '';
+  // teste do cartão: quantos selos/pontos a prévia mostra (null = valor de exemplo)
+  var demo = null, demoKey = '', justAdded = -1;
   var renderPreview = function () {
     var name = state.name.trim() || (state.type ? byId[state.type].name : 'Seu negócio');
     var c = state.color, light = luma(c) > .42, fg = light ? '#1b1410' : '#ffffff';
@@ -78,30 +87,40 @@
     $('[data-reward]').textContent = state.reward.trim() || 'Seu prêmio';
 
     var pattern = state.bg === 'padrao'
-      ? '<div class="bcard-pattern" aria-hidden="true">' + new Array(19).join('<i>' + esc(state.icon) + '</i>') + '</div>' : '';
+      ? '<div class="bcard-pattern" aria-hidden="true">' + new Array(19).join('<i>' + emo(state.icon) + '</i>') + '</div>' : '';
+    var key = state.mode + ':' + state.goal;
+    if (key !== demoKey) { demoKey = key; demo = null; justAdded = -1; }
+    var full = false;
     var msg;
     if (state.mode === 'stamps') {
-      var goal = state.goal, have = Math.max(1, Math.round(goal * .4)), cells = '';
+      var goal = state.goal, have = demo === null ? Math.max(1, Math.round(goal * .4)) : demo, cells = '';
+      full = have >= goal;
       for (var i = 0; i < goal; i++) {
         var last = i === goal - 1;
-        cells += '<span class="st' + (i < have ? ' on' : '') + (last ? ' gift' : '') + '">' + (i < have ? esc(state.icon) : last ? '🎁' : '') + '</span>';
+        cells += '<span class="st' + (i < have ? ' on' : '') + (last ? ' gift' : '') + (i === justAdded ? ' just' : '') + '" style="--i:' + i + '">'
+          + (i < have ? emo(state.icon) : last ? emo('🎁', 'ghost') : '') + '</span>';
       }
       strip.innerHTML = pattern + '<div class="bcard-stamps n' + goal + '">' + cells + '</div>';
       $('[data-count-label]').textContent = 'Selos';
       $('[data-count]').textContent = have + '/' + goal;
-      $('[data-reward-label]').textContent = 'Faltam ' + (goal - have) + ' para';
-      msg = 'Novo selo! Agora você tem ' + have + ' de ' + goal + '.';
+      $('[data-reward-label]').textContent = full ? 'Prêmio liberado' : 'Faltam ' + (goal - have) + ' para';
+      msg = full ? 'Cartela completa! Seu prêmio está liberado.' : have === 0 ? 'Prêmio resgatado! A cartela recomeçou.' : 'Novo selo! Agora você tem ' + have + ' de ' + goal + '.';
+      $('[data-demo-label]').textContent = full ? 'Resgatar prêmio' : 'Dar um selo';
     } else {
-      var g = state.goal, pts = Math.round(g * .64), pct = Math.round(pts / g * 100);
-      strip.innerHTML = pattern + '<div class="bcard-points"><span class="ic">' + esc(state.icon) + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="ic">🎁</span></div>';
+      var g = state.goal, pts = demo === null ? Math.round(g * .64) : demo, pct = Math.min(100, Math.round(pts / g * 100));
+      full = pts >= g;
+      strip.innerHTML = pattern + '<div class="bcard-points"><span class="ic">' + emo(state.icon) + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="ic' + (full ? ' ready' : '') + '">' + emo('🎁') + '</span></div>';
       $('[data-count-label]').textContent = 'Pontos';
       $('[data-count]').textContent = pts.toLocaleString('pt-BR');
-      $('[data-reward-label]').textContent = 'Faltam ' + (g - pts).toLocaleString('pt-BR') + ' pontos para';
-      msg = '+40 pontos! Agora você tem ' + pts.toLocaleString('pt-BR') + '.';
+      $('[data-reward-label]').textContent = full ? 'Prêmio liberado' : 'Faltam ' + (g - pts).toLocaleString('pt-BR') + ' pontos para';
+      var step = Math.max(10, Math.round(g / 8 / 10) * 10);
+      msg = full ? 'Pontos suficientes! Seu prêmio está liberado.' : pts === 0 ? 'Prêmio resgatado! Os pontos recomeçaram.' : '+' + step + ' pontos! Agora você tem ' + pts.toLocaleString('pt-BR') + '.';
+      $('[data-demo-label]').textContent = full ? 'Resgatar prêmio' : 'Somar ' + step + ' pontos';
     }
     $('[data-notif-msg]').textContent = msg;
+    card.classList.toggle('is-full', full);
     var ico = $('[data-notif-ico]');
-    ico.textContent = state.icon; ico.style.background = c;
+    ico.innerHTML = emo(full ? '🎁' : state.icon); ico.style.background = c;
     $('[data-qr]').innerHTML = qr(hash(name));
     if (msg + c + state.icon !== lastNotif) {
       lastNotif = msg + c + state.icon;
@@ -149,6 +168,8 @@
     }
     else if (b.hasAttribute('data-goal')) { state.goal = Number(b.getAttribute('data-goal')); touched.goal = 1; update(); }
     else if (b.hasAttribute('data-logo-remove')) { state.logo = ''; $('[data-logo-input]').value = ''; update(); }
+    else if (b.hasAttribute('data-demo-add')) demoAdd();
+    else if (b.hasAttribute('data-demo-reset')) { demo = 0; justAdded = -1; renderPreview(); }
     else if (b.hasAttribute('data-next')) { if (canNext()) go(cur + 1); }
     else if (b.hasAttribute('data-back')) go(cur - 1);
     else if (b.hasAttribute('data-soon')) {
@@ -180,6 +201,51 @@
     rd.onerror = function () { logoErr.textContent = 'Não foi possível ler a imagem.'; logoErr.hidden = false; };
     rd.readAsDataURL(f);
   });
+
+  // ---------- teste do cartão ----------
+  var burst = $('[data-burst]');
+  var celebrate = function () {
+    if (reduce || !burst) return;
+    var parts = ['🎉', '🎁', state.icon, '⭐'], out = '';
+    for (var i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2 + Math.random() * .4, d = 90 + Math.random() * 70;
+      out += '<span style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 30) + 'px;--r:' + Math.round(Math.random() * 360 - 180) + 'deg;--d:' + (i % 4) * 40 + 'ms">' + emo(parts[i % parts.length]) + '</span>';
+    }
+    burst.innerHTML = out; burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
+  };
+  var demoAdd = function () {
+    var stamps = state.mode === 'stamps', goal = state.goal;
+    var curVal = demo === null ? (stamps ? Math.max(1, Math.round(goal * .4)) : Math.round(goal * .64)) : demo;
+    if (curVal >= goal) { demo = 0; justAdded = -1; card.classList.add('redeem'); setTimeout(function () { card.classList.remove('redeem'); }, 500); renderPreview(); return; }
+    if (stamps) { justAdded = curVal; demo = curVal + 1; }
+    else { demo = Math.min(goal, curVal + Math.max(10, Math.round(goal / 8 / 10) * 10)); }
+    renderPreview();
+    justAdded = -1; // a animação do carimbo roda só uma vez
+    if (demo >= goal) celebrate();
+  };
+
+  // cartão que inclina com o mouse, com reflexo de luz
+  var tilt = $('[data-tilt]');
+  if (tilt && !reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var raf = 0, tx = 0, ty = 0;
+    tilt.addEventListener('pointermove', function (e) {
+      var r = tilt.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        tilt.style.setProperty('--ry', ((tx - .5) * 16).toFixed(2) + 'deg');
+        tilt.style.setProperty('--rx', ((.5 - ty) * 12).toFixed(2) + 'deg');
+        tilt.style.setProperty('--gx', (tx * 100).toFixed(1) + '%');
+        tilt.style.setProperty('--gy', (ty * 100).toFixed(1) + '%');
+        tilt.classList.add('is-tilting');
+      });
+    });
+    tilt.addEventListener('pointerleave', function () {
+      tilt.classList.remove('is-tilting');
+      tilt.style.removeProperty('--rx'); tilt.style.removeProperty('--ry');
+    });
+  }
 
   // ---------- resumo ----------
   var renderSummary = function () {

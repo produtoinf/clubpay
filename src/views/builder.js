@@ -26,6 +26,15 @@ const COLORS = [
 ];
 const ICONS = ['⭐', '☕', '🍔', '🥐', '🍺', '🍦', '🍕', '✂️', '💅', '💪', '🐾', '🛍️', '❤️', '🎁'];
 const STEPS = 6;
+/** Emojis 3D (Microsoft Fluent Emoji, licença MIT: public/emoji/LICENSE-FluentEmoji.txt). O caractere continua sendo o valor salvo. */
+const EMOJI_3D = {
+  '☕': 'cafe', '🍔': 'hamburguer', '🥐': 'croissant', '🍺': 'chope', '🍦': 'sorvete', '🍕': 'pizza', '✂️': 'tesoura',
+  '💅': 'unhas', '💪': 'biceps', '🐾': 'patas', '🛍️': 'sacolas', '⭐': 'estrela', '❤️': 'coracao', '🎁': 'presente',
+  '🎟️': 'ingresso', '💎': 'diamante', '👀': 'olhos', '🎉': 'confete',
+};
+const e3d = (ch, base, size = 32) => (EMOJI_3D[ch]
+  ? html`<img class="e3d" src="${base}emoji/${EMOJI_3D[ch]}.webp" alt="" width="${size}" height="${size}" decoding="async" draggable="false">`
+  : ch);
 
 const arrow = html`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const back = html`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -44,7 +53,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
   const soon = staticSite && !appUrl && !user;
 
   return publicPage('Crie seu cartão', html`
-<section class="bld" data-builder data-types="${JSON.stringify(TYPES)}" data-signup="${signup}" data-steps="${STEPS}" aria-labelledby="bld-title">
+<section class="bld" data-builder data-types="${JSON.stringify(TYPES)}" data-emoji="${JSON.stringify(EMOJI_3D)}" data-emoji-base="${base}emoji/" data-signup="${signup}" data-steps="${STEPS}" aria-labelledby="bld-title">
   <div class="container">
     <header class="bld-head reveal">
       <p class="globe-chip"><span aria-hidden="true"></span>6 passos · 1 minuto · grátis</p>
@@ -56,11 +65,13 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
       <aside class="bld-preview" aria-label="Prévia do cartão">
         <div class="bld-stage">
           <div class="bld-notif" data-notif aria-live="polite">
-            <span class="bld-notif-ico" data-notif-ico>⭐</span>
+            <span class="bld-notif-ico" data-notif-ico>${e3d('⭐', base, 22)}</span>
             <span class="bld-notif-txt"><b data-notif-name>Seu negócio</b><span data-notif-msg>Novo selo! Agora você tem 3 de 10.</span></span>
             <small>agora</small>
           </div>
+          <div class="bcard-wrap" data-tilt>
           <div class="bcard" data-card>
+            <span class="bcard-glare" aria-hidden="true"></span>
             <div class="bcard-top">
               <span class="bcard-logo" data-logo>SN</span>
               <b class="bcard-name" data-name>Seu negócio</b>
@@ -73,7 +84,13 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
             </div>
             <div class="bcard-qr"><svg data-qr viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"></svg><small>Mostre no caixa</small></div>
           </div>
-          <p class="bld-caption">Prévia ilustrativa · o cartão real leva a sua logo</p>
+          <div class="bcard-burst" data-burst aria-hidden="true"></div>
+          </div>
+          <div class="bld-try" role="group" aria-label="Teste o cartão">
+            <button type="button" class="bld-try-add" data-demo-add><span class="plus" aria-hidden="true">+</span><span data-demo-label>Dar um selo</span></button>
+            <button type="button" class="bld-try-reset" data-demo-reset aria-label="Zerar o teste" title="Zerar o teste"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 4v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <p class="bld-caption">Teste o cartão · prévia ilustrativa</p>
         </div>
       </aside>
 
@@ -87,7 +104,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
         <form class="bld-form" data-form novalidate>
           ${step(1, 'Qual é o seu tipo de negócio?', 'Usamos isso para sugerir cores, ícone e prêmio. Você pode mudar tudo depois.', html`
             <div class="bld-types">
-              ${TYPES.map((t) => html`<button type="button" class="bld-type" data-type="${t.id}" aria-pressed="false"><span class="e" aria-hidden="true">${t.emoji}</span><span>${t.label}</span></button>`)}
+              ${TYPES.map((t) => html`<button type="button" class="bld-type" data-type="${t.id}" aria-pressed="false"><span class="e" aria-hidden="true">${e3d(t.emoji, base, 40)}</span><span>${t.label}</span></button>`)}
             </div>`)}
 
           ${step(2, 'Como se chama o seu negócio?', 'É o nome que aparece no topo do cartão.', html`
@@ -114,7 +131,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
               </div></div>
             <div class="bld-group"><span class="bld-label">Ícone dos selos</span>
               <div class="bld-icons">
-                ${ICONS.map((i) => html`<button type="button" class="bld-icon" data-icon="${i}" aria-pressed="false">${i}</button>`)}
+                ${ICONS.map((i) => html`<button type="button" class="bld-icon" data-icon="${i}" aria-pressed="false" aria-label="Ícone ${EMOJI_3D[i] || i}">${e3d(i, base, 30)}</button>`)}
               </div></div>
             <div class="bld-group"><span class="bld-label">Fundo</span>
               <div class="bld-bgs">
@@ -123,9 +140,9 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
 
           ${step(4, 'Que tipo de programa você quer?', 'Dá para trocar depois, enquanto nenhum cliente tiver saldo.', html`
             <div class="bld-options">
-              <button type="button" class="bld-opt" data-mode="stamps" aria-pressed="false"><span class="e" aria-hidden="true">🎟️</span>
+              <button type="button" class="bld-opt" data-mode="stamps" aria-pressed="false"><span class="e" aria-hidden="true">${e3d('🎟️', base, 40)}</span>
                 <span><b>Selos <em class="bld-rec" data-rec="stamps" hidden>Recomendado</em></b><small>Cada visita ou compra vale um selo. Completou a cartela, ganhou o prêmio.</small></span></button>
-              <button type="button" class="bld-opt" data-mode="points" aria-pressed="false"><span class="e" aria-hidden="true">💎</span>
+              <button type="button" class="bld-opt" data-mode="points" aria-pressed="false"><span class="e" aria-hidden="true">${e3d('💎', base, 40)}</span>
                 <span><b>Pontos <em class="bld-rec" data-rec="points" hidden>Recomendado</em></b><small>Cada real gasto vira pontos, trocados por recompensas.</small></span></button>
             </div>`)}
 
@@ -140,7 +157,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
           ${step(6, 'Seu cartão está pronto!', 'Confira o resumo. Ao criar sua conta, você ajusta tudo isso no painel.', html`
             <dl class="bld-summary" data-summary></dl>
             <a class="bld-client-link" href="${clientPage}">
-              <span class="bld-client-ico" aria-hidden="true">👀</span>
+              <span class="bld-client-ico" aria-hidden="true">${e3d('👀', base, 28)}</span>
               <span><b>Veja a página dos seus clientes</b><small>Onde eles se cadastram e recebem o cartão no celular e por e-mail.</small></span>
               <span class="bld-client-go" aria-hidden="true">→</span></a>
             <div class="bld-final">
@@ -168,4 +185,4 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
     ctaHref: staticSite ? (appUrl ? `${appUrl.replace(/\/$/, '')}/cadastro` : './#em-breve') : '/cadastro' });
 }
 
-module.exports = { builder, TYPES };
+module.exports = { builder, TYPES, EMOJI_3D };
