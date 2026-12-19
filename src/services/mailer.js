@@ -70,7 +70,7 @@ function welcomeEmail({ ownerName, companyName, trialDays, panelUrl, plansUrl })
   const trial = days > 0 ? `${days} ${days === 1 ? 'dia' : 'dias'}, com tudo liberado` : '';
   const subject = `Bem-vindo ao ClubPay, ${companyName}`;
   const text = `${first}, a conta de ${companyName} foi criada.\n\n`
-    + (trial ? `Teste grátis: ${trial}.\n\n` : '')
+    + (days > 0 ? `Você tem ${days} ${days === 1 ? 'dia grátis' : 'dias grátis'}, com tudo liberado.\n\n` : '')
     + 'Próximos passos:\n'
     + '1. Configure seu programa de fidelidade (selos ou pontos) e o prêmio.\n'
     + '2. Compartilhe a página de cadastro com seus clientes: cada um recebe o cartão por e-mail e na carteira do celular.\n'
