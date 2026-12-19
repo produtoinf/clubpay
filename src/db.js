@@ -212,6 +212,10 @@ const ADDED_COLUMNS = {
   programs: {
     loyalty_mode: "TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps'))",
     stamps_per_purchase: 'INTEGER NOT NULL DEFAULT 1',
+    // Localização da loja: o celular do cliente avisa quando ele passa perto (Apple Wallet e Google Wallet)
+    store_lat: 'REAL',
+    store_lng: 'REAL',
+    store_msg: 'TEXT',
   },
 };
 function migrate(db) {

@@ -259,6 +259,23 @@
   }
 
   // ---------- Upload do logotipo (PNG em base64) ----------
+  // Aviso perto da loja: preenche as coordenadas com a localização atual do navegador
+  var gps = document.querySelector('[data-near-gps]');
+  if (gps && navigator.geolocation) {
+    gps.addEventListener('click', function () {
+      var tip = document.querySelector('[data-near-tip]'), input = document.querySelector('[data-near-input]');
+      var label = gps.textContent; gps.disabled = true; gps.textContent = 'Localizando…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        input.value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+        gps.disabled = false; gps.textContent = label;
+        if (tip) tip.textContent = 'Localização encontrada (precisão de ' + Math.round(pos.coords.accuracy) + ' m). Clique em Salvar localização.';
+      }, function (err) {
+        gps.disabled = false; gps.textContent = label;
+        if (tip) tip.textContent = err.code === 1 ? 'Permita o acesso à localização no navegador e tente de novo.' : 'Não foi possível pegar a localização. Cole um link do Google Maps.';
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    });
+  } else if (gps) { gps.hidden = true; }
+
   var lform = document.querySelector('[data-logo-form]');
   if (lform) {
     var input = lform.querySelector('[data-logo-input]');

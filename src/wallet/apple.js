@@ -126,6 +126,11 @@ function buildPassJson({ card, program, next, available, rewards = [] }, { passT
       ],
     },
   };
+  // Aviso por proximidade: o iPhone mostra o cartão na tela bloqueada quando o cliente chega perto da loja.
+  // O raio é decidido pelo iOS (maxDistance só pode diminuí-lo, por isso não é usado).
+  if (program.store_lat != null && program.store_lng != null && card.status === 'active') {
+    pass.locations = [{ latitude: program.store_lat, longitude: program.store_lng, relevantText: (program.store_msg || '').slice(0, 80) || undefined }];
+  }
   if (card.status === 'canceled') pass.voided = true;
   return pass;
 }

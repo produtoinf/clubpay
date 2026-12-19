@@ -156,6 +156,47 @@ function setLogo(companyId, buffer) {
   touchAllCards(companyId);
 }
 
+const DEFAULT_NEAR_MSG = 'Você está perto! Passe aqui e aproveite seu cartão.';
+/**
+ * Lê coordenadas em "lat, lng" ou de um link do Google Maps (…/@-23.55,-46.63,17z, ?q=-23.55,-46.63, !3d…!4d…).
+ * Retorna null se não encontrar.
+ */
+function parseLocation(input) {
+  const s = String(input ?? '').trim();
+  if (!s) return null;
+  const num = '(-?\\d{1,3}(?:\\.\\d+)?)';
+  const pats = [
+    new RegExp(`!3d${num}!4d${num}`),
+    new RegExp(`@${num},${num}`),
+    new RegExp(`[?&](?:q|query|ll|destination)=${num}(?:,|%2C)\\s*${num}`, 'i'),
+    new RegExp(`^${num}\\s*[,;\\s]\\s*${num}$`),
+  ];
+  for (const re of pats) {
+    const m = re.exec(s);
+    if (m) return { lat: Number(m[1]), lng: Number(m[2]) };
+  }
+  return null;
+}
+
+/** Define (ou remove, com local vazio) a localização da loja usada nos avisos por proximidade. */
+function setStoreLocation(companyId, input) {
+  const raw = String(input.location ?? '').trim();
+  if (!raw) {
+    db().prepare(`UPDATE programs SET store_lat = NULL, store_lng = NULL, store_msg = NULL, updated_at = datetime('now') WHERE company_id = ?`).run(companyId);
+    touchAllCards(companyId);
+    return null;
+  }
+  const loc = parseLocation(raw);
+  if (!loc || !(loc.lat >= -90 && loc.lat <= 90) || !(loc.lng >= -180 && loc.lng <= 180) || (loc.lat === 0 && loc.lng === 0)) {
+    throw new DomainError('Localização inválida. Use o botão "Usar minha localização" na loja, cole um link do Google Maps ou digite no formato -23.5505, -46.6333.');
+  }
+  const msg = clean(input.message, 80) || DEFAULT_NEAR_MSG;
+  const lat = Math.round(loc.lat * 1e6) / 1e6, lng = Math.round(loc.lng * 1e6) / 1e6;
+  db().prepare(`UPDATE programs SET store_lat = ?, store_lng = ?, store_msg = ?, updated_at = datetime('now') WHERE company_id = ?`).run(lat, lng, msg, companyId);
+  touchAllCards(companyId);
+  return { lat, lng, msg };
+}
+
 function setNews(companyId, text) {
   db().prepare(`UPDATE programs SET news = ? WHERE company_id = ?`).run(clean(text, 300), companyId);
 }
@@ -561,6 +602,7 @@ function toCsv(rows) {
 }
 
 module.exports = {
+  parseLocation, setStoreLocation, DEFAULT_NEAR_MSG,
   DomainError, events, slugify, UNITS, unitOf, qty, stampBar, parseMoneyToCents, isEmail,
   createCompany, getCompanyBySlug,
   getProgram, updateProgram, setLogo, setNews, listRewards, saveReward,
