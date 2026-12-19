@@ -1,0 +1,14 @@
+name = "clubpay"
+main = "src/worker.mjs"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clubpay"
+database_id = "5f3daff4-47d1-42c4-a893-9dafb93ad4b8"
+migrations_dir = "migrations"
