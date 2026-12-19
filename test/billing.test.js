@@ -11,7 +11,7 @@ const billing = require('../src/services/billing');
 let A, owner, server, baseUrl;
 const realFetch = global.fetch;
 const calls = [];
-let checkReply = { success: true, paid: true, amount: 11990, paid_amount: 11990, installments: 1, capture_method: 'pix' };
+let checkReply = { success: true, paid: true, amount: 10990, paid_amount: 10990, installments: 1, capture_method: 'pix' };
 
 before(async () => {
   config.infinitepay.handle = 'lojateste';
@@ -43,8 +43,8 @@ test('empresa nova começa em teste grátis de 3 dias com limites do Premium', (
   assert.equal(billing.status(A.companyId, later).state, 'expired');
 });
 
-test('o plano Premium custa R$ 199,90 por mês e o anual vale 10 mensalidades', () => {
-  assert.equal(billing.PLANS.premium.monthly, 19990);
+test('o plano Premium custa R$ 169,90 por mês e o anual vale 10 mensalidades', () => {
+  assert.equal(billing.PLANS.premium.monthly, 16990);
   for (const p of Object.values(billing.PLANS)) assert.equal(p.yearly, p.monthly * 10);
 });
 
@@ -54,11 +54,11 @@ test('cria o link de pagamento com a InfiniteTag, preço em centavos e order_nsu
   const c = calls.find((x) => x.url.endsWith('/links'));
   assert.equal(c.body.handle, 'lojateste');
   assert.equal(c.body.order_nsu, orderNsu);
-  assert.deepEqual(c.body.items, [{ quantity: 1, price: 11990, description: 'ClubPay Profissional · mensal' }]);
+  assert.deepEqual(c.body.items, [{ quantity: 1, price: 10990, description: 'ClubPay Profissional · mensal' }]);
   assert.match(c.body.redirect_url, /\/app\/assinatura\/retorno$/);
   const order = dbm.get().prepare('SELECT * FROM billing_orders WHERE order_nsu = ?').get(orderNsu);
   assert.equal(order.status, 'pending');
-  assert.equal(order.amount_cents, 11990);
+  assert.equal(order.amount_cents, 10990);
 });
 
 test('recusa plano inválido e link de checkout fora da InfinitePay', async () => {
@@ -72,11 +72,11 @@ test('webhook só libera o plano depois de conferir no payment_check, e uma vez 
   const { orderNsu } = await billing.createCheckout(A.companyId, owner, 'profissional', 'mensal');
   checkReply = { success: true, paid: false };
   let r = await fetch(`${baseUrl}/webhooks/infinitepay`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ order_nsu: orderNsu, invoice_slug: 'abc', transaction_nsu: 't1', amount: 11990, paid_amount: 11990 }) });
+    body: JSON.stringify({ order_nsu: orderNsu, invoice_slug: 'abc', transaction_nsu: 't1', amount: 10990, paid_amount: 10990 }) });
   assert.equal(r.status, 200);
   assert.equal(billing.status(A.companyId).state, 'trial', 'aviso sem pagamento confirmado não libera nada');
 
-  checkReply = { success: true, paid: true, amount: 11990, paid_amount: 12300, installments: 3, capture_method: 'credit_card' };
+  checkReply = { success: true, paid: true, amount: 10990, paid_amount: 11300, installments: 3, capture_method: 'credit_card' };
   r = await fetch(`${baseUrl}/webhooks/infinitepay`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ order_nsu: orderNsu, invoice_slug: 'abc', transaction_nsu: 't1' }) });
   assert.equal(r.status, 200);
@@ -108,9 +108,9 @@ test('valor pago menor que o do pedido não libera o plano', async () => {
 
 test('renovação antecipada soma ao período que resta', () => {
   const before = billing.status(A.companyId).until;
-  const order = { id: 0, company_id: A.companyId, user_id: owner.id, order_nsu: 'manual', plan: 'premium', cycle: 'anual', amount_cents: 199900 };
+  const order = { id: 0, company_id: A.companyId, user_id: owner.id, order_nsu: 'manual', plan: 'premium', cycle: 'anual', amount_cents: 169900 };
   order.id = Number(dbm.get().prepare(`INSERT INTO billing_orders (company_id, user_id, order_nsu, plan, cycle, amount_cents) VALUES (?,?,?,?,?,?)`)
-    .run(A.companyId, owner.id, 'manual', 'premium', 'anual', 199900).lastInsertRowid);
+    .run(A.companyId, owner.id, 'manual', 'premium', 'anual', 169900).lastInsertRowid);
   billing.activate(order, { captureMethod: 'pix' });
   const st = billing.status(A.companyId);
   assert.equal(st.plan.id, 'premium');
@@ -144,6 +144,6 @@ test('painel vencido redireciona para a Assinatura', async () => {
   const htmlText = await bill.text();
   assert.equal(bill.status, 200);
   assert.match(htmlText, /período de teste terminou/);
-  assert.match(htmlText, /R\$\s199,90/);
+  assert.match(htmlText, /R\$\s169,90/);
   assert.match(bill.headers.get('content-security-policy'), /form-action 'self' https:\/\/pay\.google\.com https:\/\/checkout\.infinitepay\.io/);
 });
