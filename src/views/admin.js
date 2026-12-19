@@ -290,6 +290,42 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
 }
 
 // ---------------- Programa ----------------
+/** Aviso quando o cliente passa perto da loja (localização gravada no cartão da carteira digital). */
+function nearStore(res, p) {
+  const has = p.store_lat != null && p.store_lng != null;
+  const coords = has ? `${p.store_lat}, ${p.store_lng}` : '';
+  return html`<section class="card near" id="perto-da-loja" aria-labelledby="near-title">
+  <div class="near-head">
+    <span class="near-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+    <div><h2 id="near-title">Aviso perto da loja</h2>
+      <p class="small muted">Quando o cliente com o cartão na carteira passar perto, o celular dele mostra um aviso.</p></div>
+    <span class="near-status ${has ? 'is-on' : ''}">${has ? 'Ligado' : 'Desligado'}</span>
+  </div>
+  <form method="post" action="/app/programa/localizacao" class="form" data-near-form>${csrfField(res)}
+    <label>Localização da loja
+      <span class="near-loc"><input name="location" value="${coords}" placeholder="-23.5505, -46.6333 ou link do Google Maps" data-near-input autocomplete="off">
+      <button class="btn btn-ghost btn-sm" type="button" data-near-gps>Usar minha localização</button></span>
+    </label>
+    <p class="small muted near-tip" data-near-tip>Dica: clique em <b>Usar minha localização</b> estando dentro da loja.</p>
+    ${has ? html`<a class="small near-map" href="https://www.google.com/maps?q=${p.store_lat},${p.store_lng}" target="_blank" rel="noopener">Ver no mapa ↗</a>` : ''}
+    <label>Mensagem no iPhone <span class="muted">(até 80 caracteres)</span>
+      <input name="message" maxlength="80" value="${p.store_msg || ''}" placeholder="Você está perto! Passe aqui e aproveite seu cartão."></label>
+    <div class="row-actions">
+      <button class="btn btn-primary btn-sm" type="submit">Salvar localização</button>
+      ${has ? html`<button class="btn btn-ghost btn-sm" type="submit" name="remove" value="1" formnovalidate>Desligar aviso</button>` : ''}
+    </div>
+  </form>
+  <details class="near-help"><summary>Como funciona</summary>
+    <ul class="small muted">
+      <li><b>iPhone (Apple Wallet):</b> o cartão aparece na tela bloqueada com a sua mensagem quando o cliente chega perto. O iPhone decide a distância e quando mostrar.</li>
+      <li><b>Android (Google Wallet):</b> o Google avisa quando o cliente entra na área da loja e fica ali alguns instantes. O texto do aviso é do Google.</li>
+      <li>O cliente pode fechar o aviso a qualquer momento, e precisa estar com a localização do celular ligada.</li>
+      <li>A localização do cliente nunca sai do celular dele: nem você nem o ClubPay ficam sabendo onde ele está.</li>
+    </ul>
+  </details>
+</section>`;
+}
+
 function program(req, res, { program: p, logoUrl, rewardsCount }) {
   const v = (n) => (p[n] ?? '');
   return appPage(req, res, 'Programa de fidelidade', html`
@@ -339,6 +375,7 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
         <button class="btn btn-ghost" type="submit">Enviar logotipo</button>
       </form>
     </section>
+    ${nearStore(res, p)}
   </aside>
 </div>`, { active: '/app/programa' });
 }

@@ -2245,3 +2245,27 @@ html[data-theme="dark"] body:not(.customer):not(.customer-app) .bld-try-reset { 
   .bcard-wrap .bcard { transform: none; }
 }
 @media (max-width: 900px) { .bcard-wrap { --rx: 0deg; --ry: 0deg; } }
+
+/* Painel · Aviso perto da loja */
+body.app .near { margin-top: 12px; }
+body.app .near-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+body.app .near-head h2 { margin: 0 0 2px; }
+body.app .near-head p { margin: 0; }
+body.app .near-head > div { flex: 1; min-width: 0; }
+body.app .near-ico { width: 34px; height: 34px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--p-accent-soft); color: var(--p-accent); }
+body.app .near-ico svg { width: 18px; height: 18px; }
+body.app .near-status { flex: none; font-size: .72rem; font-weight: 600; padding: .25em .6em; border-radius: 6px; background: var(--p-surface-2); color: var(--p-muted); border: 1px solid var(--p-line); }
+body.app .near-status.is-on { background: rgba(22,163,74,.1); color: #16a34a; border-color: rgba(22,163,74,.25); }
+body.app .near-loc { display: flex; gap: 8px; margin-top: 6px; }
+body.app .near-loc input { flex: 1; min-width: 0; margin: 0; }
+body.app .near-loc .btn { white-space: nowrap; }
+body.app .near-tip { margin: -4px 0 0; }
+body.app .near-map { display: inline-block; margin: -2px 0 4px; color: var(--p-accent); font-weight: 500; text-decoration: none; }
+body.app .near .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+body.app .near-help { margin-top: 14px; border-top: 1px solid var(--p-line); padding-top: 12px; }
+body.app .near-help summary { cursor: pointer; font-size: .84rem; font-weight: 550; color: var(--p-ink-2); }
+body.app .near-help ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+@media (max-width: 560px) { body.app .near-loc { flex-direction: column; } }
+body.app .program-grid > aside { display: grid; gap: 12px; align-content: start; }
+body.app .program-grid > aside .card.sticky { position: static; }
+body.app .program-grid > aside .near { margin-top: 0; }

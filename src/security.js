@@ -181,7 +181,9 @@ function securityHeaders(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(self), geolocation=(), microphone=()');
+  // Localização liberada só na página do programa (botão "Usar minha localização" do aviso perto da loja)
+  const geo = req.path === '/app/programa' ? 'geolocation=(self)' : 'geolocation=()';
+  res.setHeader('Permissions-Policy', `camera=(self), ${geo}, microphone=()`);
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   if (config.isProd) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();

@@ -190,6 +190,13 @@ router.post('/programa/logo', perm('program.edit'), action((req, res) => {
   res.redirect('/app/programa');
 }));
 
+router.post('/programa/localizacao', perm('program.edit'), action((req, res) => {
+  const r = loyalty.setStoreLocation(cid(req), { location: req.body.remove ? '' : req.body.location, message: req.body.message });
+  audit(req, r ? 'program.location_updated' : 'program.location_removed', 'program', cid(req), r || undefined);
+  res.flash('ok', r ? 'Localização salva. Os cartões nas carteiras serão atualizados.' : 'Aviso por proximidade desligado.');
+  res.redirect('/app/programa#perto-da-loja');
+}));
+
 router.get('/recompensas', perm('program.edit'), (req, res) => {
   const rows = loyalty.listRewards(cid(req));
   const edit = req.query.editar ? rows.find((r) => r.id === Number(req.query.editar)) || null : null;

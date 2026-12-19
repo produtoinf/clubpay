@@ -58,6 +58,10 @@ function buildClass(ctx, opts = {}) {
     reviewStatus: opts.reviewStatus || config.google.classReviewStatus,
     countryCode: 'BR',
     multipleDevicesAndHoldersAllowedStatus: 'ONE_USER_ALL_DEVICES',
+    // Aviso por proximidade: o Google avisa quando o cliente entra no raio (definido pelo Google) e fica ali.
+    // https://developers.google.com/wallet/reference/rest/v1/MerchantLocation
+    ...(ctx.program.store_lat != null && ctx.program.store_lng != null
+      ? { merchantLocations: [{ latitude: ctx.program.store_lat, longitude: ctx.program.store_lng }] } : {}),
   };
 }
 
@@ -143,6 +147,7 @@ async function updateClass(ctx) {
   if (!isConfigured()) return false;
   const cls = buildClass(ctx);
   const { id, reviewStatus, ...patch } = cls;
+  if (!patch.merchantLocations) patch.merchantLocations = []; // remove um local salvo antes
   return Boolean(await api('PATCH', `/loyaltyClass/${encodeURIComponent(id)}`, patch));
 }
 
