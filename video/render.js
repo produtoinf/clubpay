@@ -9,6 +9,13 @@
  * Áudio: efeitos sonoros e música são sintetizados por video/audio.py nos momentos da animação;
  * a narração vem de video/narracao/s1.wav … s9.wav (video/narrate.py). Antes de gravar, a duração
  * de cada cena é ajustada à fala correspondente (data-start/data-end em clubpay-video.html).
+ *
+ * Trilha sonora opcional (uma música sua, com licença de uso):
+ *   MUSICA_ARQUIVO=trilha.mp3   a música (fica fora do repositório)
+ *   MUSICA_INICIO=0.163         segundo da música que corresponde ao início do vídeo (um tempo forte)
+ *   MUSICA_BATIDAS=cortes.json  lista de tempos fortes, já no tempo do vídeo; cada troca de cena
+ *                               cai no primeiro tempo forte depois do fim da fala
+ *   MUSICA_VOLUME=0.8           volume da música entre as falas, em relação à voz (abaixa sozinha durante a fala)
  * Saídas:
  *   public/video/clubpay-demo.mp4           paisagem 1280×720 (usado na página inicial)
  *   public/video/clubpay-demo-poster.jpg    imagem de capa do player
@@ -36,12 +43,14 @@ function durationOf(file) {
 function fitScenesToNarration() {
   let html = fs.readFileSync(htmlFile, 'utf8');
   let i = 0, t = 0;
+  const grid = process.env.MUSICA_BATIDAS ? JSON.parse(fs.readFileSync(process.env.MUSICA_BATIDAS, 'utf8')) : null;
+  const snap = (x) => { const g = grid && grid.find((v) => v >= x - 0.02); return g === undefined || g === null ? x : g; };
   html = html.replace(/<section class="scene" data-start="[\d.]+" data-end="([\d.]+)"/g, (m, end) => {
     i++;
     const f = path.join(narrDir, `s${i}.wav`);
     const len = fs.existsSync(f) ? Math.max(MIN_SCENE, Math.ceil((durationOf(f) + SPEECH_DELAY + TAIL) * 10) / 10) : null;
     if (len === null) return m;
-    const a = t; t = Math.round((t + len) * 10) / 10;
+    const a = t; t = grid ? Math.round(snap(t + len) * 1000) / 1000 : Math.round((t + len) * 10) / 10;
     return `<section class="scene" data-start="${a}" data-end="${t}"`;
   });
   fs.writeFileSync(htmlFile, html);

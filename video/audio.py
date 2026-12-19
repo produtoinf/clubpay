@@ -148,6 +148,19 @@ def main():
         voice[o:o + m] += v[:m]
     peak = np.max(np.abs(voice)) or 1; voice = voice / peak * .9
     mix = .9 * voice + .75 * sfx
+    track = os.environ.get('MUSICA_ARQUIVO')
+    if track:  # trilha sonora externa, presente entre as falas e abaixando sob a voz
+        mus = read_audio(track)[int(float(os.environ.get('MUSICA_INICIO', '0')) * SR):]
+        if len(mus) < n: mus = np.tile(mus, n // max(len(mus), 1) + 1)
+        mus = mus[:n]
+        active = lowpass(np.abs(voice), 8) > .012  # trechos com fala
+        v_rms = np.sqrt(np.mean(voice[active] ** 2)) if active.any() else .15
+        m_rms = np.sqrt(np.mean(mus[:int(total * SR)] ** 2)) or 1
+        mus = mus / m_rms * v_rms * float(os.environ.get('MUSICA_VOLUME', '0.8'))  # entre as falas: ~ -2 dB da voz
+        t = np.arange(n) / SR
+        mus *= np.clip(t / .25, 0, 1) * np.clip((total - t) / 2.5, 0, 1)  # entra rápido, sai em fade
+        duck = lowpass(np.where(active, .45, 1.0), 4)  # durante a fala: ~ -9 dB da voz
+        mix = mix + .9 * mus * duck
     if os.environ.get('MUSICA') == '1':  # música de fundo opcional (desligada por padrão)
         mus = np.pad(music(total), (0, n - int(total * SR)))
         active = lowpass(np.abs(voice), 6) > .01  # música abaixa (ducking) enquanto há voz
