@@ -150,11 +150,11 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     const r = await post('/cadastro', cookie, { _csrf: csrf, plan: 'profissional', company_name: 'Loja Plano', owner_name: 'Rita Lima', email: 'rita@plano.com', password: 'SenhaForte123', accept: '1' });
     assert.equal(r.status, 303);
     assert.equal(r.headers.get('location'), 'https://checkout.infinitepay.io/loja-teste?lenc=abc');
-    assert.equal(linkBody.items[0].price, 11990);
+    assert.equal(linkBody.items[0].price, 10990);
     assert.match(linkBody.items[0].description, /Profissional/);
     assert.equal(linkBody.customer.email, 'rita@plano.com');
     const order = dbm.get().prepare(`SELECT plan, cycle, amount_cents, status FROM billing_orders WHERE order_nsu = ?`).get(linkBody.order_nsu);
-    assert.deepEqual({ ...order }, { plan: 'profissional', cycle: 'mensal', amount_cents: 11990, status: 'pending' });
+    assert.deepEqual({ ...order }, { plan: 'profissional', cycle: 'mensal', amount_cents: 10990, status: 'pending' });
 
     // anual: o ciclo vai junto e o checkout cobra a anuidade
     const fa = await openForm('/cadastro?plano=profissional&ciclo=anual');
@@ -162,7 +162,7 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     assert.match(fa.body, /Profissional anual/);
     const ra = await post('/cadastro', fa.cookie, { _csrf: fa.csrf, plan: 'profissional', cycle: 'anual', company_name: 'Loja Anual', owner_name: 'Ana Reis', email: 'ana@anual.com', password: 'SenhaForte123', accept: '1' });
     assert.equal(ra.status, 303);
-    assert.equal(linkBody.items[0].price, 119900);
+    assert.equal(linkBody.items[0].price, 109900);
     assert.match(linkBody.items[0].description, /anual/);
 
     // plano inventado é ignorado: cadastro normal

@@ -31,12 +31,12 @@ const PLANS = {
   },
   profissional: {
     id: 'profissional', name: 'Profissional', tagline: 'Para quem já tem movimento.',
-    monthly: 11990, yearly: 119900, featured: true,
+    monthly: 10990, yearly: 109900, featured: true,
     limits: { customers: 1500, users: 5, campaignsPerMonth: 8, export: true },
   },
   premium: {
     id: 'premium', name: 'Premium', tagline: 'Sem limites, para crescer.',
-    monthly: 19990, yearly: 199900,
+    monthly: 16990, yearly: 169900,
     limits: { customers: null, users: null, campaignsPerMonth: null, export: true },
   },
 };
