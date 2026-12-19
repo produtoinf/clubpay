@@ -7,6 +7,12 @@ ENV NODE_ENV=production \
     DATABASE_PATH=/data/clubpay.db \
     TRUST_PROXY=1
 
+# Certificados raiz: o Litestream (Go) usa os do sistema para conferir o HTTPS do armazenamento S3 (Supabase).
+# Sem eles a cópia falha com "certificate signed by unknown authority".
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
