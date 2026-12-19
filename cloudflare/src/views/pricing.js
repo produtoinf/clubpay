@@ -1,0 +1,44 @@
+'use strict';
+const { html, fmtMoney } = require('./html');
+const billing = require('../services/billing');
+
+const money = (cents) => fmtMoney(cents).replace(/\s/g, ' ');
+
+/**
+ * Tabela de planos com alternância mensal/anual.
+ * Os dois preços vão no HTML; o CSS mostra o do ciclo escolhido (data-cycle) e o app.js troca sem recarregar.
+ * @param {object} o
+ * @param {'mensal'|'anual'} [o.cycle]
+ * @param {(plan: object) => any} o.cta  Botão/forma de cada plano.
+ * @param {string} [o.current]  id do plano atual (painel).
+ * @param {(cycle: string) => string} [o.cycleHref]  Link de cada ciclo, para quem está sem JavaScript.
+ */
+function pricingTable({ cycle = 'mensal', cta, current = '', cycleHref = (c) => `?ciclo=${c}` }) {
+  const plans = billing.PLAN_IDS.map((id) => billing.PLANS[id]);
+  // Plano destacado de início: o atual (se houver) ou o recomendado. Dá para escolher outro clicando no cartão.
+  const selected = current || (plans.find((p) => p.featured) || plans[0]).id;
+  const seg = (c, label, extra = '') => html`<a class="cycle-opt" href="${cycleHref(c)}" data-set-cycle="${c}" aria-pressed="${cycle === c ? 'true' : 'false'}">${label}${extra}</a>`;
+  return html`<div class="pricing" data-pricing data-cycle="${cycle}">
+  <div class="cycle-switch" role="group" aria-label="Forma de cobrança">
+    ${seg('mensal', 'Mensal')}${seg('anual', 'Anual', html` <span class="cycle-save">2 meses grátis</span>`)}
+  </div>
+  <div class="plans">
+    ${plans.map((p) => html`<article class="plan${p.featured ? ' is-featured' : ''}${current === p.id ? ' is-current' : ''}${selected === p.id ? ' is-selected' : ''}" data-plan="${p.id}">
+      ${p.featured ? html`<span class="plan-flag">Recomendado</span>` : ''}
+      <header><h3>${p.name}</h3><p>${p.tagline}</p></header>
+      <div class="plan-price only-mensal"><strong>${money(p.monthly)}</strong><span>/mês</span></div>
+      <div class="plan-price only-anual"><strong>${money(p.yearly)}</strong><span>/ano</span></div>
+      <p class="plan-note only-mensal">ou ${money(p.yearly)} no plano anual</p>
+      <p class="plan-note only-anual">equivale a ${money(Math.round(p.yearly / 12))}/mês</p>
+      <ul class="plan-feats">${billing.planFeatures(p).map((f) => html`<li>${f}</li>`)}</ul>
+      <div class="plan-cta">${cta(p)}</div>
+    </article>`)}
+  </div>
+  <div class="plans-foot">
+    <p><strong>Todos os planos incluem:</strong> ${billing.ALL_FEATURES.join(' · ')}.</p>
+    <p class="pay-methods"><span class="pm">Pix</span><span class="pm">Cartão de crédito em até 12x</span> Pagamento seguro pela InfinitePay. Sem fidelidade: renove quando quiser.</p>
+  </div>
+</div>`;
+}
+
+module.exports = { pricingTable, money };

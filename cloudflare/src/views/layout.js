@@ -1,0 +1,159 @@
+'use strict';
+const { html, raw } = require('./html');
+
+// Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
+const manifest = require('../asset-manifest.json');
+const asset = (name, base = '/static/') => `${base}${name}?v=${manifest[name] || '0'}`;
+
+/** Logotipo: símbolo (public/logo-mark.svg) + nome. `base` é o caminho dos arquivos estáticos. */
+const brandFor = (base = '/static/') => html`<span class="brand"><img class="logo-mark" src="${asset('logo-mark.svg', base)}" alt="" width="44" height="32"><span class="brand-name">Club<span>Pay</span></span></span>`;
+const brand = brandFor();
+/** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
+const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
+
+function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
+  return html`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
+<meta name="description" content="${description}">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assetBase}fonts/inter-extralight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assetBase}fonts/clubpay-logo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
+<script src="${asset('js-flag.js', assetBase)}"></script>
+<link rel="stylesheet" href="${asset('app.css', assetBase)}">
+<script src="${asset('app.js', assetBase)}" defer></script>
+</head>
+<body class="${bodyClass}">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
+}
+
+const flashBox = (flash) => flash
+  ? html`<div class="flash flash-${flash.type || 'ok'}" role="${flash.type === 'error' ? 'alert' : 'status'}">${flash.message}</div>`
+  : '';
+
+/**
+ * Layout das páginas públicas (site, cadastro, login).
+ * staticSite: versão estática para o GitHub Pages (caminhos relativos e sem login/cadastro).
+ */
+function publicPage(title, body, { user = null, bodyClass = 'site', staticSite = false, ctaHref = '/cadastro', assetBase = null, current = '' } = {}) {
+  const home = staticSite ? './' : '/';
+  const base = assetBase || (staticSite ? './static/' : '/static/');
+  return html`${head(title, { bodyClass, assetBase: base })}
+<div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><i class="depth-grain"></i><i class="depth-fog"></i></div>
+<header class="site-header">
+  <div class="container nav">
+    <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
+    <button class="tt" type="button" data-theme-toggle aria-label="Mudar para o tema claro" title="Tema claro">
+      <span class="tt-track" aria-hidden="true"></span><svg class="tt-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><svg class="tt-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
+    ${staticSite
+      ? html`<a class="nav-link-thin" href="${ctaHref}">Começar agora</a>`
+      : html`<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a>`}
+  </div>
+</header>
+<main id="conteudo">${body}</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div><a href="${home}" class="footer-brand" aria-label="ClubPay — página inicial">${navBrand()}</a><p class="muted small">Fidelidade digital para empresas que valorizam seus clientes.</p>
+      ${staticSite ? '' : html`<p class="small footer-links"><a href="/entrar">Entrar na minha conta</a> · <a href="${ctaHref}">Criar conta</a></p>`}</div>
+    <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
+      O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
+  </div>
+</footer>
+</body></html>`;
+}
+
+/** Engrenagem de aparência (claro, escuro, automático). Só aparece com JavaScript, que a controla. */
+const svg = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const themePicker = html`<div class="theme-pick" data-theme-pick hidden>
+  <button class="theme-btn liquid-glass glass-gear" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tema-menu" data-theme-btn title="Aparência">
+    ${svg('M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z')}
+    <span class="sr-only">Aparência do site</span>
+  </button>
+  <div class="theme-menu liquid-glass" id="tema-menu" role="menu" aria-label="Aparência" hidden>
+    <p class="theme-menu-title" aria-hidden="true">Aparência</p>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="claro">${svg('M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4')}<span>Claro</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="escuro">${svg('M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z')}<span>Escuro</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-theme-set="auto">${svg('M3 4h18v12H3zM8 20h8M12 16v4')}<span>Automático<small>igual ao seu aparelho</small></span></button>
+  </div>
+</div>`;
+
+const NAV = [
+  { href: '/app', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10', perm: null },
+  { href: '/app/caixa', label: 'Caixa', icon: 'M4 7h16v12H4zM4 11h16M8 15h3', perm: ['transactions.earn', 'transactions.redeem'] },
+  { href: '/app/clientes', label: 'Clientes', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6z', perm: ['customers.view'] },
+  { href: '/app/programa', label: 'Programa', icon: 'M4 6h16v12H4zM8 10h8M8 14h5', perm: ['program.edit'] },
+  { href: '/app/recompensas', label: 'Recompensas', icon: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z', perm: ['program.edit'] },
+  { href: '/app/campanhas', label: 'Campanhas', icon: 'M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 010 6', perm: ['notifications.send'] },
+  { href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
+  { href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
+  { href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
+  { href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
+  { href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
+];
+
+const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Aviso de teste grátis ou vencimento próximo, no topo do painel. */
+function billingBanner(st, active) {
+  if (!st || active === '/app/assinatura') return '';
+  const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+  if (st.state === 'trial') return html`<p class="billing-banner">Teste grátis: faltam <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Escolher um plano</a></p>`;
+  if (st.state === 'active' && st.daysLeft <= 5) return html`<p class="billing-banner is-warn">Seu plano vence em <strong>${dias(st.daysLeft)}</strong>. <a href="/app/assinatura">Renovar agora</a></p>`;
+  return '';
+}
+
+/** Layout do painel administrativo. */
+function appPage(req, res, title, body, { active = '' } = {}) {
+  const user = req.user;
+  const items = NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
+  return html`${head(title, { bodyClass: 'app' })}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
+    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${brand}</a></div>
+    <div class="tenant"><span class="tenant-label">Empresa</span><strong>${user.company.name}</strong></div>
+    <nav><ul>
+      ${items.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
+    </ul></nav>
+    <div class="sidebar-foot">
+      <div class="me"><span class="avatar" aria-hidden="true">${user.name.slice(0, 1).toUpperCase()}</span>
+        <span><strong>${user.name}</strong><small>${user.email}</small></span></div>
+      <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
+        <button class="btn btn-ghost btn-sm btn-block" type="submit">Sair</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
+        ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
+      <h1>${title}</h1>
+      <a class="btn btn-ghost btn-sm" href="/c/${user.company.slug}" target="_blank" rel="noopener">Página de cadastro do cliente ↗</a>
+      ${themePicker}
+    </header>
+    <main id="conteudo" class="content">
+      ${flashBox(res.locals.flash)}
+      ${billingBanner(res.locals.billing, active)}
+      ${body}
+    </main>
+  </div>
+</div>
+</body></html>`;
+}
+
+/** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
+function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/' } = {}) {
+  const joinPage = bodyClass.includes('join-page');
+  return html`${head(title, { bodyClass, assetBase })}
+<main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#5c2d0e'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#fddbc4'}">
+  ${body}
+</main>
+${joinPage ? '' : html`<footer class="customer-footer"><span>Cartão digital por</span> ${brand}</footer>`}
+</body></html>`;
+}
+
+module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor, asset };

@@ -13,16 +13,22 @@
  * condicionais (ex.: UPDATE ... WHERE points_balance >= ?), conferindo `changes`.
  */
 
+/** Compatibilidade com o estilo antigo: db.prepare(sql).get(...) / .all(...) / .run(...) (todos assíncronos). */
+function stmt(d, sql) {
+  return { get: (...p) => d.get(sql, ...p), all: (...p) => d.all(sql, ...p), run: (...p) => d.run(sql, ...p) };
+}
+
 /** Adaptador para o binding D1 (env.DB). */
 function fromD1(d1) {
   const bind = (sql, params) => d1.prepare(sql).bind(...params.map((p) => (p === undefined ? null : p)));
   return {
     kind: 'd1',
+    prepare(sql) { return stmt(this, sql); },
     async get(sql, ...p) { return (await bind(sql, p).first()) ?? undefined; },
     async all(sql, ...p) { return (await bind(sql, p).all()).results; },
     async run(sql, ...p) {
       const r = await bind(sql, p).run();
-      return { changes: r.meta.changes, lastId: r.meta.last_row_id };
+      return { changes: r.meta.changes, lastId: r.meta.last_row_id, lastInsertRowid: r.meta.last_row_id };
     },
     async batch(stmts) {
       const rs = await d1.batch(stmts.map(([sql, ...p]) => bind(sql, p)));
@@ -37,11 +43,12 @@ function fromNodeSqlite(sqlite) {
   const norm = (p) => p.map((x) => (x === undefined ? null : x));
   return {
     kind: 'sqlite',
+    prepare(sql) { return stmt(this, sql); },
     async get(sql, ...p) { return prep(sql).get(...norm(p)); },
     async all(sql, ...p) { return prep(sql).all(...norm(p)); },
     async run(sql, ...p) {
       const r = prep(sql).run(...norm(p));
-      return { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) };
+      return { changes: Number(r.changes), lastId: Number(r.lastInsertRowid), lastInsertRowid: Number(r.lastInsertRowid) };
     },
     async batch(stmts) {
       sqlite.exec('BEGIN IMMEDIATE');
@@ -73,4 +80,18 @@ function openLocal(file = ':memory:') {
   return fromNodeSqlite(sqlite);
 }
 
-module.exports = { fromD1, fromNodeSqlite, openLocal };
+// Instância global: no Worker vem do binding (resolvido a cada acesso); nos testes é definida com setInstance().
+let instance = null;
+let resolver = null;
+function get() { return instance || (resolver && resolver()); }
+function setInstance(db) { instance = db; }
+function setResolver(fn) { resolver = fn; }
+
+module.exports = { fromD1, fromNodeSqlite, openLocal, get, setInstance, setResolver };
+
+/**
+ * Compatibilidade: o D1 não tem transações interativas. Este tx() só executa a função em sequência (SEM atomicidade).
+ * As operações que mexem em saldo/estoque NÃO usam tx(): usam batch() com asserts (ver services/loyalty.js).
+ */
+async function tx(_db, fn) { return fn(); }
+module.exports.tx = tx;
