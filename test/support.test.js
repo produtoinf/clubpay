@@ -12,7 +12,6 @@ before(async () => {
   config.adminEmails = ['equipe@clubpay.test'];
   loyalty.createCompany({ companyName: 'Padaria Chamado', ownerName: 'Dona Rosa', email: 'rosa@exemplo.com', password: 'SenhaForte123' });
   loyalty.createCompany({ companyName: 'Outra Loja', ownerName: 'Seu Zé', email: 'ze@exemplo.com', password: 'SenhaForte123' });
-  loyalty.createCompany({ companyName: 'ClubPay Equipe', ownerName: 'Equipe', email: 'equipe@clubpay.test', password: 'SenhaForte123' });
   const { createApp } = require('../src/app');
   server = createApp().listen(0);
   await new Promise((r) => server.once('listening', r));
@@ -20,27 +19,14 @@ before(async () => {
 });
 after(() => server.close());
 
-const csrfOf = (body) => body.match(/name="_csrf" value="([^"]+)"/)[1];
-async function login(email) {
-  const page = await fetch(`${baseUrl}/entrar`);
-  const cookie = page.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
-  const r = await fetch(`${baseUrl}/entrar`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie },
-    body: new URLSearchParams({ _csrf: csrfOf(await page.text()), email, password: 'SenhaForte123' }) });
-  const session = [cookie, ...r.headers.getSetCookie().map((c) => c.split(';')[0])].join('; ');
-  const get = (path) => fetch(baseUrl + path, { redirect: 'manual', headers: { cookie: session } });
-  const post = async (path, data, from = path) => {
-    const csrf = csrfOf(await (await get(from)).text());
-    return fetch(baseUrl + path, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie: session },
-      body: new URLSearchParams({ _csrf: csrf, ...data }) });
-  };
-  return { get, post };
-}
+const { csrfOf, loginOwner, loginStaff } = require('./helpers');
+const login = (email) => loginOwner(baseUrl, email);
+const staffLogin = (email) => loginStaff(baseUrl, email);
 
 test('comércio abre chamado, equipe responde na área adm e o comércio vê a resposta', async () => {
   const rosa = await login('rosa@exemplo.com');
   const list = await (await rosa.get('/app/suporte')).text();
   assert.match(list, /Abrir um chamado/);
-  assert.doesNotMatch(list, /href="\/adm"/, 'quem não é da equipe não vê o atalho da área adm');
 
   const r = await rosa.post('/app/suporte', { subject: 'Cartão não abre no iPhone', body: 'Uma cliente tentou adicionar e deu erro.' });
   assert.equal(r.status, 302);
@@ -54,14 +40,14 @@ test('comércio abre chamado, equipe responde na área adm e o comércio vê a r
   // Outra empresa não enxerga o chamado
   const ze = await login('ze@exemplo.com');
   assert.equal((await ze.get(ticketPath)).status, 404);
-  // nem a área adm
-  assert.equal((await ze.get('/adm')).status, 404);
+  // nem a área adm: o login do comércio não abre o adm
+  const blocked = await ze.get('/adm');
+  assert.equal(blocked.status, 302);
+  assert.equal(blocked.headers.get('location'), '/adm/entrar');
 
   // Equipe ClubPay
-  const equipe = await login('equipe@clubpay.test');
-  const panel = await (await equipe.get('/app')).text();
-  assert.match(panel, /href="\/adm"/, 'a equipe vê o atalho da área adm no painel');
-  const queue = await (await equipe.get('/adm')).text();
+  const equipe = await staffLogin();
+  const queue = await (await equipe.get('/adm/chamados')).text();
   assert.match(queue, /Cartão não abre no iPhone/);
   assert.match(queue, /Padaria Chamado/);
   const reply = await equipe.post(`/adm/chamados/${id}/responder`, { body: 'Já corrigimos, pode pedir para tentar de novo.' }, `/adm/chamados/${id}`);
@@ -74,7 +60,7 @@ test('comércio abre chamado, equipe responde na área adm e o comércio vê a r
 
   // Resposta do comércio volta o chamado para a fila
   await rosa.post(`${ticketPath}/responder`, { body: 'Funcionou, obrigada!' }, ticketPath);
-  assert.match(await (await equipe.get('/adm?status=open')).text(), /Cartão não abre no iPhone/);
+  assert.match(await (await equipe.get('/adm/chamados?status=open')).text(), /Cartão não abre no iPhone/);
   await rosa.post(`${ticketPath}/encerrar`, {}, ticketPath);
   assert.match(await (await rosa.get(ticketPath)).text(), /Encerrado/);
 

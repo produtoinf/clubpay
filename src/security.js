@@ -74,12 +74,13 @@ function cookieAttrs(maxAgeSec) {
   return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${config.isProd ? '; Secure' : ''}`;
 }
 
-function createSession(res, user, req) {
+/** Abre uma sessão do painel. `readOnly`/`staffId`: visualização aberta pela equipe ClubPay. */
+function createSession(res, user, req, { readOnly = false, staffId = null, ttlMs = SESSION_TTL_MS } = {}) {
   const db = dbm.get();
   const sid = randomToken(32);
-  db.prepare(`INSERT INTO sessions (id_hash, user_id, csrf, ip, user_agent, expires_at) VALUES (?,?,?,?,?,?)`)
-    .run(sha256(sid), user.id, randomToken(24), req.ip || '', String(req.get('user-agent') || '').slice(0, 200), Date.now() + SESSION_TTL_MS);
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${sid}; ${cookieAttrs(SESSION_TTL_MS / 1000)}`);
+  db.prepare(`INSERT INTO sessions (id_hash, user_id, csrf, ip, user_agent, expires_at, read_only, staff_id) VALUES (?,?,?,?,?,?,?,?)`)
+    .run(sha256(sid), user.id, randomToken(24), req.ip || '', String(req.get('user-agent') || '').slice(0, 200), Date.now() + ttlMs, readOnly ? 1 : 0, staffId);
+  res.append('Set-Cookie', `${SESSION_COOKIE}=${sid}; ${cookieAttrs(Math.floor(ttlMs / 1000))}`);
 }
 
 function destroySession(req, res) {
@@ -94,19 +95,19 @@ function loadSession(req, res, next) {
   if (!sid) return next();
   const db = dbm.get();
   const row = db.prepare(`
-    SELECT s.id_hash, s.csrf, s.expires_at, u.id, u.company_id, u.name, u.email, u.role, u.permissions, u.active,
-           c.name AS company_name, c.slug AS company_slug, c.status AS company_status
+    SELECT s.id_hash, s.csrf, s.expires_at, s.read_only, s.staff_id, u.id, u.company_id, u.name, u.email, u.role, u.permissions, u.active,
+           c.name AS company_name, c.slug AS company_slug, c.status AS company_status, c.blocked AS company_blocked
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN companies c ON c.id = u.company_id
     WHERE s.id_hash = ?`).get(sha256(sid));
-  if (!row || row.expires_at < Date.now() || !row.active || row.company_status !== 'active') {
+  if (!row || row.expires_at < Date.now() || !row.active || row.company_status !== 'active' || (row.company_blocked && !row.read_only)) {
     if (row) db.prepare('DELETE FROM sessions WHERE id_hash = ?').run(row.id_hash);
     return next();
   }
   // expiração deslizante (atualiza no máximo a cada 5 min)
-  if (row.expires_at - Date.now() < SESSION_TTL_MS - 5 * 60 * 1000) {
+  if (!row.read_only && row.expires_at - Date.now() < SESSION_TTL_MS - 5 * 60 * 1000) {
     db.prepare('UPDATE sessions SET expires_at = ? WHERE id_hash = ?').run(Date.now() + SESSION_TTL_MS, row.id_hash);
   }
-  req.session = { csrf: row.csrf, idHash: row.id_hash };
+  req.session = { csrf: row.csrf, idHash: row.id_hash, readOnly: !!row.read_only, staffId: row.staff_id || null };
   req.user = {
     id: row.id, company_id: row.company_id, name: row.name, email: row.email, role: row.role,
     permissions: new Set(effectivePermissions(row.role, row.permissions)),
@@ -250,7 +251,7 @@ function audit(req, action, entity = null, entityId = null, details = null, comp
 }
 
 module.exports = {
-  hashPassword, verifyPassword, DUMMY_HASH, validatePasswordStrength,
+  hashPassword, verifyPassword, DUMMY_HASH, validatePasswordStrength, cookieAttrs, SESSION_COOKIE,
   randomToken, sha256, safeEqual, humanCode,
   createSession, destroySession, loadSession, parseCookies,
   ensureCsrf, verifyCsrf, rateLimit, securityHeaders,

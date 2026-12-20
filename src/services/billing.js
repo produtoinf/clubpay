@@ -80,10 +80,10 @@ const sqlDate = (s) => (s ? new Date(String(s).replace(' ', 'T') + (String(s).en
  * Durante o teste, valem os limites do Premium.
  */
 function status(companyId, now = new Date()) {
-  const c = db().prepare('SELECT id, plan, plan_cycle, paid_until, created_at FROM companies WHERE id = ?').get(companyId);
+  const c = db().prepare('SELECT id, plan, plan_cycle, paid_until, created_at, trial_until FROM companies WHERE id = ?').get(companyId);
   if (!c) throw new BillingError('Empresa não encontrada.', 404);
   const paidUntil = sqlDate(c.paid_until);
-  const trialEnds = addDays(sqlDate(c.created_at), TRIAL_DAYS);
+  const trialEnds = trialEndOf(c);
   if (c.plan && PLANS[c.plan] && paidUntil) {
     const active = paidUntil > now;
     return {
@@ -98,6 +98,12 @@ function status(companyId, now = new Date()) {
     daysLeft: Math.max(0, Math.ceil((trialEnds - now) / 86400000)),
     limits: inTrial ? PLANS.premium.limits : PLANS.essencial.limits,
   };
+}
+/** Fim do teste grátis: cadastro + TRIAL_DAYS, ou a data estendida pela equipe ClubPay. */
+function trialEndOf(c) {
+  const base = addDays(sqlDate(c.created_at), TRIAL_DAYS);
+  const ext = sqlDate(c.trial_until);
+  return ext && ext > base ? ext : base;
 }
 const isBlocked = (companyId) => status(companyId).state === 'expired';
 
@@ -239,7 +245,7 @@ function history(companyId, limit = 12) {
 }
 
 module.exports = {
-  PLANS, PLAN_IDS, CYCLES, TRIAL_DAYS, ALL_FEATURES, planFeatures, price, BillingError,
+  PLANS, PLAN_IDS, CYCLES, TRIAL_DAYS, trialEndOf, sqlDate, ALL_FEATURES, planFeatures, price, BillingError,
   status, isBlocked, assertCanAddCustomer, assertCanAddUser, assertCanSendCampaign, assertCanExport,
   configured, createCheckout, confirmOrder, activate, history, isCheckoutUrl, addMonths,
 };

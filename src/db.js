@@ -210,6 +210,44 @@ CREATE TABLE IF NOT EXISTS support_messages (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_support_msgs ON support_messages(ticket_id, id);
+
+-- Equipe ClubPay (área /adm): login próprio, separado das contas dos comércios.
+CREATE TABLE IF NOT EXISTS staff_users (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  password_hash TEXT,
+  failed_logins INTEGER NOT NULL DEFAULT 0,
+  locked_until TEXT,
+  last_login_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  id_hash TEXT PRIMARY KEY,
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id) ON DELETE CASCADE,
+  csrf TEXT NOT NULL,
+  ip TEXT,
+  expires_at INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Links de uso único para criar/redefinir a senha da equipe (guardamos só o hash).
+CREATE TABLE IF NOT EXISTS staff_tokens (
+  token_hash TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at TEXT
+);
+CREATE TABLE IF NOT EXISTS staff_audit (
+  id INTEGER PRIMARY KEY,
+  staff_id INTEGER,
+  staff_email TEXT,
+  action TEXT NOT NULL,
+  company_id INTEGER,
+  details TEXT,
+  ip TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_staff_audit ON staff_audit(created_at);
 `;
 
 function open(file = config.databasePath) {
@@ -231,6 +269,15 @@ const ADDED_COLUMNS = {
     plan: 'TEXT',
     plan_cycle: 'TEXT',
     paid_until: 'TEXT',
+    // Bloqueio pela equipe ClubPay: o painel fica fechado, os cartões dos clientes continuam funcionando.
+    blocked: 'INTEGER NOT NULL DEFAULT 0',
+    // Fim do teste grátis quando a equipe estende (sem valor: cadastro + TRIAL_DAYS).
+    trial_until: 'TEXT',
+  },
+  sessions: {
+    // Sessão aberta pela equipe ClubPay para ver o painel do comércio (somente leitura).
+    read_only: 'INTEGER NOT NULL DEFAULT 0',
+    staff_id: 'INTEGER',
   },
   programs: {
     loyalty_mode: "TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps'))",
