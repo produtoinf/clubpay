@@ -545,3 +545,43 @@
     }
   }
 })();
+
+/* Tooltip dos gráficos do painel: passar o mouse ou focar com o teclado em [data-tip] dentro de .viz/.viz-list. */
+(function () {
+  var hosts = document.querySelectorAll('.viz [data-tip], .viz-list [data-tip]');
+  if (!hosts.length) return;
+  var tip = document.createElement('div');
+  tip.className = 'viz-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  document.body.appendChild(tip);
+  function show(el, x, y) {
+    var lines = String(el.getAttribute('data-tip') || '').split('\n');
+    while (tip.firstChild) tip.removeChild(tip.firstChild);
+    lines.forEach(function (text, i) {
+      if (!text) return;
+      var node = document.createElement(i === 0 ? 'strong' : 'span');
+      node.textContent = text; // texto puro: nomes vêm do banco
+      tip.appendChild(node);
+    });
+    tip.hidden = false;
+    var w = tip.offsetWidth / 2 + 8;
+    tip.style.left = Math.min(window.innerWidth - w, Math.max(w, x)) + 'px';
+    tip.style.top = Math.max(tip.offsetHeight + 16, y) + 'px';
+  }
+  function hide() { tip.hidden = true; }
+  Array.prototype.forEach.call(hosts, function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var bar = el.querySelector('.viz-bar');
+      var r = (bar && bar.offsetHeight > 2 ? bar : el).getBoundingClientRect();
+      show(el, r.left + r.width / 2, el.classList.contains('viz-col') ? r.top : e.clientY);
+    });
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', function () {
+      var bar = el.querySelector('.viz-bar');
+      var r = (bar && bar.offsetHeight > 2 ? bar : el).getBoundingClientRect();
+      show(el, r.left + r.width / 2, r.top);
+    });
+    el.addEventListener('blur', hide);
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+})();

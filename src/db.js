@@ -248,6 +248,27 @@ CREATE TABLE IF NOT EXISTS staff_audit (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_staff_audit ON staff_audit(created_at);
+
+-- Visitas ao site (sem dados pessoais): visualizações por dia e página, e visitantes do dia
+-- identificados só por um hash com sal diário (o sal é apagado depois de 2 dias; não dá para ligar dias nem pessoas).
+CREATE TABLE IF NOT EXISTS site_pageviews (
+  day TEXT NOT NULL,
+  path TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, path)
+);
+CREATE TABLE IF NOT EXISTS site_visitors (
+  day TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  device TEXT NOT NULL,
+  source TEXT NOT NULL,
+  landing TEXT NOT NULL,
+  PRIMARY KEY (day, visitor)
+);
+CREATE TABLE IF NOT EXISTS site_salts (
+  day TEXT PRIMARY KEY,
+  salt TEXT NOT NULL
+);
 `;
 
 function open(file = config.databasePath) {

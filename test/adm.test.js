@@ -27,7 +27,8 @@ test('área adm tem login próprio: sem sessão da equipe vai para a entrada', a
   const ana = await loginOwner(baseUrl, 'ana@exemplo.com');
   assert.equal((await ana.get('/adm/empresas')).headers.get('location'), '/adm/entrar', 'login de comércio não abre o adm');
   const home = await (await equipe.get('/adm')).text();
-  assert.match(home, /Empresas cadastradas/);
+  assert.match(home, /Visitantes no site/);
+  assert.match(home, /Receita mensal recorrente/);
 });
 
 test('primeiro acesso: só e-mails da lista recebem link, e o link vale uma vez só', async () => {
@@ -142,4 +143,52 @@ test('listas de empresas e usuários com busca', async () => {
   const users = await (await equipe.get('/adm/usuarios?q=ana')).text();
   assert.match(users, /ana@exemplo\.com/);
   assert.match(users, /Proprietário/);
+});
+
+test('visitas ao site: conta páginas públicas, ignora robôs e áreas internas, sem guardar IP', async () => {
+  const analytics = require('../src/services/analytics');
+  const day = analytics.dayOf();
+  const before = analytics.report(7);
+  const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148';
+  const hit = (path, headers = {}) => fetch(baseUrl + path, { redirect: 'manual', headers: { 'user-agent': ua, ...headers } });
+  await hit('/', { referer: 'https://www.instagram.com/' });
+  await hit('/cadastro');
+  await hit('/?utm_source=whatsapp');
+  await hit('/', { 'user-agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)' });
+  await hit('/entrar');
+  await hit('/app'); // painel: não conta
+  await hit('/nao-existe'); // 404: não conta
+  await new Promise((r) => setTimeout(r, 50));
+
+  const after = analytics.report(7);
+  assert.equal(after.cur.views - before.cur.views, 4, 'quatro páginas públicas (o robô, o painel e o 404 não contam)');
+  assert.equal(after.cur.visitors - before.cur.visitors, 1, 'mesmo aparelho no mesmo dia = um visitante');
+  const v = db().prepare('SELECT * FROM site_visitors WHERE day = ?').all(day);
+  assert.ok(v.some((r) => r.source === 'Instagram' && r.device === 'celular' && r.landing === '/'));
+  assert.ok(v.every((r) => !/127\.0\.0\.1|iPhone/.test(r.visitor)), 'nenhum IP ou navegador guardado');
+  assert.deepEqual(after.pages.map((p) => p.path).slice(0, 1), ['/']);
+
+  // quem pede "não rastrear" entra só na contagem de páginas
+  const n = db().prepare('SELECT COUNT(*) AS n FROM site_visitors').get().n;
+  await fetch(`${baseUrl}/`, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Firefox/130', 'sec-gpc': '1' } });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(db().prepare('SELECT COUNT(*) AS n FROM site_visitors').get().n, n);
+
+  const dash = await (await equipe.get('/adm?periodo=7')).text();
+  assert.match(dash, /Visitantes por dia/);
+  assert.match(dash, /Instagram/);
+});
+
+test('receita mensal recorrente conta só assinaturas pagas em vigor (anual = 1/12)', () => {
+  const staffSvc = require('../src/services/staff');
+  const a = loyalty.createCompany({ companyName: 'Paga Mensal', ownerName: 'Dono A', email: 'pm@exemplo.com', password: 'SenhaForte123' });
+  const b = loyalty.createCompany({ companyName: 'Paga Anual', ownerName: 'Dono B', email: 'pa@exemplo.com', password: 'SenhaForte123' });
+  const c = loyalty.createCompany({ companyName: 'Cortesia', ownerName: 'Dono C', email: 'co@exemplo.com', password: 'SenhaForte123' });
+  const set = (id, plan, cycle) => db().prepare(`UPDATE companies SET plan = ?, plan_cycle = ?, paid_until = datetime('now', '+20 days') WHERE id = ?`).run(plan, cycle, id);
+  const base = staffSvc.subscriptions();
+  set(a.companyId, 'essencial', 'mensal'); set(b.companyId, 'premium', 'anual'); set(c.companyId, 'premium', 'cortesia');
+  const s = staffSvc.subscriptions();
+  assert.equal(s.mrrCents - base.mrrCents, billing.PLANS.essencial.monthly + Math.round(billing.PLANS.premium.yearly / 12));
+  assert.equal(s.paying - base.paying, 2);
+  assert.equal(s.courtesy - base.courtesy, 1);
 });

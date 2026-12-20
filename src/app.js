@@ -42,6 +42,7 @@ function createApp() {
   app.use(sec.loadSession);
   app.use(sec.ensureCsrf);
   app.use(flash);
+  app.use(require('./services/analytics').middleware);
 
   app.use(require('./routes/public'));
   app.use(require('./routes/customer').router);

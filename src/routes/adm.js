@@ -8,6 +8,7 @@ const config = require('../config');
 const sec = require('../security');
 const staff = require('../services/staff');
 const support = require('../services/support');
+const analytics = require('../services/analytics');
 const views = require('../views/adm');
 
 const router = express.Router();
@@ -98,7 +99,11 @@ router.post('/sair', (req, res) => {
   res.redirect('/adm/entrar');
 });
 
-router.get('/', (req, res) => send(res, views.overview(req, res, staff.overview())));
+router.get('/', (req, res) => {
+  const range = [7, 30, 90].includes(Number(req.query.periodo)) ? Number(req.query.periodo) : 30;
+  const a = analytics.report(range);
+  send(res, views.overview(req, res, { o: staff.overview(), a, converted: staff.convertedBetween(a.from, a.to) }));
+});
 
 // Empresas
 router.get('/empresas', (req, res) => {

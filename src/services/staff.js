@@ -157,8 +157,33 @@ function overview() {
     cards: one(`SELECT COUNT(*) AS n FROM cards WHERE status != 'canceled'`),
     openTickets: one(`SELECT COUNT(*) AS n FROM support_tickets WHERE status = 'open'`),
     revenueCents: one(`SELECT COALESCE(SUM(amount_cents), 0) AS n FROM billing_orders WHERE paid_at IS NOT NULL`),
-    recent: db().prepare(`SELECT id, name, created_at FROM companies ORDER BY id DESC LIMIT 8`).all(),
+    recent: db().prepare(`SELECT id, name, created_at FROM companies ORDER BY id DESC LIMIT 6`).all(),
+    tickets: db().prepare(`SELECT t.id, t.subject, t.updated_at, c.name AS company_name FROM support_tickets t JOIN companies c ON c.id = t.company_id
+      WHERE t.status = 'open' ORDER BY t.updated_at LIMIT 5`).all(),
+    ...subscriptions(),
   };
+}
+
+/** Assinaturas pagas em vigor: receita mensal recorrente (anual conta 1/12), por plano. Cortesias à parte. */
+function subscriptions(now = new Date()) {
+  const rows = db().prepare(`SELECT id, plan, plan_cycle, paid_until, blocked FROM companies WHERE plan IS NOT NULL AND paid_until IS NOT NULL`).all();
+  const byPlan = Object.fromEntries(Object.keys(billing.PLANS).map((k) => [k, { id: k, name: billing.PLANS[k].name, paying: 0, courtesy: 0, mrrCents: 0 }]));
+  let mrrCents = 0, paying = 0, courtesy = 0;
+  for (const r of rows) {
+    const plan = billing.PLANS[r.plan];
+    if (!plan || billing.sqlDate(r.paid_until) <= now) continue;
+    if (r.plan_cycle === 'mensal' || r.plan_cycle === 'anual') {
+      const m = r.plan_cycle === 'anual' ? Math.round(plan.yearly / 12) : plan.monthly;
+      mrrCents += m; paying++; byPlan[r.plan].paying++; byPlan[r.plan].mrrCents += m;
+    } else { courtesy++; byPlan[r.plan].courtesy++; }
+  }
+  return { mrrCents, paying, courtesy, plans: Object.values(byPlan) };
+}
+
+/** Dos comércios cadastrados no período, quantos já pagam um plano. */
+function convertedBetween(from, to) {
+  return db().prepare(`SELECT COUNT(*) AS n FROM companies WHERE date(created_at, '-3 hours') BETWEEN ? AND ?
+    AND plan_cycle IN ('mensal', 'anual') AND paid_until > datetime('now')`).get(from, to).n;
 }
 
 const STATE_FILTERS = ['trial', 'active', 'expired', 'blocked'];
@@ -261,5 +286,5 @@ function viewAs(staff, req, res, companyId) {
 
 module.exports = {
   COOKIE, allowed, loadStaff, openSession, closeSession, login, requestAccess, checkToken, tokenIsNew, setPassword,
-  log, activity, overview, companies, company, users, grantPlan, removePlan, extendTrial, setBlocked, viewAs, STATE_FILTERS,
+  log, activity, overview, subscriptions, convertedBetween, companies, company, users, grantPlan, removePlan, extendTrial, setBlocked, viewAs, STATE_FILTERS,
 };
