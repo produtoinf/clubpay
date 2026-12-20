@@ -105,6 +105,7 @@ const NAV = [
   { group: 'Gestão', href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
   { group: 'Gestão', href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },
   { group: 'Gestão', href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
+  { group: 'Conta', href: '/app/conta', label: 'Minha conta', icon: 'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8z', perm: null },
   { group: 'Conta', href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
   { group: 'Conta', href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
   { group: 'Conta', href: '/app/suporte', label: 'Suporte', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4', perm: null },

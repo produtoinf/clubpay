@@ -581,4 +581,34 @@ ${history.length ? html`<section class="card"><h2>Pagamentos</h2>
 </section>` : ''}`, { active: '/app/assinatura' });
 }
 
-module.exports = { billing: billingPage, dashboard, counter, customers, customerForm, customerDetail, program, rewards, campaigns, reports, team, auditLog, integrations };
+// ---------------- Minha conta ----------------
+function account(req, res, { canRenameCompany }) {
+  const u = req.user;
+  return appPage(req, res, 'Minha conta', html`
+<div class="grid-2">
+  <section class="card">
+    <h2>Seus dados</h2>
+    <form method="post" action="/app/conta/perfil" class="form">${csrfField(res)}
+      <label>Seu nome<input name="name" required minlength="2" maxlength="80" value="${u.name}" autocomplete="name"></label>
+      ${canRenameCompany
+        ? html`<label>Nome da empresa<input name="company_name" required minlength="2" maxlength="80" value="${u.company.name}" autocomplete="organization">
+          <small class="muted">Aparece no painel e no suporte. O nome que aparece no cartão do cliente fica em <a href="/app/programa">Programa</a>.</small></label>`
+        : html`<p class="small muted">Empresa: <strong>${u.company.name}</strong>. Só o proprietário ou um administrador pode trocar o nome da empresa.</p>`}
+      <label>E-mail de acesso<input value="${u.email}" disabled></label>
+      <button class="btn btn-primary" type="submit">Salvar</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Trocar senha</h2>
+    <form method="post" action="/app/conta/senha" class="form">${csrfField(res)}
+      <label>Senha atual<input type="password" name="current" required autocomplete="current-password"></label>
+      <label>Nova senha<input type="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password">
+        <small class="muted">Pelo menos 10 caracteres, com letras e números.</small></label>
+      <label>Repita a nova senha<input type="password" name="confirm" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+      <button class="btn btn-primary" type="submit">Trocar senha</button>
+    </form>
+  </section>
+</div>`, { active: '/app/conta' });
+}
+
+module.exports = { billing: billingPage, dashboard, counter, customers, customerForm, customerDetail, program, rewards, campaigns, reports, team, auditLog, integrations, account };
