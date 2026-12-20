@@ -68,31 +68,88 @@ function setPassword(res, { token, email, isNew, error = null }) {
 }
 
 // ---------------- Visão geral ----------------
-function overview(req, res, o) {
-  const stat = (label, value, hint = '', href = '') => html`<section class="card">
-    <small>${label}</small><span class="stat-value">${href ? html`<a href="${href}">${value}</a>` : value}</span>${hint ? html`<small>${hint}</small>` : ''}</section>`;
+const shortDay = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+const longDay = (d) => new Date(`${d}T15:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: 'short' });
+const pct = (a, b) => (b ? `${(Math.round((a / b) * 1000) / 10).toLocaleString('pt-BR')}%` : '—');
+const DEVICE = { celular: 'Celular', computador: 'Computador', tablet: 'Tablet' };
+
+function overview(req, res, { o, a, converted }) {
+  const { columns, barList, delta } = require('./charts');
+  const range = a.range;
+  const tab = (n, label) => html`<a class="seg-btn" href="/adm?periodo=${n}"${range === n ? html` aria-current="true"` : ''}>${label}</a>`;
+  const prevLabel = ` vs. ${range} dias antes`;
+  const conv = a.cur.visitors ? a.cur.signups / a.cur.visitors : 0;
+  const convPrev = a.before.visitors ? a.before.signups / a.before.visitors : 0;
+  const kpi = (label, value, extra, href = '') => html`<section class="card kpi">
+    <p class="kpi-label">${label}</p>
+    <p class="kpi-value">${href ? html`<a href="${href}">${value}</a>` : value}</p>
+    <p class="kpi-extra">${extra}</p></section>`;
+  const statusRows = [
+    { name: 'Plano ativo', value: o.states.active }, { name: 'Teste grátis', value: o.states.trial },
+    { name: 'Vencidas', value: o.states.expired }, { name: 'Bloqueadas', value: o.states.blocked },
+  ];
   return page(req, res, 'Visão geral', html`
-<div class="stat-grid">
-  ${stat('Empresas cadastradas', fmtInt(o.companies), `${fmtInt(o.signups7)} nos últimos 7 dias`, '/adm/empresas')}
-  ${stat('Com plano ativo', fmtInt(o.states.active), '', '/adm/empresas?situacao=active')}
-  ${stat('Em teste grátis', fmtInt(o.states.trial), '', '/adm/empresas?situacao=trial')}
-  ${stat('Vencidas', fmtInt(o.states.expired), '', '/adm/empresas?situacao=expired')}
-  ${stat('Bloqueadas', fmtInt(o.states.blocked), '', '/adm/empresas?situacao=blocked')}
-  ${stat('Chamados para responder', fmtInt(o.openTickets), '', '/adm/chamados')}
-  ${stat('Usuários (donos e equipes)', fmtInt(o.users), '', '/adm/usuarios')}
-  ${stat('Clientes finais', fmtInt(o.customers), `${fmtInt(o.cards)} cartões ativos`)}
-  ${stat('Recebido em assinaturas', fmtMoney(o.revenueCents), 'pagamentos confirmados')}
+<div class="adm-toolbar">
+  <nav class="seg" aria-label="Período">${tab(7, '7 dias')}${tab(30, '30 dias')}${tab(90, '90 dias')}</nav>
+  <p class="small muted">${longDay(a.from)} a ${longDay(a.to)} · horário de Brasília</p>
 </div>
+
+<div class="kpi-grid">
+  ${kpi('Visitantes no site', fmtInt(a.cur.visitors), delta(a.cur.visitors, a.before.visitors, { suffix: prevLabel }))}
+  ${kpi('Páginas vistas', fmtInt(a.cur.views), delta(a.cur.views, a.before.views, { suffix: prevLabel }))}
+  ${kpi('Cadastros de comércios', fmtInt(a.cur.signups), delta(a.cur.signups, a.before.signups, { suffix: prevLabel }), '/adm/empresas')}
+  ${kpi('Conversão do site', pct(a.cur.signups, a.cur.visitors), a.cur.visitors || a.before.visitors ? delta(conv, convPrev, { suffix: prevLabel }) : html`<span class="kpi-delta">visitantes que se cadastraram</span>`)}
+  ${kpi('Receita mensal recorrente', fmtMoney(o.mrrCents), html`<span class="kpi-delta">${fmtInt(o.paying)} ${o.paying === 1 ? 'assinatura paga' : 'assinaturas pagas'}${o.courtesy ? ` · ${fmtInt(o.courtesy)} cortesia${o.courtesy === 1 ? '' : 's'}` : ''}</span>`)}
+  ${kpi('Chamados para responder', fmtInt(o.openTickets), html`<span class="kpi-delta">${o.openTickets ? 'clique para responder' : 'tudo em dia'}</span>`, '/adm/chamados')}
+</div>
+
+<section class="card viz-card">
+  <div class="viz-head"><div><h2>Visitantes por dia</h2><p class="small muted">Pessoas diferentes que abriram o site em cada dia.</p></div></div>
+  ${columns(a.daily.map((d) => ({ label: longDay(d.day), short: shortDay(d.day), value: d.visitors,
+    tip: [`${fmtInt(d.visitors)} ${d.visitors === 1 ? 'visitante' : 'visitantes'}`, `${fmtInt(d.views)} ${d.views === 1 ? 'página vista' : 'páginas vistas'}`, longDay(d.day)] })),
+    { title: 'Visitantes por dia', unit: 'Visitantes · páginas vistas', height: 200 })}
+</section>
+
 <div class="grid-2">
-  <section class="card"><h2>Cadastros nos últimos 30 dias</h2>
-    ${o.signups.length ? html`<ul class="activity">${o.signups.map((d) => html`<li><span class="act-main"><strong>${dateOnly(d.day + 'T15:00:00Z')}</strong></span><span>${fmtInt(d.n)}</span></li>`)}</ul>`
-      : emptyState('Nenhum cadastro no período', 'Os novos comércios aparecem aqui.')}
+  <section class="card viz-card">
+    <div class="viz-head"><div><h2>Cadastros por dia</h2><p class="small muted">Comércios que criaram conta.</p></div></div>
+    ${columns(a.daily.map((d) => ({ label: longDay(d.day), short: shortDay(d.day), value: d.signups,
+      tip: [`${fmtInt(d.signups)} ${d.signups === 1 ? 'cadastro' : 'cadastros'}`, longDay(d.day)] })), { title: 'Cadastros por dia', unit: 'Cadastros', height: 150 })}
   </section>
-  <section class="card"><h2>Últimas empresas</h2>
+  <section class="card viz-card">
+    <div class="viz-head"><div><h2>Funil do período</h2><p class="small muted">Do primeiro acesso até a assinatura paga.</p></div></div>
+    ${barList([
+      { name: 'Visitaram o site', value: a.cur.visitors },
+      { name: 'Criaram conta', value: a.cur.signups, note: `${pct(a.cur.signups, a.cur.visitors)} dos visitantes` },
+      { name: 'Já assinaram um plano', value: converted, note: `${pct(converted, a.cur.signups)} dos cadastros` },
+    ], { total: a.cur.visitors || null })}
+  </section>
+</div>
+
+<div class="grid-3">
+  <section class="card viz-card"><h2>Páginas mais vistas</h2>${barList(a.pages.map((p) => ({ name: p.name, value: p.n, note: p.path })))}</section>
+  <section class="card viz-card"><h2>De onde vieram</h2>${barList(a.sources.map((r) => ({ name: r.name, value: r.n })))}</section>
+  <section class="card viz-card"><h2>Aparelhos</h2>${barList(a.devices.map((r) => ({ name: DEVICE[r.name] || r.name, value: r.n })))}</section>
+</div>
+
+<div class="grid-2">
+  <section class="card viz-card"><div class="viz-head"><div><h2>Empresas por situação</h2><p class="small muted">${fmtInt(o.companies)} cadastradas no total.</p></div>
+    <a class="btn btn-ghost btn-sm" href="/adm/empresas">Ver empresas</a></div>
+    ${barList(statusRows)}</section>
+  <section class="card viz-card"><div class="viz-head"><div><h2>Assinaturas por plano</h2><p class="small muted">Receita mensal de cada plano (anual conta 1/12).</p></div></div>
+    ${barList(o.plans.map((p) => ({ name: p.name, value: p.mrrCents, note: `${fmtInt(p.paying)} pagando${p.courtesy ? ` · ${fmtInt(p.courtesy)} cortesia` : ''}` })), { valueFmt: fmtMoney, empty: 'Nenhuma assinatura paga ainda.' })}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><div class="viz-head"><h2>Chamados esperando</h2><a class="btn btn-ghost btn-sm" href="/adm/chamados">Ver todos</a></div>
+    ${o.tickets.length ? html`<ul class="activity">${o.tickets.map((t) => html`<li><a class="act-main" href="/adm/chamados/${t.id}"><strong>#${t.id} · ${t.subject}</strong><small>${t.company_name} · ${fmtDate(t.updated_at)}</small></a></li>`)}</ul>`
+      : emptyState('Nenhum chamado esperando', 'Tudo respondido.')}</section>
+  <section class="card"><div class="viz-head"><h2>Últimos cadastros</h2><a class="btn btn-ghost btn-sm" href="/adm/empresas">Ver todos</a></div>
     ${o.recent.length ? html`<ul class="activity">${o.recent.map((c) => html`<li><a class="act-main" href="/adm/empresas/${c.id}"><strong>${c.name}</strong><small>${fmtDate(c.created_at)}</small></a></li>`)}</ul>`
-      : emptyState('Nenhuma empresa ainda', '')}
-  </section>
-</div>`, '/adm');
+      : emptyState('Nenhuma empresa ainda', '')}</section>
+</div>
+<p class="small muted adm-note">Visitas contadas sem cookies e sem guardar IP: cada visitante vira um código que muda todo dia. Robôs e as áreas do painel, do adm e dos cartões não entram na conta.</p>`, '/adm');
 }
 
 // ---------------- Empresas ----------------
