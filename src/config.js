@@ -56,6 +56,9 @@ const config = {
     resendKey: env.RESEND_API_KEY || '',
     from: env.EMAIL_FROM || '',
   },
+  // E-mails (separados por vírgula) das pessoas da equipe ClubPay que entram na área /adm.
+  // Precisam ter login no ClubPay com o mesmo e-mail.
+  adminEmails: String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   infinitepay: {
     // InfiniteTag da conta que recebe as assinaturas, sem o "$" (não é segredo).
     handle: String(env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, ''),

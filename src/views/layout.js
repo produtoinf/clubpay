@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { html, raw } = require('./html');
+const config = require('../config');
 
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -74,6 +75,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
   </div>
+  <div class="container footer-legal"><p class="muted small">ClubPay · CNPJ 70.098.328/0001-78</p></div>
 </footer>
 </body></html>`;
 }
@@ -105,7 +107,16 @@ const NAV = [
   { group: 'Gestão', href: '/app/auditoria', label: 'Auditoria', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', perm: ['audit.view'] },
   { group: 'Conta', href: '/app/assinatura', label: 'Assinatura', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', perm: null },
   { group: 'Conta', href: '/app/integracoes', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', perm: ['program.edit'] },
+  { group: 'Conta', href: '/app/suporte', label: 'Suporte', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4', perm: null },
 ];
+/** Menu da área da equipe ClubPay (/adm). */
+const ADM_NAV = [
+  { group: 'Equipe ClubPay', href: '/adm', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },
+  { group: 'Equipe ClubPay', href: '/adm/empresas', label: 'Empresas', icon: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6M4 20h16' },
+  { group: 'Atalhos', href: '/app', label: 'Voltar ao meu painel', icon: 'M15 18l-6-6 6-6' },
+];
+const STAFF_LINK = { group: 'Conta', href: '/adm', label: 'Área ClubPay (adm)', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', perm: null };
+const isStaffUser = (user) => config.adminEmails.includes(String(user.email || '').toLowerCase());
 
 const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -136,9 +147,9 @@ function planChip(st) {
 }
 
 /** Layout do painel administrativo. */
-function appPage(req, res, title, body, { active = '' } = {}) {
+function appPage(req, res, title, body, { active = '', adm = false } = {}) {
   const user = req.user;
-  const items = NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
+  const items = adm ? ADM_NAV : [...NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p))), ...(isStaffUser(user) ? [STAFF_LINK] : [])];
   const groups = [];
   for (const n of items) {
     const last = groups[groups.length - 1];
@@ -148,8 +159,10 @@ function appPage(req, res, title, body, { active = '' } = {}) {
 <div class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
     <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a></div>
-    <div class="tenant"><span class="tenant-mark${res.locals.logoUrl ? ' has-img' : ''}" aria-hidden="true">${res.locals.logoUrl ? html`<img src="${res.locals.logoUrl}" alt="">` : user.company.name.slice(0, 1).toUpperCase()}</span>
-      <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>
+    ${adm ? html`<div class="tenant"><span class="tenant-mark" aria-hidden="true">C</span>
+      <span class="tenant-info"><strong>Equipe ClubPay</strong><span class="tenant-label">Administração</span></span><span class="plan-chip">Adm</span></div>`
+    : html`<div class="tenant"><span class="tenant-mark${res.locals.logoUrl ? ' has-img' : ''}" aria-hidden="true">${res.locals.logoUrl ? html`<img src="${res.locals.logoUrl}" alt="">` : user.company.name.slice(0, 1).toUpperCase()}</span>
+      <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>`}
     <nav>${groups.map(([g, list]) => html`<div class="nav-group"><p class="nav-group-title">${g}</p><ul>
       ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
     </ul></div>`)}</nav>
@@ -164,13 +177,13 @@ function appPage(req, res, title, body, { active = '' } = {}) {
     <header class="topbar">
       <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
         ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
-      <div class="topbar-title"><span class="crumb">${user.company.name}</span><h1>${title}</h1></div>
-      <a class="btn btn-ghost btn-sm topbar-link" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Página do cliente</span></a>
+      <div class="topbar-title"><span class="crumb">${adm ? 'Área ClubPay' : user.company.name}</span><h1>${title}</h1></div>
+      ${adm ? '' : html`<a class="btn btn-ghost btn-sm topbar-link" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Página do cliente</span></a>`}
       ${themePicker}
     </header>
     <main id="conteudo" class="content">
       ${flashBox(res.locals.flash)}
-      ${billingBanner(res.locals.billing, active)}
+      ${adm ? '' : billingBanner(res.locals.billing, active)}
       ${body}
     </main>
   </div>
