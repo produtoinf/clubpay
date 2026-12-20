@@ -88,7 +88,11 @@ async function requestAccess(emailIn) {
     text: `Use este link para criar ou trocar a sua senha da área adm do ClubPay (vale 30 minutos, uma vez só):\n\n${link}\n\nSe não foi você que pediu, ignore este e-mail.`,
     htmlBody: `<p>Use o botão abaixo para criar ou trocar a sua senha da área adm do ClubPay. O link vale <strong>30 minutos</strong> e funciona uma vez só.</p><p><a href="${link}" style="display:inline-block;padding:10px 18px;background:#ab561e;color:#fff;border-radius:8px;text-decoration:none">Criar minha senha</a></p><p style="color:#666;font-size:13px">Se não foi você que pediu, ignore este e-mail.</p>`,
   });
-  if (!sent) console.warn(`[ClubPay] E-mail não configurado. Link de acesso da área adm para ${email}: ${link}`);
+  // O link é uma senha de uso único: em produção nunca vai para o log, só para o e-mail.
+  if (!sent) {
+    if (config.isProd) console.warn(`[ClubPay] Link de acesso da área adm NÃO enviado para ${email}: confira RESEND_API_KEY e EMAIL_FROM.`);
+    else console.warn(`[ClubPay] E-mail não configurado. Link de acesso da área adm para ${email}: ${link}`);
+  }
 }
 
 function checkToken(token) {

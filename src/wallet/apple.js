@@ -204,6 +204,9 @@ async function pushTokens(tokens) {
 // ---------------- Web service PassKit ----------------
 function router(loyalty) {
   const r = express.Router();
+  // Limites por endereço: um iPhone faz poucas chamadas; isso barra varreduras de números de série e o envio em massa de logs.
+  r.use(sec.rateLimit({ windowMs: 60 * 1000, max: 120, message: 'Muitas requisições.' }));
+  r.use('/v1/log', sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 30, message: 'Muitas requisições.' }));
   r.use(express.json({ limit: '64kb' }));
 
   function authorize(req, res) {

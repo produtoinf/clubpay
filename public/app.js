@@ -483,8 +483,14 @@
           frame.classList.toggle('is-off', hp >= .999);   // fora da tela: pausa as luzes e o chiado do topo
         }
       }
-      if (stage) stage.style.setProperty('--sp', smooth(clamp((vh * 1.05 - (stageTop - y)) / (vh * .6))).toFixed(3));
       var lite = small.matches;
+      // No celular as seções e o palco do iPhone ficam paradas: mexer nelas a cada quadro da rolagem travava a tela.
+      if (lite) {
+        if (!updDepth.cleared) { updDepth.cleared = true; boxes.forEach(function (bx) { bx.key = ''; bx.el.style.transform = ''; bx.el.style.opacity = ''; }); if (stage) stage.style.removeProperty('--sp'); }
+        return;
+      }
+      updDepth.cleared = false;
+      if (stage) stage.style.setProperty('--sp', smooth(clamp((vh * 1.05 - (stageTop - y)) / (vh * .6))).toFixed(3));
       for (var i = 0; i < boxes.length; i++) {
         var b = boxes[i], top = b.top - y, bottom = top + b.h;
         // chega por completo quando o topo alcança 70% da tela (ou o mais alto que consegue, no fim da página)
@@ -623,7 +629,9 @@
     phone.style.setProperty('--rz', rz.toFixed(2) + 'deg');
     phone.style.setProperty('--lift', lift.toFixed(3));
   }
-  if (reduce) return;
+  // Celular e tablet: pose fixa. A animação contínua redesenhava o aparelho 3D a cada quadro e travava a rolagem.
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (reduce || !fine) return;
 
   var hovering = false, raf = 0, t0 = performance.now(), visible = true;
   function idle(now) {
