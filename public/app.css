@@ -2287,3 +2287,8 @@ body.app .photo-pick input { position: absolute; inset: 0; opacity: 0; cursor: p
 body.app .photo-tip { flex-basis: 100%; margin: 2px 0 0; }
 body.app .photo-tip.is-bad { color: #dc2626; }
 body.app .photo-actions .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* Rodapé: linha legal com CNPJ */
+.footer-legal { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.footer-legal p { margin: 0; }
+html[data-theme="dark"] .footer-legal { border-top-color: rgba(255, 255, 255, .08); }
