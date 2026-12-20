@@ -3,7 +3,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { html, raw } = require('./html');
-const config = require('../config');
 
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -112,12 +111,12 @@ const NAV = [
 ];
 /** Menu da área da equipe ClubPay (/adm). */
 const ADM_NAV = [
-  { group: 'Equipe ClubPay', href: '/adm', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },
-  { group: 'Equipe ClubPay', href: '/adm/empresas', label: 'Empresas', icon: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6M4 20h16' },
-  { group: 'Atalhos', href: '/app', label: 'Voltar ao meu painel', icon: 'M15 18l-6-6 6-6' },
+  { group: 'Visão', href: '/adm', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
+  { group: 'Gestão', href: '/adm/empresas', label: 'Empresas', icon: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6M4 20h16' },
+  { group: 'Gestão', href: '/adm/usuarios', label: 'Usuários', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8' },
+  { group: 'Gestão', href: '/adm/chamados', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },
+  { group: 'Segurança', href: '/adm/atividade', label: 'Atividade da equipe', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
 ];
-const STAFF_LINK = { group: 'Conta', href: '/adm', label: 'Área ClubPay (adm)', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', perm: null };
-const isStaffUser = (user) => config.adminEmails.includes(String(user.email || '').toLowerCase());
 
 const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -149,8 +148,9 @@ function planChip(st) {
 
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '', adm = false } = {}) {
-  const user = req.user;
-  const items = adm ? ADM_NAV : [...NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p))), ...(isStaffUser(user) ? [STAFF_LINK] : [])];
+  const user = adm ? req.staff : req.user;
+  const items = adm ? ADM_NAV : NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
+  const viewing = !adm && req.session && req.session.readOnly;
   const groups = [];
   for (const n of items) {
     const last = groups[groups.length - 1];
@@ -170,8 +170,8 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
     <div class="sidebar-foot">
       <div class="me"><span class="avatar" aria-hidden="true">${user.name.slice(0, 1).toUpperCase()}</span>
         <span><strong>${user.name}</strong><small>${user.email}</small></span></div>
-      <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
-        <button class="btn btn-ghost btn-sm btn-block" type="submit">Sair</button></form>
+      <form method="post" action="${adm ? '/adm/sair' : '/sair'}"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
+        <button class="btn btn-ghost btn-sm btn-block" type="submit">${viewing ? 'Encerrar visualização' : 'Sair'}</button></form>
     </div>
   </aside>
   <div class="main">
@@ -183,6 +183,8 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
       ${themePicker}
     </header>
     <main id="conteudo" class="content">
+      ${viewing ? html`<div class="view-banner" role="status"><p><strong>Modo visualização da equipe ClubPay.</strong> Você está vendo o painel de ${user.company.name} sem poder alterar nada.</p>
+        <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}"><button class="btn btn-sm btn-primary" type="submit">Encerrar visualização</button></form></div>` : ''}
       ${flashBox(res.locals.flash)}
       ${adm ? '' : billingBanner(res.locals.billing, active)}
       ${body}

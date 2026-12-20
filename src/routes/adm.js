@@ -1,60 +1,179 @@
 'use strict';
-/** Área da equipe ClubPay: fila de chamados de suporte e lista de empresas. Só para e-mails em ADMIN_EMAILS. */
+/**
+ * Área da equipe ClubPay (/adm), com login próprio (separado das contas dos comércios).
+ * Só e-mails em ADMIN_EMAILS entram. Tudo o que a equipe faz fica em staff_audit.
+ */
 const express = require('express');
+const config = require('../config');
 const sec = require('../security');
+const staff = require('../services/staff');
 const support = require('../services/support');
-const views = require('../views/support');
+const views = require('../views/adm');
 
 const router = express.Router();
-const { requireAuth, verifyCsrf, audit } = sec;
 const send = (res, page) => res.send(String(page));
+const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 'Muitas tentativas. Aguarde alguns minutos.' });
+const accessLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: 'Muitos pedidos de link. Tente de novo mais tarde.' });
 
-router.use(requireAuth);
+// Nada da área adm vai para cache nem para buscadores.
 router.use((req, res, next) => {
-  if (support.isStaff(req.user)) return next();
-  // Não revela que a área existe para quem não é da equipe.
-  const err = new Error('O endereço acessado não existe.');
-  err.status = 404;
-  next(err);
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  req.staff = staff.loadStaff(req);
+  next();
 });
-router.use(verifyCsrf);
+
+// ---------------- Entrada (sem login) ----------------
+router.get('/entrar', (req, res) => (req.staff ? res.redirect('/adm') : send(res, views.login(res))));
+
+router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res, next) => {
+  try {
+    const s = staff.login(req.body.email, req.body.password);
+    staff.openSession(res, req, s);
+    staff.log(s, 'auth.login', null, null, req);
+    res.redirect('/adm');
+  } catch (e) {
+    if (!e.expose) return next(e);
+    res.status(e.status || 400);
+    send(res, views.login(res, { email: String(req.body.email || '').slice(0, 254), error: e.message }));
+  }
+});
+
+router.get('/acesso', (req, res) => send(res, views.access(res)));
+router.post('/acesso', accessLimiter, sec.verifyCsrf, async (req, res, next) => {
+  try { await staff.requestAccess(req.body.email); send(res, views.access(res, { sent: true })); } catch (e) { next(e); }
+});
+
+router.get('/senha/:token', (req, res) => {
+  try {
+    const row = staff.checkToken(req.params.token);
+    send(res, views.setPassword(res, { token: req.params.token, email: row.email, isNew: staff.tokenIsNew(req.params.token) }));
+  } catch (e) {
+    send(res.status(400), views.login(res, { error: e.message }));
+  }
+});
+router.post('/senha/:token', loginLimiter, sec.verifyCsrf, (req, res, next) => {
+  const token = req.params.token;
+  try {
+    const s = staff.setPassword(token, { name: req.body.name, password: String(req.body.password || ''), confirm: String(req.body.confirm || '') });
+    staff.openSession(res, req, s);
+    res.redirect('/adm');
+  } catch (e) {
+    if (!e.expose) return next(e);
+    let row = null;
+    try { row = staff.checkToken(token); } catch { /* link inválido */ }
+    if (!row) return send(res.status(400), views.login(res, { error: e.message }));
+    send(res.status(400), views.setPassword(res, { token, email: row.email, isNew: staff.tokenIsNew(token), error: e.message }));
+  }
+});
+
+// ---------------- Daqui para baixo: só com login da equipe ----------------
+router.use((req, res, next) => {
+  if (!req.staff) return res.redirect('/adm/entrar');
+  // Os formulários da área adm usam o token da sessão da equipe.
+  res.locals.csrf = req.staff.csrf;
+  if (req.method === 'POST') {
+    const sent = String((req.body && req.body._csrf) || '');
+    if (!sent || !sec.safeEqual(sent, req.staff.csrf)) {
+      return res.status(403).send('Sessão expirada ou requisição inválida (CSRF). Volte e tente novamente.');
+    }
+  }
+  next();
+});
 
 function action(fn) {
   return async (req, res, next) => {
     try { await fn(req, res); } catch (e) {
       if (!e.expose) return next(e);
       res.flash('error', e.message);
-      res.redirect(req.params.id ? `/adm/chamados/${Number(req.params.id) || ''}` : '/adm');
+      const back = req.get('referer');
+      res.redirect(back && (back.startsWith(`${config.baseUrl}/adm`) || back.startsWith('/adm')) ? back : '/adm');
     }
   };
 }
 
-router.get('/', (req, res) => {
+router.post('/sair', (req, res) => {
+  staff.log(req.staff, 'auth.logout', null, null, req);
+  staff.closeSession(req, res);
+  res.redirect('/adm/entrar');
+});
+
+router.get('/', (req, res) => send(res, views.overview(req, res, staff.overview())));
+
+// Empresas
+router.get('/empresas', (req, res) => {
+  const q = String(req.query.q || '').slice(0, 80);
+  const state = staff.STATE_FILTERS.includes(req.query.situacao) ? req.query.situacao : '';
+  send(res, views.companies(req, res, { rows: staff.companies({ q, state }), q, state }));
+});
+router.get('/empresas/:id', (req, res, next) => {
+  try {
+    const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    send(res, views.companyDetail(req, res, { c: staff.company(req.params.id), today }));
+  } catch (e) { next(e); }
+});
+const back = (req) => `/adm/empresas/${Number(req.params.id) || ''}`;
+router.post('/empresas/:id/plano', action((req, res) => {
+  staff.grantPlan(req.staff, req, req.params.id, { plan: req.body.plan, until: req.body.until });
+  res.flash('ok', 'Plano salvo.');
+  res.redirect(back(req));
+}));
+router.post('/empresas/:id/tirar-plano', action((req, res) => {
+  staff.removePlan(req.staff, req, req.params.id);
+  res.flash('ok', 'Plano retirado.');
+  res.redirect(back(req));
+}));
+router.post('/empresas/:id/teste', action((req, res) => {
+  const until = staff.extendTrial(req.staff, req, req.params.id, req.body.days);
+  res.flash('ok', `Teste grátis estendido até ${until.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.`);
+  res.redirect(back(req));
+}));
+router.post('/empresas/:id/bloquear', action((req, res) => {
+  staff.setBlocked(req.staff, req, req.params.id, true);
+  res.flash('ok', 'Painel bloqueado. Todos da empresa foram desconectados.');
+  res.redirect(back(req));
+}));
+router.post('/empresas/:id/desbloquear', action((req, res) => {
+  staff.setBlocked(req.staff, req, req.params.id, false);
+  res.flash('ok', 'Painel desbloqueado.');
+  res.redirect(back(req));
+}));
+router.post('/empresas/:id/visualizar', action((req, res) => {
+  staff.viewAs(req.staff, req, res, req.params.id);
+  res.redirect('/app');
+}));
+
+// Usuários
+router.get('/usuarios', (req, res) => {
+  const q = String(req.query.q || '').slice(0, 80);
+  send(res, views.users(req, res, { rows: staff.users({ q }), q }));
+});
+
+// Chamados
+router.get('/chamados', (req, res) => {
   const q = String(req.query.status || 'open');
   const status = ['open', 'answered', 'closed'].includes(q) ? q : '';
-  send(res, views.admTickets(req, res, { tickets: support.listAll({ status }), counts: support.counts(), status }));
+  send(res, views.tickets(req, res, { rows: support.listAll({ status }), counts: support.counts(), status }));
 });
-
 router.get('/chamados/:id', (req, res, next) => {
-  try { send(res, views.admTicket(req, res, { t: support.getTicket(req.params.id) })); } catch (e) { next(e); }
+  try { send(res, views.ticket(req, res, { t: support.getTicket(req.params.id) })); } catch (e) { next(e); }
 });
-
-router.post('/chamados/:id/responder', action(async (req, res) => {
+router.post('/chamados/:id/responder', action((req, res) => {
   const close = req.body.close === '1';
-  const t = support.staffReply(req.user, req.params.id, req.body.body, { close });
-  audit(req, 'support.staff_replied', 'support_ticket', t.id, { close, company_id: t.company_id });
+  const t = support.staffReply(req.staff, req.params.id, req.body.body, { close });
+  staff.log(req.staff, close ? 'support.staff_closed' : 'support.staff_replied', t.company_id, { ticket: t.id }, req);
   res.flash('ok', close ? 'Resposta enviada e chamado encerrado.' : 'Resposta enviada.');
   res.redirect(`/adm/chamados/${t.id}`);
 }));
-
-router.post('/chamados/:id/situacao', action(async (req, res) => {
+router.post('/chamados/:id/situacao', action((req, res) => {
   const status = req.body.status === 'open' ? 'open' : 'closed';
   const t = support.setStatus(req.params.id, status);
-  audit(req, `support.staff_${status === 'open' ? 'reopened' : 'closed'}`, 'support_ticket', t.id, { company_id: t.company_id });
+  staff.log(req.staff, status === 'open' ? 'support.staff_reopened' : 'support.staff_closed', t.company_id, { ticket: t.id }, req);
   res.flash('ok', status === 'open' ? 'Chamado reaberto.' : 'Chamado encerrado.');
   res.redirect(`/adm/chamados/${t.id}`);
 }));
 
-router.get('/empresas', (req, res) => send(res, views.admCompanies(req, res, { companies: support.companies() })));
+// Atividade
+router.get('/atividade', (req, res) => send(res, views.activity(req, res, { rows: staff.activity() })));
 
 module.exports = router;

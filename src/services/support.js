@@ -13,8 +13,6 @@ const STATUS_LABELS = { open: 'Aguardando suporte', answered: 'Respondido', clos
 const SUBJECT_MAX = 120;
 const BODY_MAX = 4000;
 
-/** Pessoa da equipe ClubPay (e-mail listado em ADMIN_EMAILS). */
-const isStaff = (user) => !!user && config.adminEmails.includes(String(user.email || '').toLowerCase());
 
 function cleanSubject(v) {
   const s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, SUBJECT_MAX);
@@ -139,6 +137,6 @@ function notifyStaff(ticketId, user, subject, body) {
 }
 
 module.exports = {
-  STATUS_LABELS, SUBJECT_MAX, BODY_MAX, isStaff,
+  STATUS_LABELS, SUBJECT_MAX, BODY_MAX,
   createTicket, listForCompany, getTicket, ownerReply, staffReply, setStatus, listAll, counts, companies,
 };

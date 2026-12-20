@@ -276,4 +276,4 @@ function errorPage(status, message) {
   <p class="muted">${message}</p><a class="btn btn-primary" href="/">Voltar ao início</a></div></section>`);
 }
 
-module.exports = { landing, signup, login, errorPage, builder: require('./builder').builder, clientDemo };
+module.exports = { authShell, landing, signup, login, errorPage, builder: require('./builder').builder, clientDemo };

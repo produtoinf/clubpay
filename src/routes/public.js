@@ -79,7 +79,7 @@ router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase().slice(0, 254);
   const password = String(req.body.password || '');
   const next = safeNext(req.body.next);
-  const user = db.prepare(`SELECT u.*, c.status AS company_status FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = ?`).get(email);
+  const user = db.prepare(`SELECT u.*, c.status AS company_status, c.blocked AS company_blocked FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = ?`).get(email);
   const fail = (msg = 'E-mail ou senha incorretos.') => res.status(401).send(String(views.login(res, { email, error: msg, next })));
 
   if (!user) { sec.verifyPassword(password, sec.DUMMY_HASH); return fail(); }
@@ -94,6 +94,7 @@ router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
     return fail();
   }
   if (!user.active || user.company_status !== 'active') return fail('Acesso desativado. Fale com o administrador da empresa.');
+  if (user.company_blocked) return fail('O acesso ao painel desta empresa está suspenso pela equipe ClubPay.');
   db.prepare(`UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = datetime('now') WHERE id = ?`).run(user.id);
   // remove sessões expiradas do usuário
   db.prepare('DELETE FROM sessions WHERE user_id = ? AND expires_at < ?').run(user.id, Date.now());
@@ -103,9 +104,11 @@ router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
 });
 
 router.post('/sair', sec.verifyCsrf, (req, res) => {
-  if (req.user) sec.audit(req, 'auth.logout', 'user', req.user.id);
+  const viewing = req.session && req.session.readOnly;
+  if (req.user && !viewing) sec.audit(req, 'auth.logout', 'user', req.user.id);
   sec.destroySession(req, res);
-  res.redirect('/');
+  // Fim da visualização da equipe: volta para a ficha da empresa na área adm.
+  res.redirect(viewing ? `/adm/empresas/${req.user.company_id}` : '/');
 });
 
 /** Só permite redirecionar para caminhos internos do painel. */

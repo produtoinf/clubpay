@@ -47,4 +47,46 @@ function readStoredZip(buf) {
   return files;
 }
 
-module.exports = { makeTestP12, readStoredZip };
+// ---------- Clientes HTTP logados (painel do comércio e área adm) ----------
+const csrfOf = (body) => body.match(/name="_csrf" value="([^"]+)"/)[1];
+const cookiesOf = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]);
+
+function client(baseUrl, session) {
+  const get = (path) => fetch(baseUrl + path, { redirect: 'manual', headers: { cookie: session } });
+  const post = async (path, data, from = path) => {
+    const csrf = csrfOf(await (await get(from)).text());
+    return fetch(baseUrl + path, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie: session }, body: new URLSearchParams({ _csrf: csrf, ...data }) });
+  };
+  return { get, post, session };
+}
+
+async function loginOwner(baseUrl, email, password = 'SenhaForte123') {
+  const page = await fetch(`${baseUrl}/entrar`);
+  const cookie = cookiesOf(page).join('; ');
+  const r = await fetch(`${baseUrl}/entrar`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie },
+    body: new URLSearchParams({ _csrf: csrfOf(await page.text()), email, password }) });
+  return Object.assign(client(baseUrl, [cookie, ...cookiesOf(r)].join('; ')), { status: r.status });
+}
+
+/** Primeiro acesso da equipe ClubPay: pede o link (e-mail interceptado), cria a senha e devolve o cliente logado em /adm. */
+async function loginStaff(baseUrl, email = 'equipe@clubpay.test', password = 'SenhaDaEquipe2026') {
+  const mailer = require('../src/services/mailer');
+  const sent = [];
+  const original = mailer.send;
+  mailer.send = async (m) => { sent.push(m); return true; };
+  try {
+    const page = await fetch(`${baseUrl}/adm/acesso`);
+    const cookie = cookiesOf(page).join('; ');
+    const form = (data) => ({ method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', cookie }, body: new URLSearchParams(data) });
+    await fetch(`${baseUrl}/adm/acesso`, form({ _csrf: csrfOf(await page.text()), email }));
+    const mail = sent.find((m) => m.to === email);
+    if (!mail) throw new Error(`nenhum link enviado para ${email}`);
+    const token = mail.text.match(/\/adm\/senha\/([\w-]+)/)[1];
+    const setPage = await fetch(`${baseUrl}/adm/senha/${token}`, { headers: { cookie } });
+    const r = await fetch(`${baseUrl}/adm/senha/${token}`, form({ _csrf: csrfOf(await setPage.text()), name: 'Equipe', password, confirm: password }));
+    if (r.headers.get('location') !== '/adm') throw new Error(`primeiro acesso falhou (${r.status})`);
+    return Object.assign(client(baseUrl, [cookie, ...cookiesOf(r)].join('; ')), { token, sent });
+  } finally { mailer.send = original; }
+}
+
+module.exports = { csrfOf, cookiesOf, client, loginOwner, loginStaff, makeTestP12, readStoredZip };

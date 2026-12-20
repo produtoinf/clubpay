@@ -19,6 +19,14 @@ const idem = () => sec.randomToken(12);
 
 router.use(requireAuth);
 router.use(verifyCsrf);
+// Visualização pela equipe ClubPay: só leitura (nada é gravado, nada é exportado).
+router.use((req, res, next) => {
+  if (!req.session.readOnly) return next();
+  if (req.method === 'GET' && !/\/exportar/.test(req.path)) return next();
+  res.flash('error', 'Modo visualização da equipe ClubPay: nada pode ser alterado ou exportado.');
+  const back = req.get('referer');
+  res.redirect(back && back.startsWith(config.baseUrl) ? back : '/app');
+});
 // Assinatura: situação do plano para o aviso do painel; com o plano vencido, só Assinatura, Suporte e Minha conta abrem.
 router.use((req, res, next) => {
   const st = billing.status(cid(req));
