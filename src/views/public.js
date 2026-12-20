@@ -7,11 +7,11 @@ const { csrfField, passCard } = require('./components');
 
 /** Cartões fictícios da ilustração do topo (lojas inventadas), de trás para a frente. `img` = ícone 3D em public/hero/. */
 const WALLET_CARDS = [
-  { name: 'Padaria Sol', icon: '🥐', img: 'croissant.png', bg: '#e9e2d4', bg2: '#fbf8f1', fg: '#2b2418', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
-  { name: 'Café Aurora', icon: '☕', img: 'espresso.png', bg: '#a8741f', bg2: '#e2b357', fg: '#2a1a06', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA' },
-  { name: 'Pizzaria Forno', icon: '🍕', img: 'pizza.png', bg: '#b9431c', bg2: '#ee7a3c', fg: '#fff', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
-  { name: 'Açaí da Praia', icon: '🍇', img: 'acai.png', bg: '#3b136f', bg2: '#7a3fd0', fg: '#fff', label: 'Selos', stamps: [4, 8], reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
-  { name: 'Barbearia Navalha', icon: '💈', img: 'barber.png', bg: '#26282d', bg2: '#4a4e57', fg: '#fff', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
+  { name: 'Padaria Sol', icon: '🥐', img: 'croissant.png', bg: '#d9c08a', bg2: '#f7ecd0', fg: '#2b2418', edge: '#a88a4c', label: 'Pontos', points: [340, 500], reward: 'Cesta de pães', holder: 'MARINA SOUZA' },
+  { name: 'Café Aurora', icon: '☕', img: 'espresso.png', bg: '#8a5a17', bg2: '#d6a24a', fg: '#fff', edge: '#5e3c0c', label: 'Selos', stamps: [6, 10], reward: 'Um café grátis', holder: 'MARINA SOUZA' },
+  { name: 'Pizzaria Forno', icon: '🍕', img: 'pizza.png', bg: '#c2401b', bg2: '#f27d45', fg: '#fff', edge: '#8a2a10', label: 'Selos', stamps: [8, 10], reward: 'Uma pizza grátis', holder: 'MARINA SOUZA' },
+  { name: 'Açaí da Praia', icon: '🍇', img: 'acai.png', bg: '#3f1584', bg2: '#8a52e6', fg: '#fff', edge: '#2a0c5c', label: 'Selos', stamps: [4, 8], bar: true, reward: 'Açaí de 500 ml', holder: 'MARINA SOUZA' },
+  { name: 'Barbearia Navalha', icon: '💈', img: 'barber.png', bg: '#1b1d22', bg2: '#3d4048', fg: '#fff', edge: '#0e0f12', label: 'Cortes', stamps: [3, 5], reward: 'Um corte grátis', holder: 'MARINA SOUZA' },
 ];
 const STRIP = ['es', 'mx', 'us', 'ar', 'it', 'br'];
 /** QR Code de verdade (SVG) para a ilustração; o conteúdo é só um código de demonstração. */
@@ -25,26 +25,69 @@ function qrSvg(text) {
 const SIGNAL = html`<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>`;
 const WIFI = html`<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M8 11.6l2.4-2.9a3.6 3.6 0 00-4.8 0z"/><path d="M8 5.4a6.7 6.7 0 014.4 1.6l1.4-1.7A9 9 0 008 3.1a9 9 0 00-5.8 2.2l1.4 1.7A6.7 6.7 0 018 5.4z"/><path d="M8 0a12.3 12.3 0 017.9 2.9L14.5 4.6A10.1 10.1 0 008 2.2a10.1 10.1 0 00-6.5 2.4L.1 2.9A12.3 12.3 0 018 0z"/></svg>`;
 const BATTERY = html`<svg viewBox="0 0 27 13" width="27" height="13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4a2 2 0 000-4z" opacity=".45"/></svg>`;
-function walletCard(c, i, open, base) {
+/** Estrelas (cartão de pontos) e grãos/selos (cartões de selos) da faixa de cada cartão. */
+const STAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`;
+const CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Cartão da ilustração 3D. `open`: mostra selos grandes, cliente, prêmio e QR. */
+function card3d(c, i, open, base) {
   const hasImg = c.img && fs.existsSync(path.join(__dirname, '..', '..', 'public', 'hero', c.img));
   const [n, total] = c.stamps || c.points;
-  const body = c.stamps
-    ? html`<span class="hw-stamps" style="--cols:${Math.min(total, 5)}">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`
-    : html`<span class="hw-points"><span class="hw-bar"><i style="width:${Math.round((n / total) * 100)}%"></i></span><span class="hw-points-txt">${n} de ${total} pontos</span></span>`;
   const left = total - n;
-  return html`<button type="button" class="hw-card${open ? ' is-open' : ''}${c.ticket ? ' is-ticket' : ''}" data-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
-    ${c.name.startsWith('Barbearia') ? html` data-metal` : ''} aria-label="${`Cartão ${c.name}: ${c.stamps ? `${n} de ${total} ${c.label.toLowerCase()}` : `${n} de ${total} pontos`}. Prêmio: ${c.reward}.`}" style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg}">
-    <span class="hw-card-head"><span class="hw-logo">${hasImg ? html`<img src="${base}hero/${c.img}" alt="" width="40" height="40" decoding="async">` : c.icon}</span><b>${c.name}</b><span class="hw-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span></span>
-    <span class="hw-card-body">
-      ${body}
-      ${c.tags ? html`<span class="hw-tags">${c.tags.map((t) => html`<em>${t}</em>`)}</span>` : ''}
-      <span class="hw-card-foot">
+  const strip = c.points
+    ? html`<span class="h3-stars" aria-hidden="true">${[0, 1, 2, 3, 4].map((k) => html`<i class="${k < Math.round((n / total) * 5) ? 'on' : ''}">${STAR}</i>`)}</span>`
+    : c.bar
+      ? html`<span class="h3-progress" aria-hidden="true"><i style="width:${Math.round((n / total) * 100)}%"></i></span>`
+      : html`<span class="h3-beans" aria-hidden="true">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`;
+  return html`<button type="button" class="h3-card${open ? ' is-open' : ''}" data-h3-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
+    aria-label="${`Cartão ${c.name}: ${n} de ${total} ${c.label.toLowerCase()}. Faltam ${left} para ${c.reward.toLowerCase()}.`}"
+    style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg};--edge:${c.edge || c.bg};--i:${i}">
+    <span class="h3-gloss" aria-hidden="true"></span>
+    <span class="h3-head">
+      <span class="h3-logo">${hasImg ? html`<img src="${base}hero/${c.img}" alt="" width="48" height="48" decoding="async">` : c.icon}</span>
+      <b>${c.name}</b>
+      <span class="h3-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span>
+    </span>
+    <span class="h3-strip">${strip}</span>
+    <span class="h3-body" aria-hidden="true">
+      <span class="h3-coins" style="--cols:${Math.min(total, 5)}">${Array.from({ length: Math.min(total, 10) }, (_, k) => html`<i class="${k < n ? 'on' : ''}">${k < n ? CHECK : ''}</i>`)}</span>
+      <span class="h3-foot">
         <span><small>Cliente</small>${c.holder}</span>
         <span><small>Faltam ${left} para</small>${c.reward}</span>
-        <span class="hw-qr">${qrSvg(`CP:DEMO${i}${c.name.length}`)}</span>
       </span>
+      <span class="h3-qr">${qrSvg(`CP:DEMO${i}${c.name.length}`)}</span>
     </span>
   </button>`;
+}
+
+/** iPhone 3D da página inicial: inclina com o mouse (ou o dedo), as camadas se afastam e o toque abre o cartão. */
+function phone3d(base) {
+  const notes = [
+    { t: 'Camadas 3D Interativas', side: 'r', y: 21, x: 70 },
+    { t: 'Interface Modular Premium', side: 'r', y: 46, x: 74 },
+    { t: 'Cartões de Fidelidade Digitais', side: 'l', y: 70, x: 30 },
+  ];
+  return html`<div class="h3" data-h3>
+  <div class="h3-bg" aria-hidden="true"><i class="h3-grid"></i>${[[8, 18], [91, 12], [16, 61], [84, 70], [63, 8], [38, 92], [96, 44], [4, 86]].map(([x, y], k) => html`<i class="h3-star" style="left:${x}%;top:${y}%;--k:${k}"></i>`)}</div>
+  <div class="h3-scene">
+    <div class="h3-phone" data-h3-phone>
+      <span class="h3-back" aria-hidden="true"></span>
+      <span class="h3-key h3-key-a" aria-hidden="true"></span><span class="h3-key h3-key-b" aria-hidden="true"></span><span class="h3-key h3-key-c" aria-hidden="true"></span><span class="h3-key h3-key-d" aria-hidden="true"></span>
+      <div class="h3-screen">
+        <span class="h3-island" aria-hidden="true"><i></i></span>
+        <div class="h3-status" aria-hidden="true"><span>9:41</span><span class="h3-sys">${SIGNAL}${WIFI}${BATTERY}</span></div>
+        <div class="h3-bar" aria-hidden="true"><b>Carteira</b><span class="h3-btns"><i>+</i><i class="h3-search"></i><i>···</i></span></div>
+        <p class="sr-only">Demonstração: carteira digital com cinco cartões fidelidade. Toque num cartão para abri-lo.</p>
+        <div class="h3-cards" data-h3-cards>
+          ${WALLET_CARDS.map((c, i) => card3d(c, i, i === WALLET_CARDS.length - 1, base))}
+        </div>
+        <span class="h3-home" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  ${notes.map((n, k) => html`<p class="h3-note h3-note-${n.side}" style="--y:${n.y}%;--x:${n.x}%;--k:${k}"><span>${n.t}</span><i aria-hidden="true"></i></p>`)}
+  <p class="h3-hint" aria-hidden="true">Toque num cartão · mova o mouse</p>
+</div>`;
 }
 
 const demo = { programName: 'Clube Café Aurora', companyName: 'Café Aurora', memberName: 'Marina Souza', points: 860 };
@@ -84,25 +127,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
     </div>
   </div>
   <div class="hw-stage">
-    <div class="hw-iphone">
-    <span class="hw-shadow" aria-hidden="true"></span>
-    <div class="hw-device" data-wallet>
-      <span class="hw-key hw-key-action" aria-hidden="true"></span><span class="hw-key hw-key-up" aria-hidden="true"></span>
-      <span class="hw-key hw-key-down" aria-hidden="true"></span><span class="hw-key hw-key-power" aria-hidden="true"></span>
-      <div class="hw-screen">
-        <span class="hw-island" aria-hidden="true"><i></i></span>
-        <div class="hw-status" aria-hidden="true"><span class="hw-time">9:41</span><span class="hw-sys">${SIGNAL}${WIFI}${BATTERY}</span></div>
-        <div class="hw-top" aria-hidden="true"><b>Carteira</b><span class="hw-btns"><i>+</i><i class="hw-search"></i><i>···</i></span></div>
-        <p class="sr-only">Demonstração: carteira digital com cinco cartões fidelidade. Toque num cartão para trazê-lo para a frente.</p>
-        <div class="hw-cards" data-wallet-cards>
-          ${WALLET_CARDS.map((c, i) => walletCard(c, i, i === WALLET_CARDS.length - 1, base))}
-        </div>
-      </div>
-    </div>
-    <div class="hw-note hw-note-l" style="--x:10%;--y:30%;--i:0" aria-hidden="true"><svg class="hw-note-line" viewBox="0 0 200 40" preserveAspectRatio="none"><path class="hw-note-path" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/><path class="hw-note-run" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/></svg><i class="hw-note-dot"></i><i class="hw-note-knot"></i><div class="hw-note-card"><span class="hw-note-n">01</span><strong>Uma carteira, vários cartões</strong><span class="hw-note-d">Cada loja tem o próprio cartão na Apple Wallet e na Google Wallet.</span></div></div><div class="hw-note hw-note-r" style="--x:86%;--y:18.5%;--i:1" aria-hidden="true"><svg class="hw-note-line" viewBox="0 0 200 40" preserveAspectRatio="none"><path class="hw-note-path" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/><path class="hw-note-run" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/></svg><i class="hw-note-dot"></i><i class="hw-note-knot"></i><div class="hw-note-card"><span class="hw-note-n">02</span><strong>Pontos sempre à vista</strong><span class="hw-note-d">O saldo atualiza a cada visita, sem papel e sem aplicativo.</span></div></div><div class="hw-note hw-note-l" style="--x:12%;--y:53%;--i:2" aria-hidden="true"><svg class="hw-note-line" viewBox="0 0 200 40" preserveAspectRatio="none"><path class="hw-note-path" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/><path class="hw-note-run" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/></svg><i class="hw-note-dot"></i><i class="hw-note-knot"></i><div class="hw-note-card"><span class="hw-note-n">03</span><strong>Selos que se marcam sozinhos</strong><span class="hw-note-d">A cada compra, o selo aparece no celular do cliente na hora.</span></div></div><div class="hw-note hw-note-r" style="--x:88%;--y:62%;--i:3" aria-hidden="true"><svg class="hw-note-line" viewBox="0 0 200 40" preserveAspectRatio="none"><path class="hw-note-path" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/><path class="hw-note-run" d="M0 20 C 40 20, 60 9, 100 14 S 160 27, 200 20" pathLength="100"/></svg><i class="hw-note-dot"></i><i class="hw-note-knot"></i><div class="hw-note-card"><span class="hw-note-n">04</span><strong>QR para pontuar no caixa</strong><span class="hw-note-d">A equipe lê o código e registra a compra em segundos.</span></div></div>
-    </div>
-    <p class="hw-hint" aria-hidden="true">Toque num cartão</p>
-    <ul class="hw-notes-list" aria-label="O que o cartão mostra"><li><span class="hw-note-n">01</span><strong>Uma carteira, vários cartões</strong><span class="hw-note-d">Cada loja tem o próprio cartão na Apple Wallet e na Google Wallet.</span></li><li><span class="hw-note-n">02</span><strong>Pontos sempre à vista</strong><span class="hw-note-d">O saldo atualiza a cada visita, sem papel e sem aplicativo.</span></li><li><span class="hw-note-n">03</span><strong>Selos que se marcam sozinhos</strong><span class="hw-note-d">A cada compra, o selo aparece no celular do cliente na hora.</span></li><li><span class="hw-note-n">04</span><strong>QR para pontuar no caixa</strong><span class="hw-note-d">A equipe lê o código e registra a compra em segundos.</span></li></ul>
+    ${phone3d(base)}
   </div>
 </section>
 
