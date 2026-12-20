@@ -63,9 +63,10 @@ function card3d(c, i, open, base) {
 /** iPhone 3D da página inicial: inclina com o mouse (ou o dedo), as camadas se afastam e o toque abre o cartão. */
 function phone3d(base) {
   const notes = [
-    { t: 'Camadas 3D Interativas', side: 'r', y: 21, x: 70 },
-    { t: 'Interface Modular Premium', side: 'r', y: 46, x: 74 },
-    { t: 'Cartões de Fidelidade Digitais', side: 'l', y: 70, x: 30 },
+    { t: 'Clientes que voltam mais', d: 'O prêmio no celular dá ao cliente um motivo para escolher a sua loja de novo.', side: 'r', y: 17, len: 92 },
+    { t: 'Fim do cartão de papel', d: 'Sem carimbo, sem cartão perdido e sem fraude: tudo fica na carteira do celular.', side: 'l', y: 33, len: 70 },
+    { t: 'Avisos direto no celular', d: 'Promoções e lembretes chegam na tela do cliente, sem depender de rede social.', side: 'r', y: 52, len: 72 },
+    { t: 'Você conhece seus clientes', d: 'Veja no painel quem volta, quanto compra e quem anda sumido.', side: 'l', y: 70, len: 96 },
   ];
   return html`<div class="h3" data-h3>
   <div class="h3-bg" aria-hidden="true"><i class="h3-grid"></i>${[[8, 18], [91, 12], [16, 61], [84, 70], [63, 8], [38, 92], [96, 44], [4, 86]].map(([x, y], k) => html`<i class="h3-star" style="left:${x}%;top:${y}%;--k:${k}"></i>`)}</div>
@@ -85,7 +86,7 @@ function phone3d(base) {
       </div>
     </div>
   </div>
-  ${notes.map((n, k) => html`<p class="h3-note h3-note-${n.side}" style="--y:${n.y}%;--x:${n.x}%;--k:${k}"><span>${n.t}</span><i aria-hidden="true"></i></p>`)}
+  <ul class="h3-notes" aria-label="Benefícios para o seu negócio">${notes.map((n, k) => html`<li class="h3-note h3-note-${n.side}" style="--y:${n.y}%;--len:${n.len}px;--k:${k}"><span><em>${String(k + 1).padStart(2, '0')}</em><b>${n.t}</b><small>${n.d}</small></span><i aria-hidden="true"></i></li>`)}</ul>
   <p class="h3-hint" aria-hidden="true">Toque num cartão · mova o mouse</p>
 </div>`;
 }
