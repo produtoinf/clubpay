@@ -585,3 +585,68 @@
   window.addEventListener('scroll', hide, { passive: true });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
+
+/* iPhone 3D do topo: inclina com o mouse, as camadas se afastam, toque num cartão para abri-lo (vai para a frente). */
+(function () {
+  var root = document.querySelector('[data-h3]');
+  if (!root) return;
+  var phone = root.querySelector('[data-h3-phone]');
+  var list = root.querySelector('[data-h3-cards]');
+  var cards = Array.prototype.slice.call(list.querySelectorAll('.h3-card'));
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var BASE = { rx: 14, ry: -20, rz: -9 };
+
+  // ordem atual (o último é o aberto, na frente)
+  var order = cards.slice();
+  function layout() {
+    order.forEach(function (c, i) {
+      c.style.setProperty('--i', i);
+      var open = i === order.length - 1;
+      c.classList.toggle('is-open', open);
+      c.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  list.addEventListener('click', function (e) {
+    var card = e.target.closest('.h3-card');
+    if (!card) return;
+    root.classList.add('touched');
+    if (order[order.length - 1] === card) return;
+    order.splice(order.indexOf(card), 1);
+    order.push(card);
+    layout();
+  });
+  layout();
+
+  function set(rx, ry, rz, lift) {
+    phone.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    phone.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+    phone.style.setProperty('--rz', rz.toFixed(2) + 'deg');
+    phone.style.setProperty('--lift', lift.toFixed(3));
+  }
+  if (reduce) return;
+
+  var hovering = false, raf = 0, t0 = performance.now(), visible = true;
+  function idle(now) {
+    raf = 0;
+    if (hovering || !visible) return;
+    var t = (now - t0) / 1000;
+    set(BASE.rx + Math.sin(t * .7) * 2.2, BASE.ry + Math.sin(t * .5) * 4, BASE.rz + Math.sin(t * .6) * .8, 1 + (Math.sin(t * .9) + 1) * .08);
+    raf = requestAnimationFrame(idle);
+  }
+  function startIdle() { if (!raf) raf = requestAnimationFrame(idle); }
+  root.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var r = root.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    hovering = true; root.classList.add('is-live');
+    set(BASE.rx - y * 14, BASE.ry + x * 26, BASE.rz + x * 3, 1.55);
+  });
+  root.addEventListener('pointerleave', function () {
+    hovering = false; root.classList.remove('is-live');
+    set(BASE.rx, BASE.ry, BASE.rz, 1); t0 = performance.now(); setTimeout(startIdle, 500);
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) startIdle(); }).observe(root);
+  }
+  startIdle();
+})();
