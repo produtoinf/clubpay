@@ -106,7 +106,7 @@ function loadSession(req, res, next) {
   if (row.expires_at - Date.now() < SESSION_TTL_MS - 5 * 60 * 1000) {
     db.prepare('UPDATE sessions SET expires_at = ? WHERE id_hash = ?').run(Date.now() + SESSION_TTL_MS, row.id_hash);
   }
-  req.session = { csrf: row.csrf };
+  req.session = { csrf: row.csrf, idHash: row.id_hash };
   req.user = {
     id: row.id, company_id: row.company_id, name: row.name, email: row.email, role: row.role,
     permissions: new Set(effectivePermissions(row.role, row.permissions)),

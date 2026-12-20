@@ -19,11 +19,11 @@ const idem = () => sec.randomToken(12);
 
 router.use(requireAuth);
 router.use(verifyCsrf);
-// Assinatura: situação do plano para o aviso do painel; com o plano vencido, só Assinatura e Suporte abrem.
+// Assinatura: situação do plano para o aviso do painel; com o plano vencido, só Assinatura, Suporte e Minha conta abrem.
 router.use((req, res, next) => {
   const st = billing.status(cid(req));
   res.locals.billing = st;
-  if (st.state === 'expired' && !req.path.startsWith('/assinatura') && !req.path.startsWith('/suporte')) {
+  if (st.state === 'expired' && !req.path.startsWith('/assinatura') && !req.path.startsWith('/suporte') && !req.path.startsWith('/conta')) {
     if (req.method === 'GET') return res.redirect('/app/assinatura');
     res.flash('error', 'O plano venceu. Renove a assinatura para continuar usando o painel.');
     return res.redirect('/app/assinatura');
@@ -223,6 +223,42 @@ router.post('/recompensas/:id', perm('program.edit'), action((req, res) => {
   audit(req, 'reward.updated', 'reward', req.params.id, { name: req.body.name, points_cost: req.body.points_cost, active: !!req.body.active });
   res.flash('ok', 'Recompensa atualizada.');
   res.redirect('/app/recompensas');
+}));
+
+// ---------------- Minha conta ----------------
+const canRenameCompany = (req) => req.user.role === 'owner' || req.user.role === 'admin';
+router.get('/conta', (req, res) => send(res, views.account(req, res, { canRenameCompany: canRenameCompany(req) })));
+
+router.post('/conta/perfil', action((req, res) => {
+  const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (name.length < 2) throw new loyalty.DomainError('Escreva o seu nome com pelo menos 2 letras.');
+  db().prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
+  const changes = { name };
+  if (canRenameCompany(req) && req.body.company_name !== undefined) {
+    const companyName = String(req.body.company_name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (companyName.length < 2) throw new loyalty.DomainError('Escreva o nome da empresa com pelo menos 2 letras.');
+    db().prepare('UPDATE companies SET name = ? WHERE id = ?').run(companyName, cid(req));
+    changes.company_name = companyName;
+  }
+  audit(req, 'account.updated', 'user', req.user.id, changes);
+  res.flash('ok', 'Dados atualizados.');
+  res.redirect('/app/conta');
+}));
+
+const passwordLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 10, key: (req) => `pw${req.user.id}`, message: 'Muitas tentativas. Espere alguns minutos e tente de novo.' });
+router.post('/conta/senha', passwordLimiter, action((req, res) => {
+  const row = db().prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
+  if (!sec.verifyPassword(String(req.body.current || ''), row.password_hash)) throw new loyalty.DomainError('A senha atual está incorreta.');
+  const next = String(req.body.password || '');
+  if (next !== String(req.body.confirm || '')) throw new loyalty.DomainError('A confirmação não bate com a nova senha.');
+  const err = sec.validatePasswordStrength(next);
+  if (err) throw new loyalty.DomainError(err);
+  db().prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(sec.hashPassword(next), req.user.id);
+  // Desconecta os outros aparelhos; este continua logado.
+  db().prepare('DELETE FROM sessions WHERE user_id = ? AND id_hash != ?').run(req.user.id, req.session.idHash);
+  audit(req, 'account.password_changed', 'user', req.user.id);
+  res.flash('ok', 'Senha alterada. Outros aparelhos conectados foram desconectados.');
+  res.redirect('/app/conta');
 }));
 
 // ---------------- Suporte ----------------

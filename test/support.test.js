@@ -97,3 +97,21 @@ test('com o plano vencido, o suporte continua acessível', async () => {
   assert.equal((await ze.get('/app')).status, 302);
   assert.equal((await ze.get('/app/suporte')).status, 200);
 });
+
+test('Minha conta: troca o nome da pessoa, o nome da empresa e a senha', async () => {
+  const rosa = await login('rosa@exemplo.com');
+  assert.match(await (await rosa.get('/app/conta')).text(), /Nome da empresa/);
+  const r = await rosa.post('/app/conta/perfil', { name: 'Rosa Maria', company_name: 'Padaria Nova' }, '/app/conta');
+  assert.equal(r.status, 302);
+  const page = await (await rosa.get('/app/conta')).text();
+  assert.match(page, /value="Rosa Maria"/);
+  assert.match(page, /Padaria Nova/);
+
+  const wrong = await rosa.post('/app/conta/senha', { current: 'errada123456', password: 'NovaSenha2026', confirm: 'NovaSenha2026' }, '/app/conta');
+  assert.equal(wrong.status, 302);
+  const ok = await rosa.post('/app/conta/senha', { current: 'SenhaForte123', password: 'NovaSenha2026', confirm: 'NovaSenha2026' }, '/app/conta');
+  assert.equal(ok.status, 302);
+  assert.equal((await rosa.get('/app/conta')).status, 200, 'continua logado depois de trocar a senha');
+  const { hash } = dbm.get().prepare("SELECT password_hash AS hash FROM users WHERE email = 'rosa@exemplo.com'").get();
+  assert.ok(require('../src/security').verifyPassword('NovaSenha2026', hash));
+});
