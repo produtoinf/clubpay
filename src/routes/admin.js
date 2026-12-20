@@ -24,8 +24,7 @@ router.use((req, res, next) => {
   if (!req.session.readOnly) return next();
   if (req.method === 'GET' && !/\/exportar/.test(req.path)) return next();
   res.flash('error', 'Modo visualização da equipe ClubPay: nada pode ser alterado ou exportado.');
-  const back = req.get('referer');
-  res.redirect(back && back.startsWith(config.baseUrl) ? back : '/app');
+  res.redirect(sec.safeBack(req, '/app', '/app'));
 });
 // Assinatura: situação do plano para o aviso do painel; com o plano vencido, só Assinatura, Suporte e Minha conta abrem.
 router.use((req, res, next) => {
@@ -53,7 +52,7 @@ function action(fn) {
     try { await fn(req, res); } catch (e) {
       if (!e.expose) return next(e);
       res.flash('error', e.message);
-      res.redirect(req.get('referer')?.startsWith(config.baseUrl) || req.get('referer')?.startsWith('/') ? req.get('referer') : '/app');
+      res.redirect(sec.safeBack(req, '/app', '/app'));
     }
   };
 }
@@ -340,9 +339,12 @@ router.get('/equipe', perm('users.manage'), (req, res) => {
   send(res, views.team(req, res, { users }));
 });
 
-function parsePerms(body) {
+// Quem não é o proprietário só repassa permissões que já tem, e nunca as de equipe e de pagamento.
+const OWNER_ONLY = new Set(['users.manage', 'billing.manage']);
+function parsePerms(body, actor) {
   const list = [].concat(body.permissions || []);
-  return [...new Set(list.filter((p) => sec.PERMISSIONS[p]))];
+  return [...new Set(list.filter((p) => sec.PERMISSIONS[p]
+    && (actor.role === 'owner' || (actor.permissions.has(p) && !OWNER_ONLY.has(p)))))];
 }
 
 router.post('/equipe', perm('users.manage'), action((req, res) => {
@@ -354,7 +356,7 @@ router.post('/equipe', perm('users.manage'), action((req, res) => {
   if (pwErr) throw new loyalty.DomainError(pwErr);
   if (db().prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw new loyalty.DomainError('Este e-mail já está em uso no ClubPay.');
   billing.assertCanAddUser(cid(req));
-  const perms = parsePerms(req.body);
+  const perms = parsePerms(req.body, req.user);
   const id = db().prepare(`INSERT INTO users (company_id, name, email, password_hash, role, permissions) VALUES (?,?,?,?,?,?)`)
     .run(cid(req), name, email, sec.hashPassword(req.body.password), role, JSON.stringify(perms)).lastInsertRowid;
   audit(req, 'user.created', 'user', id, { email, role, permissions: perms });
@@ -367,9 +369,10 @@ router.post('/equipe/:id', perm('users.manage'), action((req, res) => {
   const target = db().prepare('SELECT * FROM users WHERE id = ? AND company_id = ?').get(id, cid(req));
   if (!target) throw new loyalty.DomainError('Usuário não encontrado.', 404);
   if (target.role === 'owner') throw new loyalty.DomainError('O proprietário não pode ser alterado.');
+  if (id === req.user.id) throw new loyalty.DomainError('Você não pode mudar as suas próprias permissões. Peça ao proprietário.');
   const role = req.body.role === 'admin' ? 'admin' : 'staff';
-  const perms = parsePerms(req.body);
-  const active = id === req.user.id ? 1 : (req.body.active ? 1 : 0);
+  const perms = parsePerms(req.body, req.user);
+  const active = req.body.active ? 1 : 0;
   if (active && !target.active) billing.assertCanAddUser(cid(req));
   db().prepare('UPDATE users SET role = ?, permissions = ?, active = ? WHERE id = ? AND company_id = ?').run(role, JSON.stringify(perms), active, id, cid(req));
   if (!active) db().prepare('DELETE FROM sessions WHERE user_id = ?').run(id);

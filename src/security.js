@@ -57,6 +57,8 @@ function humanCode(len = 8) {
 // ---------- Sessões ----------
 const SESSION_COOKIE = config.isProd ? '__Host-clubpay_sid' : 'clubpay_sid';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+// Mesmo em uso contínuo, a sessão termina depois de 7 dias e pede login de novo.
+const SESSION_MAX_DAYS = 7;
 
 function parseCookies(header = '') {
   const out = {};
@@ -96,10 +98,11 @@ function loadSession(req, res, next) {
   const db = dbm.get();
   const row = db.prepare(`
     SELECT s.id_hash, s.csrf, s.expires_at, s.read_only, s.staff_id, u.id, u.company_id, u.name, u.email, u.role, u.permissions, u.active,
-           c.name AS company_name, c.slug AS company_slug, c.status AS company_status, c.blocked AS company_blocked
+           c.name AS company_name, c.slug AS company_slug, c.status AS company_status, c.blocked AS company_blocked,
+           (julianday('now') - julianday(s.created_at)) > ${SESSION_MAX_DAYS} AS too_old
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN companies c ON c.id = u.company_id
     WHERE s.id_hash = ?`).get(sha256(sid));
-  if (!row || row.expires_at < Date.now() || !row.active || row.company_status !== 'active' || (row.company_blocked && !row.read_only)) {
+  if (!row || row.expires_at < Date.now() || row.too_old || !row.active || row.company_status !== 'active' || (row.company_blocked && !row.read_only)) {
     if (row) db.prepare('DELETE FROM sessions WHERE id_hash = ?').run(row.id_hash);
     return next();
   }
@@ -186,8 +189,26 @@ function securityHeaders(req, res, next) {
   const geo = req.path === '/app/programa' ? 'geolocation=(self)' : 'geolocation=()';
   res.setHeader('Permissions-Policy', `camera=(self), ${geo}, microphone=()`);
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  // Páginas com dados da empresa, da equipe ou do cliente não ficam guardadas no navegador nem em proxies.
+  if (/^\/(app|adm|cartao)(\/|$)/.test(req.path)) res.setHeader('Cache-Control', 'no-store');
   if (config.isProd) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
+}
+
+/**
+ * Endereço de volta seguro: só aceita a página anterior (Referer) se ela for deste mesmo site e, se pedido,
+ * deste caminho. Comparar a origem evita que "https://site.com.evil.com" passe por "começa com https://site.com".
+ */
+function safeBack(req, fallback, prefix = '/') {
+  const ref = req.get('referer');
+  if (!ref) return fallback;
+  try {
+    const u = new URL(ref);
+    if (u.origin !== new URL(config.baseUrl).origin && u.host !== req.get('host')) return fallback;
+    if (!u.pathname.startsWith(prefix)) return fallback;
+    return u.pathname + u.search + u.hash;
+  } catch { return fallback; }
 }
 
 // ---------- Permissões ----------
@@ -254,7 +275,7 @@ module.exports = {
   hashPassword, verifyPassword, DUMMY_HASH, validatePasswordStrength, cookieAttrs, SESSION_COOKIE,
   randomToken, sha256, safeEqual, humanCode,
   createSession, destroySession, loadSession, parseCookies,
-  ensureCsrf, verifyCsrf, rateLimit, securityHeaders,
+  ensureCsrf, verifyCsrf, rateLimit, securityHeaders, safeBack,
   PERMISSIONS, ALL_PERMISSIONS, ROLE_DEFAULTS, ROLE_LABELS, effectivePermissions, requireAuth, requirePerm,
   audit,
 };

@@ -2562,3 +2562,15 @@ html[data-theme="dark"] body.app:not(.customer):not(.customer-app) .seg-btn[aria
 @media (prefers-reduced-motion: reduce) {
   .h3-phone, .h3-card, .h3-bar { transition: none; } .h3-star { animation: none; } .h3-note { animation: none; opacity: 1; }
 }
+
+/* Celular e tablet: o iPhone 3D fica leve (sem mistura de camadas, sombras em filtro nem desfoque de fundo) */
+@media (max-width: 760px), (hover: none) {
+  .js .hw .hw-stage { transform: none; opacity: 1; will-change: auto; }
+  .h3-gloss { mix-blend-mode: normal; opacity: .7; }
+  .h3-logo, .h3-stars i.on { filter: none; }
+  .h3-bar, .h3-btns i, .h3-qr { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .h3-bar { background: rgba(44, 46, 52, .94); }
+  .h3-star { animation: none; }
+  .h3-card { transition: top .45s cubic-bezier(.2, .8, .2, 1), height .45s cubic-bezier(.2, .8, .2, 1), transform .4s ease; }
+  .depth-grain { animation: none; }
+}

@@ -213,6 +213,14 @@ async function confirmOrder(orderNsu, { transactionNsu, slug } = {}) {
   // `amount` é o valor do pedido; `paid_amount` pode ser maior (juros do parcelamento repassados).
   const amount = Number(check.amount ?? check.paid_amount ?? 0);
   if (check.paid !== true || amount < order.amount_cents) return { paid: false, order };
+  // Um mesmo pagamento não libera dois pedidos (o aviso da InfinitePay não é assinado).
+  const tx = String(transactionNsu || ''), inv = String(slug || '');
+  const reused = (tx || inv) && db().prepare(`SELECT 1 FROM billing_orders WHERE status = 'paid' AND id <> ?
+    AND ((? <> '' AND transaction_nsu = ?) OR (? <> '' AND invoice_slug = ?))`).get(order.id, tx, tx, inv, inv);
+  if (reused) {
+    console.error(`[ClubPay] pagamento já usado por outro pedido; pedido ${order.order_nsu} não liberado.`);
+    return { paid: false, order };
+  }
   return activate(order, {
     transactionNsu: String(transactionNsu || ''), slug: String(slug || ''),
     captureMethod: String(check.capture_method || ''), paidAmount: Number(check.paid_amount || amount),

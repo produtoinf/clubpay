@@ -4,7 +4,6 @@
  * Só e-mails em ADMIN_EMAILS entram. Tudo o que a equipe faz fica em staff_audit.
  */
 const express = require('express');
-const config = require('../config');
 const sec = require('../security');
 const staff = require('../services/staff');
 const support = require('../services/support');
@@ -87,8 +86,7 @@ function action(fn) {
     try { await fn(req, res); } catch (e) {
       if (!e.expose) return next(e);
       res.flash('error', e.message);
-      const back = req.get('referer');
-      res.redirect(back && (back.startsWith(`${config.baseUrl}/adm`) || back.startsWith('/adm')) ? back : '/adm');
+      res.redirect(sec.safeBack(req, '/adm', '/adm'));
     }
   };
 }
