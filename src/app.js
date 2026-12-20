@@ -46,6 +46,7 @@ function createApp() {
   app.use(require('./routes/public'));
   app.use(require('./routes/customer').router);
   app.use('/app', require('./routes/admin'));
+  app.use('/adm', require('./routes/adm'));
 
   app.use((req, res) => res.status(404).send(String(views.errorPage(404, 'O endereço acessado não existe.'))));
   // eslint-disable-next-line no-unused-vars

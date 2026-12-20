@@ -8,6 +8,8 @@ const wallet = require('../wallet');
 const views = require('../views/admin');
 const { qrSvg } = require('./customer');
 const billing = require('../services/billing');
+const support = require('../services/support');
+const supportViews = require('../views/support');
 
 const router = express.Router();
 const { requireAuth, requirePerm: perm, verifyCsrf, audit } = sec;
@@ -17,11 +19,11 @@ const idem = () => sec.randomToken(12);
 
 router.use(requireAuth);
 router.use(verifyCsrf);
-// Assinatura: situação do plano para o aviso do painel; com o plano vencido, só a página de Assinatura abre.
+// Assinatura: situação do plano para o aviso do painel; com o plano vencido, só Assinatura e Suporte abrem.
 router.use((req, res, next) => {
   const st = billing.status(cid(req));
   res.locals.billing = st;
-  if (st.state === 'expired' && !req.path.startsWith('/assinatura')) {
+  if (st.state === 'expired' && !req.path.startsWith('/assinatura') && !req.path.startsWith('/suporte')) {
     if (req.method === 'GET') return res.redirect('/app/assinatura');
     res.flash('error', 'O plano venceu. Renove a assinatura para continuar usando o painel.');
     return res.redirect('/app/assinatura');
@@ -221,6 +223,31 @@ router.post('/recompensas/:id', perm('program.edit'), action((req, res) => {
   audit(req, 'reward.updated', 'reward', req.params.id, { name: req.body.name, points_cost: req.body.points_cost, active: !!req.body.active });
   res.flash('ok', 'Recompensa atualizada.');
   res.redirect('/app/recompensas');
+}));
+
+// ---------------- Suporte ----------------
+const supportLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 30, key: (req) => `s${req.user.id}`, message: 'Muitas mensagens em pouco tempo. Tente de novo mais tarde.' });
+router.get('/suporte', (req, res) => send(res, supportViews.ownerList(req, res, { tickets: support.listForCompany(cid(req)) })));
+router.post('/suporte', supportLimiter, action(async (req, res) => {
+  const id = support.createTicket(req.user, { subject: req.body.subject, body: req.body.body });
+  audit(req, 'support.ticket_opened', 'support_ticket', id);
+  res.flash('ok', 'Chamado enviado. A equipe ClubPay vai responder por aqui.');
+  res.redirect(`/app/suporte/${id}`);
+}));
+router.get('/suporte/:id', (req, res, next) => {
+  try { send(res, supportViews.ownerTicket(req, res, { t: support.getTicket(req.params.id, cid(req)) })); } catch (e) { next(e); }
+});
+router.post('/suporte/:id/responder', supportLimiter, action(async (req, res) => {
+  const t = support.ownerReply(req.user, req.params.id, req.body.body);
+  audit(req, 'support.ticket_replied', 'support_ticket', t.id);
+  res.flash('ok', 'Mensagem enviada.');
+  res.redirect(`/app/suporte/${t.id}`);
+}));
+router.post('/suporte/:id/encerrar', action(async (req, res) => {
+  const t = support.setStatus(req.params.id, 'closed', cid(req));
+  audit(req, 'support.ticket_closed', 'support_ticket', t.id);
+  res.flash('ok', 'Chamado encerrado.');
+  res.redirect(`/app/suporte/${t.id}`);
 }));
 
 // ---------------- Campanhas ----------------
