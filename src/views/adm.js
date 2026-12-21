@@ -3,8 +3,7 @@
 const { html, fmtInt, fmtMoney, fmtDate } = require('./html');
 const { appPage } = require('./layout');
 const { csrfField, emptyState } = require('./components');
-const { thread, statusTag } = require('./support');
-const { BODY_MAX } = require('../services/support');
+const { chat, statusTag } = require('./support');
 const { PLANS } = require('../services/billing');
 
 const page = (req, res, title, body, active) => appPage(req, res, title, body, { active, adm: true });
@@ -269,26 +268,19 @@ function tickets(req, res, { rows, counts, status }) {
 }
 
 function ticket(req, res, { t }) {
+  const menu = html`<form method="post" action="/adm/chamados/${t.id}/situacao" class="chat-menu">${csrfField(res)}
+    ${t.status === 'closed'
+      ? html`<input type="hidden" name="status" value="open"><button class="chat-link" type="submit">Reabrir</button>`
+      : html`<input type="hidden" name="status" value="closed"><button class="chat-link" type="submit">Encerrar</button>`}</form>`;
   return page(req, res, `Chamado #${t.id}`, html`
 <p><a class="btn btn-ghost btn-sm" href="/adm/chamados">← Chamados</a></p>
-<section class="card">
-  <div class="row-between"><h2>${t.subject}</h2>${statusTag(t.status, STAFF_LABELS)}</div>
-  <p class="small muted"><a href="/adm/empresas/${t.company_id}">${t.company_name}</a> · aberto em ${fmtDate(t.created_at)}${t.user_name ? ` por ${t.user_name} (${t.user_email})` : ''}</p>
-  ${thread(t)}
-</section>
-<section class="card">
-  <h2>Responder como Equipe ClubPay</h2>
-  <form method="post" action="/adm/chamados/${t.id}/responder" class="form">${csrfField(res)}
-    <label>Resposta<textarea name="body" required minlength="5" maxlength="${BODY_MAX}" rows="5"></textarea></label>
-    <label class="check"><input type="checkbox" name="close" value="1"> Encerrar o chamado junto com a resposta</label>
-    <div class="row-actions"><button class="btn btn-primary" type="submit">Enviar resposta</button></div>
-  </form>
-  <form method="post" action="/adm/chamados/${t.id}/situacao" class="form-inline">${csrfField(res)}
-    ${t.status === 'closed'
-      ? html`<input type="hidden" name="status" value="open"><button class="btn btn-ghost btn-sm" type="submit">Reabrir chamado</button>`
-      : html`<input type="hidden" name="status" value="closed"><button class="btn btn-ghost btn-sm" type="submit">Encerrar sem responder</button>`}
-  </form>
-</section>`, '/adm/chamados');
+${chat({
+    t, me: 'staff', title: t.company_name,
+    subtitle: html`#${t.id} · ${t.subject}${t.user_name ? html` · ${t.user_name} (${t.user_email})` : ''}`,
+    badge: statusTag(t.status, STAFF_LABELS), menu, action: `/adm/chamados/${t.id}/responder`, csrf: csrfField(res),
+    composeExtra: html`<label class="chat-close" title="Encerrar o chamado junto com a resposta"><input type="checkbox" name="close" value="1"> Encerrar</label>`,
+  })}
+<p class="small muted"><a href="/adm/empresas/${t.company_id}">Ver empresa ${t.company_name}</a></p>`, '/adm/chamados');
 }
 
 // ---------------- Atividade da equipe ----------------

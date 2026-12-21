@@ -52,6 +52,11 @@ test('comércio abre chamado, equipe responde na área adm e o comércio vê a r
   assert.match(queue, /Padaria Chamado/);
   const reply = await equipe.post(`/adm/chamados/${id}/responder`, { body: 'Já corrigimos, pode pedir para tentar de novo.' }, `/adm/chamados/${id}`);
   assert.equal(reply.status, 302);
+  const admView = await equipe.get(`/adm/chamados/${id}`);
+  assert.equal(admView.status, 200);
+  const admHtml = await admView.text();
+  assert.match(admHtml, /data-chat/);
+  assert.match(admHtml, /class="bub is-me is-first"/); // resposta da equipe à direita para a equipe
 
   const after = await (await rosa.get(ticketPath)).text();
   assert.match(after, /Já corrigimos, pode pedir para tentar de novo\./);
@@ -59,6 +64,8 @@ test('comércio abre chamado, equipe responde na área adm e o comércio vê a r
   assert.match(after, /Respondido/);
 
   // Resposta do comércio volta o chamado para a fila
+  await rosa.post(`${ticketPath}/responder`, { body: 'ok' }, ticketPath);
+  assert.match(await (await rosa.get(ticketPath)).text(), />ok</); // resposta curta, estilo conversa
   await rosa.post(`${ticketPath}/responder`, { body: 'Funcionou, obrigada!' }, ticketPath);
   assert.match(await (await equipe.get('/adm/chamados?status=open')).text(), /Cartão não abre no iPhone/);
   await rosa.post(`${ticketPath}/encerrar`, {}, ticketPath);
