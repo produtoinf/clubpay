@@ -2439,7 +2439,8 @@ html[data-theme="dark"] body.app:not(.customer):not(.customer-app) .seg-btn[aria
 
 .h3-scene { position: absolute; left: 50%; top: 50%; width: 380px; height: 800px; margin: -400px 0 0 -190px; perspective: 1700px; perspective-origin: 50% 40%; }
 .h3-phone { position: absolute; inset: 0; transform-style: preserve-3d; --rx: 14deg; --ry: -20deg; --rz: -9deg; --lift: 1;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  /* a inclinação empurra o aparelho para a direita; o translateX devolve o desenho ao centro da tela */
+  transform: translateX(-28px) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); transition: transform .5s cubic-bezier(.2, .8, .2, 1);
   border-radius: 62px; padding: 12px;
   background: linear-gradient(140deg, #c9c3b4 0%, #6f6a5f 14%, #3b3832 30%, #8d8778 48%, #d8d2c2 54%, #5a564d 70%, #2e2c28 86%, #a7a192 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), inset 0 0 0 3px rgba(0, 0, 0, .55), inset 0 0 0 4px rgba(255, 255, 255, .12); }
@@ -2575,3 +2576,4 @@ html[data-theme="dark"] body.app:not(.customer):not(.customer-app) .seg-btn[aria
   .h3-card { transition: top .45s cubic-bezier(.2, .8, .2, 1), height .45s cubic-bezier(.2, .8, .2, 1), transform .4s ease; }
   .depth-grain { animation: none; }
 }
+@media (max-width: 360px) { .h3-scene { transform: scale(.64); margin: -125px 0 -105px; } }
