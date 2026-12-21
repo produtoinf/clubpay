@@ -120,13 +120,14 @@ test('renovação antecipada soma ao período que resta', () => {
   assert.equal(st.until.toISOString(), billing.addMonths(before, 12).toISOString());
 });
 
-test('limites do plano: clientes no Essencial', () => {
+test('limites do plano: clientes ilimitados em todos; exportação só a partir do Profissional', () => {
+  for (const p of Object.values(billing.PLANS)) assert.equal(p.limits.customers, null, p.id);
   const B = loyalty.createCompany({ companyName: 'Loja Pequena', ownerName: 'Dono', email: 'pequena@exemplo.com', password: 'SenhaForte123' });
   dbm.get().prepare(`UPDATE companies SET plan = 'essencial', plan_cycle = 'mensal', paid_until = ? WHERE id = ?`)
     .run(new Date(Date.now() + 86400000).toISOString(), B.companyId);
   const ins = dbm.get().prepare(`INSERT INTO customers (company_id, name, email) VALUES (?, 'C', ?)`);
   for (let i = 0; i < 300; i++) ins.run(B.companyId, `c${i}@x.com`);
-  assert.throws(() => loyalty.createCustomerWithCard(B.companyId, { name: 'Mais Um', email: 'mais@x.com' }), /até 300 clientes/);
+  assert.doesNotThrow(() => loyalty.createCustomerWithCard(B.companyId, { name: 'Mais Um', email: 'mais@x.com' }));
   assert.throws(() => billing.assertCanExport(B.companyId), /Profissional/);
 });
 
