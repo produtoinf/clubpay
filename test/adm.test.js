@@ -111,6 +111,39 @@ test('bloquear fecha o painel e desconecta, mas o cartão do cliente continua no
   assert.equal(back.status, 302);
 });
 
+test('equipe troca a senha de um usuário: senha antiga para de funcionar e a pessoa é desconectada', async () => {
+  const c = loyalty.createCompany({ companyName: 'Loja Esquecida', ownerName: 'Bia', email: 'bia@exemplo.com', password: 'SenhaForte123' });
+  const bia = await loginOwner(baseUrl, 'bia@exemplo.com');
+  assert.equal((await bia.get('/app')).status, 200);
+  const mailer = require('../src/services/mailer');
+  const sent = [];
+  const original = mailer.send;
+  mailer.send = async (m) => { sent.push(m); return true; };
+  try {
+    const page = await (await equipe.get(`/adm/empresas/${c.companyId}`)).text();
+    assert.match(page, new RegExp(`/adm/empresas/${c.companyId}/usuarios/${c.userId}/senha`));
+    // confirmação diferente e senha fraca são recusadas
+    await equipe.post(`/adm/empresas/${c.companyId}/usuarios/${c.userId}/senha`, { password: 'NovaSenha2026', confirm: 'Outra2026xx' }, `/adm/empresas/${c.companyId}`);
+    await equipe.post(`/adm/empresas/${c.companyId}/usuarios/${c.userId}/senha`, { password: 'curta', confirm: 'curta' }, `/adm/empresas/${c.companyId}`);
+    assert.equal((await loginOwner(baseUrl, 'bia@exemplo.com')).status, 302, 'senha antiga ainda vale depois das tentativas recusadas');
+    // usuário de outra empresa não pode ser alterado por esta URL
+    await equipe.post(`/adm/empresas/${c.companyId}/usuarios/${shop.userId}/senha`, { password: 'NovaSenha2026', confirm: 'NovaSenha2026' }, `/adm/empresas/${c.companyId}`);
+    assert.equal((await loginOwner(baseUrl, 'ana@exemplo.com')).status, 302, 'senha da outra empresa intacta');
+
+    const r = await equipe.post(`/adm/empresas/${c.companyId}/usuarios/${c.userId}/senha`, { password: 'NovaSenha2026', confirm: 'NovaSenha2026' }, `/adm/empresas/${c.companyId}`);
+    assert.equal(r.status, 302);
+  } finally { mailer.send = original; }
+  assert.match((await bia.get('/app')).headers.get('location'), /^\/entrar/, 'sessão antiga derrubada');
+  assert.equal((await loginOwner(baseUrl, 'bia@exemplo.com')).status, 401, 'senha antiga não entra');
+  assert.equal((await loginOwner(baseUrl, 'bia@exemplo.com', 'NovaSenha2026')).status, 302, 'senha nova entra');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'bia@exemplo.com');
+  assert.doesNotMatch(sent[0].text + sent[0].htmlBody, /NovaSenha2026/, 'o e-mail nunca leva a senha');
+  const log = db().prepare(`SELECT details FROM staff_audit WHERE action = 'user.password_reset'`).all();
+  assert.equal(log.length, 1);
+  assert.doesNotMatch(log[0].details, /NovaSenha2026/, 'a senha não vai para o registro');
+});
+
 test('ver como o comércio vê: abre o painel somente leitura e volta para o adm', async () => {
   const id = shop.companyId;
   const r = await equipe.post(`/adm/empresas/${id}/visualizar`, {}, `/adm/empresas/${id}`);

@@ -19,13 +19,14 @@ const ACTIONS = {
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
   'auth.login': 'Entrou', 'auth.failed': 'Senha errada', 'auth.locked': 'Bloqueio por tentativas', 'auth.logout': 'Saiu',
   'company.plan_granted': 'Deu plano', 'company.plan_removed': 'Tirou plano', 'company.trial_extended': 'Estendeu teste',
-  'company.blocked': 'Bloqueou empresa', 'company.unblocked': 'Desbloqueou empresa', 'company.viewed': 'Abriu o painel (visualização)',
+  'company.blocked': 'Bloqueou empresa', 'company.unblocked': 'Desbloqueou empresa', 'company.viewed': 'Abriu o painel (visualização)', 'user.password_reset': 'Trocou a senha de um usuário',
   'support.staff_replied': 'Respondeu chamado', 'support.staff_closed': 'Encerrou chamado', 'support.staff_reopened': 'Reabriu chamado',
 };
 function describe(a) {
   const d = a.details ? JSON.parse(a.details) : {};
   if (a.action === 'company.plan_granted') return `${PLANS[d.plan] ? PLANS[d.plan].name : d.plan} até ${dateOnly(d.until.replace(' ', 'T') + 'Z')}`;
   if (a.action === 'company.trial_extended') return `+${d.days} dias (até ${dateOnly(d.until.replace(' ', 'T') + 'Z')})`;
+  if (a.action === 'user.password_reset') return d.email || '';
   if (d.ticket) return `Chamado #${d.ticket}`;
   return '';
 }
@@ -218,8 +219,16 @@ function companyDetail(req, res, { c, today }) {
   </section>
 </div>
 <section class="card"><h2>Pessoas com acesso</h2>
-  <div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Função</th><th scope="col">Último acesso</th></tr></thead>
-  <tbody>${c.users.map((u) => html`<tr><td>${u.name}${u.active ? '' : html` <span class="badge badge-bad">Desativado</span>`}</td><td>${u.email}</td><td>${ROLE[u.role] || u.role}</td><td>${fmtDate(u.last_login_at)}</td></tr>`)}</tbody></table></div>
+  <div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Função</th><th scope="col">Último acesso</th><th scope="col">Senha</th></tr></thead>
+  <tbody>${c.users.map((u) => html`<tr><td>${u.name}${u.active ? '' : html` <span class="badge badge-bad">Desativado</span>`}</td><td>${u.email}</td><td>${ROLE[u.role] || u.role}</td><td>${fmtDate(u.last_login_at)}</td>
+    <td><details class="pw-reset"><summary class="btn btn-ghost btn-sm">Trocar senha</summary>
+      <form method="post" action="/adm/empresas/${c.id}/usuarios/${u.id}/senha" class="form pw-reset-form" autocomplete="off">${csrfField(res)}
+        <label>Nova senha<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+        <label>Confirmar<input name="confirm" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+        <small class="muted">Mínimo de 10 caracteres, com letras e números. A pessoa sai de todos os aparelhos e recebe um aviso por e-mail (sem a senha).</small>
+        <button class="btn btn-primary btn-sm" type="submit" data-confirm="Trocar a senha de ${u.name}? Ela será desconectada de todos os aparelhos.">Salvar nova senha</button>
+      </form></details></td></tr>`)}</tbody></table></div>
+  <p class="small muted">Só troque a senha a pedido da própria pessoa, depois de confirmar que é ela. Passe a nova senha por um canal seguro e peça para ela trocar em Minha conta.</p>
 </section>
 <div class="grid-2">
   <section class="card"><h2>Pagamentos</h2>

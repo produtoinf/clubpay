@@ -11,6 +11,7 @@ const sec = require('../security');
 const mailer = require('./mailer');
 const billing = require('./billing');
 const { DomainError } = require('./loyalty');
+const { html } = require('../views/html');
 
 const db = () => dbm.get();
 const COOKIE = config.isProd ? '__Host-clubpay_adm' : 'clubpay_adm';
@@ -288,7 +289,37 @@ function viewAs(staff, req, res, companyId) {
   log(staff, 'company.viewed', c.id, null, req);
 }
 
+/**
+ * A equipe define uma nova senha para uma pessoa da empresa (ex.: o dono esqueceu a senha).
+ * Desconecta todos os aparelhos dessa pessoa, destrava o login e avisa por e-mail (sem a senha).
+ * A senha nunca vai para o registro de atividade.
+ */
+function resetUserPassword(staff, req, companyId, userId, { password, confirm }) {
+  const c = company(companyId);
+  const u = db().prepare('SELECT id, name, email FROM users WHERE id = ? AND company_id = ?').get(Number(userId) || 0, c.id);
+  if (!u) throw new DomainError('Pessoa não encontrada nesta empresa.', 404);
+  const pw = String(password || '');
+  if (pw !== String(confirm || '')) throw new DomainError('A confirmação não bate com a nova senha.');
+  const err = sec.validatePasswordStrength(pw);
+  if (err) throw new DomainError(err);
+  db().prepare('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').run(sec.hashPassword(pw), u.id);
+  db().prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+  log(staff, 'user.password_reset', c.id, { user: u.id, email: u.email }, req);
+  const first = String(u.name || '').trim().split(/\s+/)[0] || 'Olá';
+  mailer.send({
+    to: u.email,
+    subject: 'Sua senha do ClubPay foi alterada',
+    text: `${first}, a equipe ClubPay definiu uma nova senha para o seu acesso ao painel de ${c.name}, a seu pedido.\n\n`
+      + `Entre em ${config.baseUrl}/entrar com a senha que a equipe passou para você e troque por uma só sua em Minha conta.\n\n`
+      + 'Se você não pediu isso, responda este e-mail ou abra um chamado no Suporte.',
+    htmlBody: String(html`<p>${first}, a equipe ClubPay definiu uma nova senha para o seu acesso ao painel de <strong>${c.name}</strong>, a seu pedido.</p>
+<p>Entre em <a href="${config.baseUrl}/entrar">${config.baseUrl}/entrar</a> com a senha que a equipe passou para você e troque por uma só sua em <strong>Minha conta</strong>.</p>
+<p>Se você não pediu isso, abra um chamado no Suporte.</p>`),
+  }).catch(() => {});
+  return u;
+}
+
 module.exports = {
   COOKIE, allowed, loadStaff, openSession, closeSession, login, requestAccess, checkToken, tokenIsNew, setPassword,
-  log, activity, overview, subscriptions, convertedBetween, companies, company, users, grantPlan, removePlan, extendTrial, setBlocked, viewAs, STATE_FILTERS,
+  log, activity, overview, subscriptions, convertedBetween, companies, company, users, grantPlan, removePlan, extendTrial, setBlocked, viewAs, resetUserPassword, STATE_FILTERS,
 };

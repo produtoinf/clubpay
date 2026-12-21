@@ -2646,3 +2646,10 @@ body.app .chat-close { display: flex; align-items: center; gap: 6px; font-size: 
   body.app .bub { max-width: 86%; }
   body.app .chat-head .badge { display: none; }
 }
+
+/* ---- /adm: trocar senha de um usuário ---- */
+.pw-reset summary { list-style: none; cursor: pointer; white-space: nowrap; }
+.pw-reset summary::-webkit-details-marker { display: none; }
+.pw-reset[open] summary { margin-bottom: 8px; }
+.pw-reset-form { min-width: 240px; max-width: 320px; gap: 8px; }
+.pw-reset-form small { display: block; line-height: 1.4; }
