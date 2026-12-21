@@ -2424,7 +2424,7 @@ html[data-theme="dark"] body.app:not(.customer):not(.customer-app) .seg-btn[aria
    Medidas do aparelho em px dentro de .h3-scene, que é escalada inteira no celular.
    ===================================================================================== */
 .hw .hw-stage:has(.h3) { padding: 0; height: auto; overflow: visible; }
-.h3 { position: relative; height: 900px; overflow: visible; isolation: isolate; color: #f5f5f7; background: transparent; }
+.h3 { position: relative; height: 940px; overflow: visible; isolation: isolate; color: #f5f5f7; background: transparent; }
 .h3-bg::before { content: ""; position: absolute; left: 50%; top: 46%; width: 900px; height: 760px; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(40, 52, 68, .55), rgba(24, 30, 40, .25) 55%, transparent); }
 .h3-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
@@ -2542,11 +2542,20 @@ html[data-theme="dark"] body.app:not(.customer):not(.customer-app) .seg-btn[aria
 .h3-note i { top: 34px; }
 .h3-note-l span { justify-items: end; }
 @keyframes h3-note { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.h3-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; font: 500 .82rem/1 var(--font-sf, system-ui);
+.h3-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; font: 500 .82rem/1 var(--font-sf, system-ui);
   color: #dfe6ee; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); transition: opacity .3s ease; }
 .h3.touched .h3-hint { opacity: 0; }
 
-@media (max-width: 1279px) {
+/* Telas médias (MacBook com a janela menor, monitores pequenos): iPhone um pouco menor e legendas ainda dos lados */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .h3 { height: 780px; }
+  .h3-scene { transform: scale(.82); }
+  .h3-note-r { left: calc(50% + 205px); } .h3-note-l { right: calc(50% + 205px); }
+  .h3-note span { max-width: 200px; }
+  .h3-note b { font-size: 17px; } .h3-note small { font-size: 13px; }
+  .h3-note-r i, .h3-note-l i { width: 34px !important; }
+}
+@media (max-width: 899px) {
   .h3 { height: auto; padding: 24px 0 28px; display: flex; flex-direction: column; align-items: center; }
   .h3-scene { position: relative; left: auto; top: auto; margin: -50px 0 -40px; transform: scale(.82); }
   .h3-note { position: static; opacity: 1; animation: none; text-align: left; font-size: 15px; display: flex; align-items: center; gap: 10px; margin: 4px 0; }
