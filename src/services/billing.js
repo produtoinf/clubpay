@@ -27,12 +27,12 @@ const PLANS = {
   essencial: {
     id: 'essencial', name: 'Essencial', tagline: 'Para começar a fidelizar.',
     monthly: 6990, yearly: 59900,
-    limits: { customers: 300, users: 2, campaignsPerMonth: 2, export: false },
+    limits: { customers: null, users: 2, campaignsPerMonth: 2, export: false },
   },
   profissional: {
     id: 'profissional', name: 'Profissional', tagline: 'Para quem já tem movimento.',
     monthly: 10990, yearly: 94900, featured: true,
-    limits: { customers: 1500, users: 5, campaignsPerMonth: 8, export: true },
+    limits: { customers: null, users: 5, campaignsPerMonth: 8, export: true },
   },
   premium: {
     id: 'premium', name: 'Premium', tagline: 'Sem limites, para crescer.',
