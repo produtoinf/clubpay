@@ -162,7 +162,7 @@ test('plano escolhido na página inicial vai do cadastro direto ao pagamento com
     assert.match(fa.body, /Profissional anual/);
     const ra = await post('/cadastro', fa.cookie, { _csrf: fa.csrf, plan: 'profissional', cycle: 'anual', company_name: 'Loja Anual', owner_name: 'Ana Reis', email: 'ana@anual.com', password: 'SenhaForte123', accept: '1' });
     assert.equal(ra.status, 303);
-    assert.equal(linkBody.items[0].price, 109900);
+    assert.equal(linkBody.items[0].price, 94900);
     assert.match(linkBody.items[0].description, /anual/);
 
     // plano inventado é ignorado: cadastro normal

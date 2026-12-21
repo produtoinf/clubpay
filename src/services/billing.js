@@ -22,21 +22,21 @@ class BillingError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; this.expose = true; }
 }
 
-/** Planos. Preços em centavos. Anual = 10 mensalidades (2 meses grátis). `null` = ilimitado. */
+/** Planos. Preços em centavos. Anual com desconto próprio de cada plano. `null` = ilimitado. */
 const PLANS = {
   essencial: {
     id: 'essencial', name: 'Essencial', tagline: 'Para começar a fidelizar.',
-    monthly: 6990, yearly: 69900,
+    monthly: 6990, yearly: 59900,
     limits: { customers: 300, users: 2, campaignsPerMonth: 2, export: false },
   },
   profissional: {
     id: 'profissional', name: 'Profissional', tagline: 'Para quem já tem movimento.',
-    monthly: 10990, yearly: 109900, featured: true,
+    monthly: 10990, yearly: 94900, featured: true,
     limits: { customers: 1500, users: 5, campaignsPerMonth: 8, export: true },
   },
   premium: {
     id: 'premium', name: 'Premium', tagline: 'Sem limites, para crescer.',
-    monthly: 16990, yearly: 169900,
+    monthly: 16990, yearly: 150900,
     limits: { customers: null, users: null, campaignsPerMonth: null, export: true },
   },
 };
