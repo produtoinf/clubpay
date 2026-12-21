@@ -188,6 +188,16 @@ CREATE TABLE IF NOT EXISTS billing_orders (
 );
 CREATE INDEX IF NOT EXISTS idx_billing_company ON billing_orders(company_id, id);
 
+-- Lembretes de vencimento já enviados (um por empresa, tipo e período: nunca repete).
+CREATE TABLE IF NOT EXISTS billing_reminders (
+  id INTEGER PRIMARY KEY,
+  company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  period TEXT NOT NULL,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (company_id, kind, period)
+);
+
 CREATE TABLE IF NOT EXISTS support_tickets (
   id INTEGER PRIMARY KEY,
   company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,

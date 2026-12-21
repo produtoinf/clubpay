@@ -125,14 +125,17 @@ function billingBanner(st, active) {
   if (!st || active === '/app/assinatura') return '';
   const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
   const bar = (left, total) => html`<span class="bb-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Math.round(((total - left) / total) * 100)))}%"></i></span>`;
+  const quando = (d) => d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' às ');
+  const ultimoDia = st.until - Date.now() <= 86400000;
   if (st.state === 'trial') {
-    return html`<div class="billing-banner bb"><span class="bb-dot" aria-hidden="true"></span>
-      <p><strong>Teste grátis</strong> · faltam ${dias(st.daysLeft)}</p>${bar(st.daysLeft, 3)}
+    return html`<div class="billing-banner bb${ultimoDia ? ' is-warn' : ''}"><span class="bb-dot" aria-hidden="true"></span>
+      <p><strong>Teste grátis</strong> · ${ultimoDia ? html`termina em ${quando(st.until)}` : html`faltam ${dias(st.daysLeft)}`}</p>${bar(st.daysLeft, 3)}
       <a class="bb-cta" href="/app/assinatura">Escolher um plano</a></div>`;
   }
   if (st.state === 'active' && st.daysLeft <= 5) {
+    const total = st.cycle === 'anual' ? 365 : 30;
     return html`<div class="billing-banner bb is-warn"><span class="bb-dot" aria-hidden="true"></span>
-      <p><strong>Plano vencendo</strong> · faltam ${dias(st.daysLeft)}</p>
+      <p><strong>${ultimoDia ? 'Seu plano vence em menos de 24 horas' : `Seu plano vence em ${dias(st.daysLeft)}`}</strong> · ${quando(st.until)}. Depois disso o painel e o caixa fecham até a renovação.</p>${bar(st.daysLeft, total)}
       <a class="bb-cta" href="/app/assinatura">Renovar agora</a></div>`;
   }
   return '';

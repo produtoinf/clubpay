@@ -128,6 +128,83 @@ function welcomeEmail({ ownerName, companyName, trialDays, panelUrl, plansUrl })
   return { subject, htmlBody, text };
 }
 
+/**
+ * Lembrete de vencimento do plano (ou do teste grátis) para o dono do estabelecimento.
+ * kind: 'antes' (faltam poucos dias), 'hoje' (vence nas próximas horas), 'vencido' (já venceu),
+ *       'trial_fim' (teste termina em breve), 'trial_vencido' (teste terminou).
+ */
+function renewalEmail({ ownerName, companyName, planName, kind, daysLeft, untilText, renewUrl }) {
+  const first = String(ownerName || '').trim().split(/\s+/)[0] || 'Olá';
+  const plano = planName ? `o plano ${planName}` : 'o plano';
+  const dias = `${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'}`;
+  const T = {
+    antes: {
+      subject: `Seu plano ClubPay vence em ${dias}`,
+      title: `${first}, ${plano} vence em ${dias}.`,
+      body: `O plano de ${companyName} vence em ${untilText}. Renove antes para o painel e o caixa continuarem funcionando sem interrupção. Os dias que faltam não se perdem: o novo período é somado.`,
+      cta: 'Renovar agora',
+    },
+    hoje: {
+      subject: 'Seu plano ClubPay vence em menos de 24 horas',
+      title: `${first}, ${plano} vence em menos de 24 horas.`,
+      body: `O plano de ${companyName} vence em ${untilText}. Depois disso o painel e o caixa ficam fechados até a renovação. Renove agora pelo Pix ou cartão.`,
+      cta: 'Renovar agora',
+    },
+    vencido: {
+      subject: 'Seu plano ClubPay venceu',
+      title: `${first}, ${plano} venceu.`,
+      body: `O plano de ${companyName} venceu em ${untilText}, e o painel e o caixa estão fechados. Seus clientes, cartões e pontos continuam salvos: é só renovar para voltar a usar na hora.`,
+      cta: 'Renovar e reabrir o painel',
+    },
+    trial_fim: {
+      subject: 'Seu teste grátis do ClubPay termina em breve',
+      title: `${first}, seu teste grátis termina em breve.`,
+      body: `O teste de ${companyName} termina em ${untilText}. Escolha um plano para continuar usando o painel e o caixa sem interrupção.`,
+      cta: 'Escolher um plano',
+    },
+    trial_vencido: {
+      subject: 'Seu teste grátis do ClubPay terminou',
+      title: `${first}, seu teste grátis terminou.`,
+      body: `O teste de ${companyName} terminou em ${untilText}, e o painel está fechado. Tudo o que você configurou continua salvo: escolha um plano para voltar a usar na hora.`,
+      cta: 'Escolher um plano',
+    },
+  }[kind];
+  if (!T) throw new Error(`Lembrete desconhecido: ${kind}`);
+  const text = `${T.title}\n\n${T.body}\n\n${T.cta}: ${renewUrl}\n\nPagamento por Pix ou cartão de crédito, pela InfinitePay.`;
+  const logo = `${config.baseUrl}/static/email/clubpay-logo.png`;
+  const F = EMAIL_FONT;
+  const warn = kind === 'vencido' || kind === 'trial_vencido';
+  const htmlBody = String(html`<!DOCTYPE html><html lang="pt-BR">${EMAIL_HEAD}
+<body style="margin:0;padding:0;background:#f4f4f5;font-family:${F};color:#0d0d0f;-webkit-font-smoothing:antialiased">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${T.body}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5"><tr><td align="center" style="padding:36px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+  <tr><td style="padding:0 6px 18px"><img src="${logo}" width="112" height="36" alt="ClubPay" style="display:block;border:0;width:112px;height:auto;font:700 22px ${F};color:#4a1a06"></td></tr>
+  <tr><td style="background:#ffffff;border:1px solid #e7e7ea;border-radius:16px;overflow:hidden">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="height:4px;line-height:4px;font-size:0;background:${warn ? '#dc2626' : '#ed660d'}">&nbsp;</td></tr>
+      <tr><td class="px" style="padding:36px 40px 8px">
+        <p style="margin:0 0 14px;font:600 12px/1 ${F};letter-spacing:1.6px;text-transform:uppercase;color:${warn ? '#dc2626' : '#e8650a'}">Assinatura ClubPay</p>
+        <h1 class="h1" style="margin:0 0 12px;font:600 26px/1.25 ${F};letter-spacing:-.5px;color:#0d0d0f">${T.title}</h1>
+        <p style="margin:0;font:400 15px/1.6 ${F};color:#52525b">${T.body}</p>
+      </td></tr>
+      <tr><td class="px" style="padding:24px 40px 36px">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#0d0d0f">
+          <a href="${renewUrl}" style="display:inline-block;padding:14px 22px;font:600 15px/1 ${F};color:#ffffff;text-decoration:none;border-radius:10px">${T.cta} &rarr;</a>
+        </td></tr></table>
+        <p style="margin:16px 0 0;font:400 13px/1.5 ${F};color:#71717a">Pagamento por Pix ou cartão de crédito, pela InfinitePay. O plano é liberado assim que o pagamento é confirmado.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:22px 6px 0;font:400 12px/1.6 ${F};color:#a1a1aa">
+    Você recebeu este e-mail porque é responsável pela conta de ${companyName} no ClubPay.<br>
+    <span style="color:#71717a">ClubPay</span> · cartão de fidelidade digital
+  </td></tr>
+</table>
+</td></tr></table></body></html>`);
+  return { subject: T.subject, htmlBody, text };
+}
+
 async function sendWelcome(to, info) {
   return send({ to, ...welcomeEmail(info) });
 }
@@ -136,4 +213,4 @@ async function sendCardLink(to, info) {
   return send({ to, ...cardEmail(info) });
 }
 
-module.exports = { configured, send, cardEmail, sendCardLink, welcomeEmail, sendWelcome };
+module.exports = { configured, send, cardEmail, sendCardLink, welcomeEmail, sendWelcome, renewalEmail };

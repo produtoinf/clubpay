@@ -3,6 +3,7 @@ const config = require('./config');
 const dbm = require('./db');
 const wallet = require('./wallet');
 const { createApp } = require('./app');
+const reminders = require('./services/reminders');
 
 dbm.get();
 wallet.init();
@@ -13,6 +14,9 @@ setInterval(() => {
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
   db.prepare(`UPDATE redemptions SET status = 'expired' WHERE status = 'pending' AND expires_at < ?`).run(Date.now());
 }, 10 * 60 * 1000).unref();
+
+// Lembretes de vencimento do plano por e-mail (3 dias antes, no dia e logo depois de vencer)
+reminders.schedule();
 
 const st = wallet.status();
 const server = createApp().listen(config.port, () => {
