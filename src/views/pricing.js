@@ -17,10 +17,12 @@ function pricingTable({ cycle = 'mensal', cta, current = '', cycleHref = (c) => 
   const plans = billing.PLAN_IDS.map((id) => billing.PLANS[id]);
   // Plano destacado de início: o atual (se houver) ou o recomendado. Dá para escolher outro clicando no cartão.
   const selected = current || (plans.find((p) => p.featured) || plans[0]).id;
+  // Maior economia do anual frente a 12 mensalidades, arredondada para baixo (nunca promete mais do que dá).
+  const maxSave = Math.max(...plans.map((p) => Math.floor((1 - p.yearly / (p.monthly * 12)) * 100)));
   const seg = (c, label, extra = '') => html`<a class="cycle-opt" href="${cycleHref(c)}" data-set-cycle="${c}" aria-pressed="${cycle === c ? 'true' : 'false'}">${label}${extra}</a>`;
   return html`<div class="pricing" data-pricing data-cycle="${cycle}">
   <div class="cycle-switch" role="group" aria-label="Forma de cobrança">
-    ${seg('mensal', 'Mensal')}${seg('anual', 'Anual', html` <span class="cycle-save">2 meses grátis</span>`)}
+    ${seg('mensal', 'Mensal')}${seg('anual', 'Anual', html` <span class="cycle-save">até ${maxSave}% off</span>`)}
   </div>
   <div class="plans">
     ${plans.map((p) => html`<article class="plan${p.featured ? ' is-featured' : ''}${current === p.id ? ' is-current' : ''}${selected === p.id ? ' is-selected' : ''}" data-plan="${p.id}">
@@ -29,7 +31,7 @@ function pricingTable({ cycle = 'mensal', cta, current = '', cycleHref = (c) => 
       <div class="plan-price only-mensal"><strong>${money(p.monthly)}</strong><span>/mês</span></div>
       <div class="plan-price only-anual"><strong>${money(p.yearly)}</strong><span>/ano</span></div>
       <p class="plan-note only-mensal">ou ${money(p.yearly)} no plano anual</p>
-      <p class="plan-note only-anual">equivale a ${money(Math.round(p.yearly / 12))}/mês</p>
+      <p class="plan-note only-anual">equivale a ${money(Math.round(p.yearly / 12))}/mês · economize ${money(p.monthly * 12 - p.yearly)}</p>
       <ul class="plan-feats">${billing.planFeatures(p).map((f) => html`<li>${f}</li>`)}</ul>
       <div class="plan-cta">${cta(p)}</div>
     </article>`)}

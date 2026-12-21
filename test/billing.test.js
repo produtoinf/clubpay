@@ -43,9 +43,12 @@ test('empresa nova começa em teste grátis de 3 dias com limites do Premium', (
   assert.equal(billing.status(A.companyId, later).state, 'expired');
 });
 
-test('o plano Premium custa R$ 169,90 por mês e o anual vale 10 mensalidades', () => {
+test('preços: mensal e anual com o desconto de cada plano', () => {
   assert.equal(billing.PLANS.premium.monthly, 16990);
-  for (const p of Object.values(billing.PLANS)) assert.equal(p.yearly, p.monthly * 10);
+  assert.equal(billing.PLANS.essencial.yearly, 59900);     // R$ 699 - 100
+  assert.equal(billing.PLANS.profissional.yearly, 94900);  // R$ 1.099 - 150
+  assert.equal(billing.PLANS.premium.yearly, 150900);      // R$ 1.699 - 190
+  for (const p of Object.values(billing.PLANS)) assert.ok(p.yearly < p.monthly * 12, `${p.id}: o anual sai mais barato que 12 mensalidades`);
 });
 
 test('cria o link de pagamento com a InfiniteTag, preço em centavos e order_nsu', async () => {
@@ -108,9 +111,9 @@ test('valor pago menor que o do pedido não libera o plano', async () => {
 
 test('renovação antecipada soma ao período que resta', () => {
   const before = billing.status(A.companyId).until;
-  const order = { id: 0, company_id: A.companyId, user_id: owner.id, order_nsu: 'manual', plan: 'premium', cycle: 'anual', amount_cents: 169900 };
+  const order = { id: 0, company_id: A.companyId, user_id: owner.id, order_nsu: 'manual', plan: 'premium', cycle: 'anual', amount_cents: 150900 };
   order.id = Number(dbm.get().prepare(`INSERT INTO billing_orders (company_id, user_id, order_nsu, plan, cycle, amount_cents) VALUES (?,?,?,?,?,?)`)
-    .run(A.companyId, owner.id, 'manual', 'premium', 'anual', 169900).lastInsertRowid);
+    .run(A.companyId, owner.id, 'manual', 'premium', 'anual', 150900).lastInsertRowid);
   billing.activate(order, { captureMethod: 'pix' });
   const st = billing.status(A.companyId);
   assert.equal(st.plan.id, 'premium');
