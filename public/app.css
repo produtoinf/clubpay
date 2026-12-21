@@ -2155,6 +2155,7 @@ body.app .empty, body.app .empty p { color: var(--p-muted); font-size: .86rem; }
   body.app .kpi { padding: 14px; }
   body.app .kpi-value { font-size: 1.5rem; }
   body.app .bb-bar { display: none; }
+  html body.app .billing-banner.bb { flex-wrap: wrap; }
   body.app .onboard-progress { justify-items: start; }
 }
 body.app .kpi { align-content: start; }
