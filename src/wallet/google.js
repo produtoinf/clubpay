@@ -44,7 +44,8 @@ function signJwt(payload, privateKey) {
 
 const classId = (companyId, issuerId = config.google.issuerId) => `${issuerId}.clubpay_company_${companyId}`;
 const objectId = (serial, issuerId = config.google.issuerId) => `${issuerId}.clubpay_card_${serial}`;
-const logoUrl = (slug, baseUrl = config.baseUrl) => `${baseUrl}/marca/${encodeURIComponent(slug)}/logo.png`;
+// `v` muda quando o programa é salvo: o Google guarda a imagem pela URL e só busca a logo nova se a URL mudar.
+const logoUrl = (slug, baseUrl = config.baseUrl, version = '') => `${baseUrl}/marca/${encodeURIComponent(slug)}/logo.png${version ? `?v=${encodeURIComponent(String(version).replace(/\D/g, ''))}` : ''}`;
 
 function buildClass(ctx, opts = {}) {
   const issuerId = opts.issuerId || config.google.issuerId;
@@ -53,7 +54,7 @@ function buildClass(ctx, opts = {}) {
     id: classId(ctx.card.company_id, issuerId),
     issuerName: ctx.card.company_name.slice(0, 40),
     programName: ctx.program.name,
-    programLogo: { sourceUri: { uri: logoUrl(ctx.card.company_slug, baseUrl) }, contentDescription: { defaultValue: { language: 'pt-BR', value: `Logotipo ${ctx.card.company_name}` } } },
+    programLogo: { sourceUri: { uri: logoUrl(ctx.card.company_slug, baseUrl, ctx.program.updated_at) }, contentDescription: { defaultValue: { language: 'pt-BR', value: `Logotipo ${ctx.card.company_name}` } } },
     hexBackgroundColor: ctx.program.bg_color,
     reviewStatus: opts.reviewStatus || config.google.classReviewStatus,
     countryCode: 'BR',
