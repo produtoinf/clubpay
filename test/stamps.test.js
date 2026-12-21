@@ -66,3 +66,21 @@ test('migração adiciona as colunas novas a um banco antigo', () => {
   db.close();
   fs.rmSync(path.dirname(file), { recursive: true, force: true });
 });
+
+test('página do cliente: com meta acima de 20 selos, o primeiro selo já acende uma casa', () => {
+  const views = require('../src/views/customer');
+  const c = loyalty.createCompany({ companyName: 'Clube Grande', ownerName: 'Dono', email: 'selo-meta@exemplo.com', password: 'SenhaForte123' });
+  const p = loyalty.getProgram(c.companyId);
+  loyalty.updateProgram(c.companyId, { ...p, loyalty_mode: 'stamps', stamps_per_purchase: '1', min_purchase: '5,00', max_purchases_per_day: '5' });
+  loyalty.saveReward(c.companyId, { name: 'Clube', points_cost: '344', active: '1' });
+  const k = loyalty.createCustomerWithCard(c.companyId, { name: 'Branco', email: 'branco@exemplo.com' });
+  const acesas = () => {
+    const ctx = loyalty.getCardContextByToken(k.public_token);
+    const out = String(views.card({ locals: {} }, { ctx, qrSvg: '', logoUrl: null, wallets: { apple: { configured: false }, google: { configured: false } }, googleUrl: null }));
+    const m = out.match(/<div class="cx-marks[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    return (m[1].match(/<span class="on">/g) || []).length;
+  };
+  assert.equal(acesas(), 0);
+  loyalty.earnPoints(c.companyId, k.cardId, '10', { userId: c.userId });
+  assert.equal(acesas(), 1);
+});

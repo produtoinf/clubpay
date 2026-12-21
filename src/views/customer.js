@@ -12,9 +12,13 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
   const target = next ? next.points_cost : (rewards[rewards.length - 1]?.points_cost || 0);
   const ratio = target ? Math.min(1, k.points_balance / target) : 0;
   // Selos: uma casa por selo (cartela de verdade, até 20). Pontos: 5 marcadores, cada um = 20% do caminho.
+  // Com meta de selos acima de 20, o primeiro marcador já acende assim que o cliente ganha um selo.
   const realCard = stamps && target > 0 && target <= 20;
   const marks = realCard ? target : 5;
-  const filled = realCard ? Math.min(k.points_balance, target) : next ? Math.floor(ratio * marks) : (target ? marks : 0);
+  const partial = Math.floor(ratio * marks);
+  const filled = realCard ? Math.min(k.points_balance, target)
+    : next ? (stamps && k.points_balance > 0 ? Math.max(1, partial) : partial)
+    : (target ? marks : 0);
   const icon = (d, cls = '') => html`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const I = {
     gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.5 0-4.5-1-4.5-2.6C7.5 3 9.6 2.4 12 7zm0 0c2.5 0 4.5-1 4.5-2.6C16.5 3 14.4 2.4 12 7z',
