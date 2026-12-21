@@ -17,6 +17,65 @@ function thread(t) {
     <p class="ticket-msg-body">${m.body}</p></li>`)}</ol>`;
 }
 
+// ---------------- Conversa (estilo WhatsApp) ----------------
+const TZ = 'America/Sao_Paulo';
+const toDate = (s) => new Date(String(s).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(s)) ? '' : 'Z'));
+const dayKey = (d) => d.toLocaleDateString('pt-BR', { timeZone: TZ });
+const hhmm = (d) => d.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+function dayLabel(d, now = new Date()) {
+  const k = dayKey(d);
+  if (k === dayKey(now)) return 'Hoje';
+  if (k === dayKey(new Date(now.getTime() - 86400000))) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'long', year: 'numeric' });
+}
+const SEND_ICON = html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z" fill="currentColor"/></svg>`;
+const initial = (name) => (String(name || '?').trim()[0] || '?').toUpperCase();
+
+/**
+ * Conversa do chamado no estilo WhatsApp: as mensagens de quem está vendo ficam à direita.
+ * @param {object} o
+ * @param {object} o.t        chamado com messages
+ * @param {'owner'|'staff'} o.me  quem está vendo
+ * @param {string} o.title    nome no topo da conversa
+ * @param {*} o.subtitle      linha de baixo do topo
+ * @param {*} o.badge         etiqueta da situação
+ * @param {*} o.menu          ações extras no topo (encerrar, reabrir)
+ * @param {string} o.action   URL do formulário de resposta
+ * @param {*} o.csrf          campo CSRF
+ * @param {*} [o.composeExtra] campos extras no envio (ex.: encerrar junto)
+ */
+function chat({ t, me, title, subtitle, badge, menu = '', action, csrf, composeExtra = '' }) {
+  const items = [];
+  let lastDay = '', lastAuthor = '';
+  for (const m of t.messages) {
+    const d = toDate(m.created_at);
+    const k = dayKey(d);
+    if (k !== lastDay) { items.push(html`<li class="chat-day"><span>${dayLabel(d)}</span></li>`); lastDay = k; lastAuthor = ''; }
+    const mine = m.author_type === me;
+    const who = `${m.author_type}:${m.author_name}`;
+    const first = who !== lastAuthor;
+    lastAuthor = who;
+    items.push(html`<li class="bub ${mine ? 'is-me' : 'is-them'}${first ? ' is-first' : ''}">
+      ${!mine && first ? html`<span class="bub-name">${m.author_name}</span>` : ''}<p>${m.body}</p><time datetime="${d.toISOString()}" title="${fmtDate(m.created_at)}">${hhmm(d)}</time></li>`);
+  }
+  const closed = t.status === 'closed';
+  if (closed) items.push(html`<li class="chat-day chat-note"><span>Chamado encerrado · envie uma mensagem para reabrir</span></li>`);
+  return html`<section class="chat" data-chat>
+  <header class="chat-head">
+    <span class="chat-ava" aria-hidden="true">${initial(title)}</span>
+    <div class="chat-who"><strong>${title}</strong><small>${subtitle}</small></div>
+    <div class="chat-tools">${badge}${menu}</div>
+  </header>
+  <ol class="chat-body" data-chat-scroll>${items}</ol>
+  <form method="post" action="${action}" class="chat-compose" data-chat-form>${csrf}
+    ${composeExtra}
+    <label class="sr-only" for="chat-msg">Mensagem</label>
+    <textarea id="chat-msg" name="body" required maxlength="${BODY_MAX}" rows="1" placeholder="${closed ? 'Escreva para reabrir o chamado' : 'Mensagem'}" data-chat-input></textarea>
+    <button class="chat-send" type="submit" aria-label="Enviar mensagem" title="Enviar (Enter)">${SEND_ICON}</button>
+  </form>
+</section>`;
+}
+
 // ---------------- Painel do comércio ----------------
 function ownerList(req, res, { tickets }) {
   return appPage(req, res, 'Suporte', html`
@@ -41,22 +100,14 @@ function ownerList(req, res, { tickets }) {
 }
 
 function ownerTicket(req, res, { t }) {
+  const menu = t.status !== 'closed' ? html`<form method="post" action="/app/suporte/${t.id}/encerrar" class="chat-menu">${csrfField(res)}
+    <button class="chat-link" type="submit" data-confirm="Encerrar este chamado? Você pode reabrir depois enviando uma nova mensagem.">Encerrar</button></form>` : '';
   return appPage(req, res, `Chamado #${t.id}`, html`
 <p><a class="btn btn-ghost btn-sm" href="/app/suporte">← Todos os chamados</a></p>
-<section class="card">
-  <div class="row-between"><h2>${t.subject}</h2>${statusTag(t.status, OWNER_LABELS)}</div>
-  <p class="small muted">Aberto em ${fmtDate(t.created_at)}${t.user_name ? ` por ${t.user_name}` : ''}</p>
-  ${thread(t)}
-</section>
-<section class="card">
-  <h2>${t.status === 'closed' ? 'Reabrir com uma nova mensagem' : 'Responder'}</h2>
-  <form method="post" action="/app/suporte/${t.id}/responder" class="form">${csrfField(res)}
-    <label>Mensagem<textarea name="body" required minlength="5" maxlength="${BODY_MAX}" rows="4"></textarea></label>
-    <div class="row-actions"><button class="btn btn-primary" type="submit">Enviar mensagem</button></div>
-  </form>
-  ${t.status !== 'closed' ? html`<form method="post" action="/app/suporte/${t.id}/encerrar" class="form-inline">${csrfField(res)}
-    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="Encerrar este chamado? Você pode reabrir depois enviando uma nova mensagem.">Problema resolvido, encerrar chamado</button></form>` : ''}
-</section>`, { active: '/app/suporte' });
+${chat({
+    t, me: 'owner', title: 'Suporte ClubPay', subtitle: html`#${t.id} · ${t.subject}`,
+    badge: statusTag(t.status, OWNER_LABELS), menu, action: `/app/suporte/${t.id}/responder`, csrf: csrfField(res),
+  })}`, { active: '/app/suporte' });
 }
 
-module.exports = { ownerList, ownerTicket, thread, statusTag };
+module.exports = { ownerList, ownerTicket, thread, chat, statusTag };

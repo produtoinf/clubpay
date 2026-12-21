@@ -658,3 +658,29 @@
   }
   startIdle();
 })();
+
+// Conversa do chamado (estilo WhatsApp): rola até a última mensagem, caixa de texto cresce e Enter envia.
+(function () {
+  var chat = document.querySelector('[data-chat]');
+  if (!chat) return;
+  var list = chat.querySelector('[data-chat-scroll]');
+  var form = chat.querySelector('[data-chat-form]');
+  var input = chat.querySelector('[data-chat-input]');
+  if (list) list.scrollTop = list.scrollHeight;
+  if (!form || !input) return;
+  function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight + 2, 150) + 'px'; }
+  input.addEventListener('input', grow);
+  // No computador, Enter envia e Shift+Enter quebra a linha. No celular, Enter continua quebrando a linha.
+  var desktop = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  input.addEventListener('keydown', function (e) {
+    if (!desktop || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (input.value.trim()) { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+  });
+  var sent = false;
+  form.addEventListener('submit', function (e) {
+    if (!input.value.trim()) { e.preventDefault(); return; }
+    if (sent) { e.preventDefault(); return; }
+    sent = true;
+  });
+})();

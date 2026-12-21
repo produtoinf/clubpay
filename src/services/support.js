@@ -19,9 +19,10 @@ function cleanSubject(v) {
   if (s.length < 3) throw new DomainError('Escreva um assunto com pelo menos 3 letras.');
   return s;
 }
-function cleanBody(v) {
+/** Abrir chamado pede um pouco de detalhe; respostas na conversa podem ser curtas ("ok", "obrigado"). */
+function cleanBody(v, min = 5) {
   const s = String(v || '').replace(/\r\n/g, '\n').trim().slice(0, BODY_MAX);
-  if (s.length < 5) throw new DomainError('Escreva a mensagem com um pouco mais de detalhe.');
+  if (s.length < min) throw new DomainError(min > 1 ? 'Escreva a mensagem com um pouco mais de detalhe.' : 'Escreva a mensagem.');
   return s;
 }
 
@@ -62,7 +63,7 @@ function getTicket(id, companyId = null) {
 /** Resposta do comércio: reabre o chamado para a equipe. */
 function ownerReply(user, ticketId, body) {
   const t = getTicket(ticketId, user.company_id);
-  const b = cleanBody(body);
+  const b = cleanBody(body, 1);
   addMessage(t.id, { authorType: 'owner', user, body: b });
   db().prepare(`UPDATE support_tickets SET status = 'open', updated_at = datetime('now') WHERE id = ?`).run(t.id);
   notifyStaff(t.id, user, `Nova mensagem no chamado #${t.id}: ${t.subject}`, b);
@@ -72,7 +73,7 @@ function ownerReply(user, ticketId, body) {
 /** Resposta da equipe ClubPay: marca como respondido e avisa quem abriu. */
 function staffReply(user, ticketId, body, { close = false } = {}) {
   const t = getTicket(ticketId);
-  const b = cleanBody(body);
+  const b = cleanBody(body, 1);
   addMessage(t.id, { authorType: 'staff', user, body: b });
   db().prepare(`UPDATE support_tickets SET status = ?, updated_at = datetime('now') WHERE id = ?`).run(close ? 'closed' : 'answered', t.id);
   if (t.user_email) {
