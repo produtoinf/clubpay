@@ -141,6 +141,11 @@ router.post('/empresas/:id/desbloquear', action((req, res) => {
   res.flash('ok', 'Painel desbloqueado.');
   res.redirect(back(req));
 }));
+router.post('/empresas/:id/usuarios/:userId/senha', action((req, res) => {
+  const u = staff.resetUserPassword(req.staff, req, req.params.id, req.params.userId, { password: req.body.password, confirm: req.body.confirm });
+  res.flash('ok', `Senha de ${u.name} trocada. Os aparelhos dessa pessoa foram desconectados. Passe a nova senha para ela por um canal seguro.`);
+  res.redirect(back(req));
+}));
 router.post('/empresas/:id/visualizar', action((req, res) => {
   staff.viewAs(req.staff, req, res, req.params.id);
   res.redirect('/app');
