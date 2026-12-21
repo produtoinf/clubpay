@@ -600,7 +600,7 @@
   var list = root.querySelector('[data-h3-cards]');
   var cards = Array.prototype.slice.call(list.querySelectorAll('.h3-card'));
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var BASE = { rx: 14, ry: -20, rz: -9 };
+  var BASE = { rx: 0, ry: 0, rz: 0 };  // aparelho reto, de frente
 
   // ordem atual (o último é o aberto, na frente)
   var order = cards.slice();
@@ -638,7 +638,7 @@
     raf = 0;
     if (hovering || !visible) return;
     var t = (now - t0) / 1000;
-    set(BASE.rx + Math.sin(t * .7) * 2.2, BASE.ry + Math.sin(t * .5) * 4, BASE.rz + Math.sin(t * .6) * .8, 1 + (Math.sin(t * .9) + 1) * .08);
+    set(BASE.rx + Math.sin(t * .7) * 1.2, BASE.ry + Math.sin(t * .5) * 2, BASE.rz, 1 + (Math.sin(t * .9) + 1) * .08);
     raf = requestAnimationFrame(idle);
   }
   function startIdle() { if (!raf) raf = requestAnimationFrame(idle); }
@@ -647,7 +647,7 @@
     var r = root.getBoundingClientRect();
     var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     hovering = true; root.classList.add('is-live');
-    set(BASE.rx - y * 14, BASE.ry + x * 26, BASE.rz + x * 3, 1.55);
+    set(BASE.rx - y * 10, BASE.ry + x * 16, BASE.rz, 1.4);
   });
   root.addEventListener('pointerleave', function () {
     hovering = false; root.classList.remove('is-live');
