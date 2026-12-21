@@ -100,6 +100,8 @@ test('Google: JWT "save to wallet" assinado com RS256 e com o objeto do cartão'
   assert.equal(obj.id, `3388000000000000000.clubpay_card_${card.serial}`);
   assert.equal(obj.loyaltyPoints.balance.int, 0);
   assert.equal(payload.payload.loyaltyClasses[0].id, obj.classId);
+  // A URL da logo muda quando o programa muda, para o Google buscar a imagem nova.
+  assert.match(payload.payload.loyaltyClasses[0].programLogo.sourceUri.uri, /^https:\/\/clubpay\.teste\/marca\/[^/]+\/logo\.png\?v=\d+$/);
 });
 
 test('Páginas públicas e segurança básica', async () => {
