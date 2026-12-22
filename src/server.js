@@ -4,6 +4,7 @@ const dbm = require('./db');
 const wallet = require('./wallet');
 const { createApp } = require('./app');
 const reminders = require('./services/reminders');
+const keepawake = require('./services/keepawake');
 
 dbm.get();
 wallet.init();
@@ -17,6 +18,9 @@ setInterval(() => {
 
 // Lembretes de vencimento do plano por e-mail (3 dias antes, no dia e logo depois de vencer)
 reminders.schedule();
+
+// Plano grátis do Render: evita que o site durma por falta de visitas
+keepawake.schedule();
 
 const st = wallet.status();
 const server = createApp().listen(config.port, () => {
