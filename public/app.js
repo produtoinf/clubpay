@@ -185,18 +185,29 @@
   }
 
   // ---------- Menu lateral no celular ----------
-  var toggle = document.querySelector('[data-menu-toggle]');
+  var toggles = $$('[data-menu-toggle]');
   var sidebar = document.getElementById('sidebar');
-  if (toggle && sidebar) {
-    toggle.addEventListener('click', function () {
-      var open = sidebar.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      if (open) { var first = sidebar.querySelector('a'); if (first) first.focus(); }
+  if (toggles.length && sidebar) {
+    var opener = null;
+    var setMenu = function (open) {
+      sidebar.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      toggles.forEach(function (t) { t.setAttribute('aria-expanded', String(open)); });
+      if (open) { var x = sidebar.querySelector('[data-menu-close]'); if (x) x.focus({ preventScroll: true }); }
+      else if (opener) { opener.focus({ preventScroll: true }); opener = null; }
+    };
+    toggles.forEach(function (t) {
+      t.addEventListener('click', function () { opener = t; setMenu(!sidebar.classList.contains('is-open')); });
     });
+    $$('[data-menu-close]').forEach(function (x) { x.addEventListener('click', function () { setMenu(false); }); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) { sidebar.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) setMenu(false);
     });
   }
+
+  // Caixa no computador: cursor já no campo, pronto para o leitor USB. No celular não, porque o teclado cobriria a tela.
+  var scanField = document.querySelector('[data-scan-target]');
+  if (scanField && !window.matchMedia('(pointer: coarse)').matches) scanField.focus();
 
   // ---------- Confirmações e prevenção de envio duplo ----------
   document.addEventListener('submit', function (e) {

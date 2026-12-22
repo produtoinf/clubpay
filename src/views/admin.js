@@ -148,16 +148,16 @@ function counter(req, res, { card = null, ctx = null, redemption = null, query =
   const k = card;
   return appPage(req, res, 'Caixa', html`
 <div class="grid-2">
-  <section class="card">
+  <section class="card counter-id">
     <h2>Identificar cliente</h2>
-    <form method="get" action="/app/caixa" class="form-inline" role="search">
+    <form method="get" action="/app/caixa" class="form-inline is-search" role="search">
       <label class="grow"><span class="sr-only">Código do cartão</span>
-        <input name="cartao" value="${query}" placeholder="Código do cartão ou leitura do QR" autocomplete="off" autofocus data-scan-target></label>
+        <input name="cartao" value="${query}" placeholder="Código do cartão ou leitura do QR" autocomplete="off" data-scan-target></label>
       <button class="btn btn-primary" type="submit">Buscar</button>
       <button class="btn btn-ghost" type="button" data-scan data-jsqr="/static/vendor/jsQR.js" hidden>Ler QR com a câmera</button>
     </form>
     <video class="scan-video" data-scan-video playsinline muted hidden></video>
-    <p class="small muted">Leitores de QR USB funcionam como teclado: posicione o cursor no campo e leia o cartão.</p>
+    <p class="small muted hint-usb">Leitores de QR USB funcionam como teclado: posicione o cursor no campo e leia o cartão.</p>
     ${k ? html`<div class="counter-card">
       <div class="row-between"><div><strong class="big">${k.customer_name}</strong><div class="muted small">Cartão ${k.serial} · ${statusBadge(k.status)}</div></div>
         <div class="balance"><span>Saldo</span><strong>${fmtInt(k.points_balance)}</strong></div></div>
@@ -176,8 +176,8 @@ function counter(req, res, { card = null, ctx = null, redemption = null, query =
   ${can(req, 'transactions.redeem') ? html`<section class="card">
     <h2>Validar código de resgate</h2>
     <p class="muted small">O cliente gera o código na página do cartão. Cada código vale uma única vez por 10 minutos.</p>
-    <form method="get" action="/app/caixa" class="form-inline">
-      <label class="grow"><span class="sr-only">Código de resgate</span><input name="codigo" placeholder="Ex.: ABCD 2345" autocomplete="off" maxlength="12"></label>
+    <form method="get" action="/app/caixa" class="form-inline is-search">
+      <label class="grow"><span class="sr-only">Código de resgate</span><input name="codigo" placeholder="Ex.: ABCD 2345" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
       <button class="btn btn-ghost" type="submit">Consultar</button></form>
     ${redemption ? html`<div class="counter-card">
       <div class="row-between"><div><strong class="big">${redemption.reward_name}</strong>
@@ -197,18 +197,18 @@ function customers(req, res, { rows, q, page, hasMore }) {
   return appPage(req, res, 'Clientes', html`
 <section class="card">
   <div class="toolbar">
-    <form method="get" class="form-inline grow" role="search"><label class="grow"><span class="sr-only">Buscar clientes</span>
+    <form method="get" class="form-inline grow is-search" role="search"><label class="grow"><span class="sr-only">Buscar clientes</span>
       <input name="q" value="${q}" placeholder="Buscar por nome, e-mail, telefone ou código do cartão" type="search"></label>
       <button class="btn btn-ghost" type="submit">Buscar</button></form>
     ${can(req, 'customers.edit') ? html`<a class="btn btn-primary" href="/app/clientes/novo">Novo cliente</a>` : ''}
   </div>
-  ${rows.length ? html`<div class="table-wrap"><table class="table">
+  ${rows.length ? html`<div class="table-wrap"><table class="table table-cards is-links">
     <thead><tr><th scope="col">Cliente</th><th scope="col">Contato</th><th scope="col">Cartão</th><th scope="col">Status</th><th scope="col" class="num">Saldo</th><th scope="col">Cadastro</th></tr></thead>
     <tbody>${rows.map((c) => html`<tr>
-      <td><a href="/app/clientes/${c.id}"><strong>${c.name}</strong></a></td>
-      <td><span class="small">${c.email || ''}${c.email && c.phone ? html`<br>` : ''}${c.phone || ''}</span></td>
-      <td><code>${c.serial || '—'}</code></td><td>${c.card_status ? statusBadge(c.card_status) : '—'}</td>
-      <td class="num">${fmtInt(c.points_balance)}</td><td class="small">${fmtDate(c.created_at)}</td></tr>`)}
+      <td class="tc-title"><a href="/app/clientes/${c.id}"><strong>${c.name}</strong></a></td>
+      <td data-label="Contato"><span class="small">${c.email || ''}${c.email && c.phone ? html`<br>` : ''}${c.phone || ''}</span></td>
+      <td data-label="Cartão"><code>${c.serial || '—'}</code></td><td data-label="Status">${c.card_status ? statusBadge(c.card_status) : '—'}</td>
+      <td class="num tc-end" data-label="Saldo">${fmtInt(c.points_balance)}</td><td class="small" data-label="Cadastro">${fmtDate(c.created_at)}</td></tr>`)}
     </tbody></table></div>
     <nav class="pager" aria-label="Paginação">${page > 1 ? html`<a class="btn btn-ghost btn-sm" href="?q=${encodeURIComponent(q)}&p=${page - 1}">← Anteriores</a>` : ''}
       ${hasMore ? html`<a class="btn btn-ghost btn-sm" href="?q=${encodeURIComponent(q)}&p=${page + 1}">Próximos →</a>` : ''}</nav>`
@@ -235,7 +235,7 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
   const active = cards.find((c) => c.status !== 'canceled');
   const cardUrl = active ? `/cartao/${active.public_token}` : null;
   return appPage(req, res, customer.name, html`
-<div class="grid-2">
+<div class="grid-2 customer-grid">
   <section class="card">
     <h2>Dados do cliente</h2>
     ${can(req, 'customers.edit') ? html`<form method="post" action="/app/clientes/${customer.id}" class="form">${csrfField(res)}
@@ -282,10 +282,10 @@ function customerDetail(req, res, { customer, cards, history, ctx, cardLinkQr, r
 </div>
 <section class="card">
   <h2>Histórico de ${U(res).many}</h2>
-  ${history.length ? html`<div class="table-wrap"><table class="table">
+  ${history.length ? html`<div class="table-wrap"><table class="table table-cards">
     <thead><tr><th scope="col">Data</th><th scope="col">Tipo</th><th scope="col">Detalhe</th><th scope="col">Operador</th><th scope="col" class="num">${U(res).title}</th></tr></thead>
-    <tbody>${history.map((t) => html`<tr><td class="small">${fmtDate(t.created_at)}</td><td>${TX_LABELS[t.type]}</td>
-      <td class="small">${t.reward_name || t.note || ''}${t.amount_cents ? ` · ${fmtMoney(t.amount_cents)}` : ''}</td><td class="small">${t.user_name || 'Sistema'}</td><td class="num">${pts(t.points)}</td></tr>`)}</tbody></table></div>`
+    <tbody>${history.map((t) => html`<tr><td class="small" data-label="Data">${fmtDate(t.created_at)}</td><td class="tc-title">${TX_LABELS[t.type]}</td>
+      <td class="small" data-label="Detalhe">${t.reward_name || t.note || ''}${t.amount_cents ? ` · ${fmtMoney(t.amount_cents)}` : ''}</td><td class="small" data-label="Operador">${t.user_name || 'Sistema'}</td><td class="num tc-end">${pts(t.points)}</td></tr>`)}</tbody></table></div>`
     : emptyState('Sem movimentações', 'As compras, resgates e ajustes deste cliente aparecerão aqui.')}
 </section>`, { active: '/app/clientes' });
 }
@@ -330,12 +330,13 @@ function nearStore(res, p) {
 function program(req, res, { program: p, logoUrl, rewardsCount }) {
   const v = (n) => (p[n] ?? '');
   return appPage(req, res, 'Programa de fidelidade', html`
+<nav class="jump" aria-label="Partes desta página"><a href="#regras">Cartão e regras</a><a href="#previa">Prévia</a><a href="#foto">Foto</a><a href="#perto-da-loja">Aviso perto da loja</a></nav>
 <div class="grid-2 program-grid">
-  <section class="card">
+  <section class="card" id="regras">
     <form method="post" action="/app/programa" class="form" data-preview-form>${csrfField(res)}
       <h2>Identidade</h2>
       <label>Nome do programa<input name="name" required maxlength="60" value="${v('name')}" data-preview="name"></label>
-      <div class="grid-3">
+      <div class="grid-3 color-row">
         <label>Fundo<input type="color" name="bg_color" value="${v('bg_color')}" data-preview="bg"></label>
         <label>Texto<input type="color" name="fg_color" value="${v('fg_color')}" data-preview="fg"></label>
         <label>Rótulos<input type="color" name="label_color" value="${v('label_color')}" data-preview="label"></label>
@@ -353,11 +354,11 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
       <h2>Regras de pontuação</h2>
       <div class="grid-2 tight">
         <label data-mode-only="points">Pontos por R$ 1,00<input name="points_per_real" inputmode="decimal" value="${String(v('points_per_real')).replace('.', ',')}"></label>
-        <label data-mode-only="stamps">Selos por compra<input name="stamps_per_purchase" type="number" min="1" max="10" value="${v('stamps_per_purchase') || 1}"></label>
+        <label data-mode-only="stamps">Selos por compra<input name="stamps_per_purchase" type="number" inputmode="numeric" min="1" max="10" value="${v('stamps_per_purchase') || 1}"></label>
         <label>Compra mínima (R$)<input name="min_purchase" inputmode="decimal" value="${p.min_purchase_cents ? (p.min_purchase_cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="0,00"></label>
-        <label>Bônus de boas-vindas (${U(res).many})<input name="welcome_points" type="number" min="0" value="${v('welcome_points')}"></label>
-        <label>Máx. ${U(res).many} por compra<input name="max_points_per_purchase" type="number" min="1" required value="${v('max_points_per_purchase')}"></label>
-        <label>Máx. compras por cartão em 24 h<input name="max_purchases_per_day" type="number" min="1" required value="${v('max_purchases_per_day')}"></label>
+        <label>Bônus de boas-vindas (${U(res).many})<input name="welcome_points" type="number" inputmode="numeric" min="0" value="${v('welcome_points')}"></label>
+        <label>Máx. ${U(res).many} por compra<input name="max_points_per_purchase" type="number" inputmode="numeric" min="1" required value="${v('max_points_per_purchase')}"></label>
+        <label>Máx. compras por cartão em 24 h<input name="max_purchases_per_day" type="number" inputmode="numeric" min="1" required value="${v('max_purchases_per_day')}"></label>
       </div>
       <label>Regras exibidas ao cliente<textarea name="terms" rows="4" maxlength="2000">${v('terms')}</textarea></label>
       <button class="btn btn-primary" type="submit">Salvar programa</button>
@@ -365,7 +366,7 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
     </form>
   </section>
   <aside>
-    <section class="card sticky">
+    <section class="card sticky" id="previa">
       <h2>Prévia do cartão</h2>
       <div data-preview-card>${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: p.loyalty_mode === 'stamps' ? 4 : 120, unit: U(res), stampsGoal: p.loyalty_mode === 'stamps' ? 10 : 0, nextValue: rewardsCount ? `Sua recompensa · faltam ${p.loyalty_mode === 'stamps' ? 6 : 30}` : '—', bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
       <p class="small muted">Prévia aproximada. Cada carteira aplica o próprio layout.</p>
@@ -393,24 +394,25 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
 function rewards(req, res, { rows, edit = null }) {
   const r = edit || { active: 1 };
   return appPage(req, res, 'Recompensas', html`
-<div class="grid-2">
+${edit ? '' : html`<nav class="jump" aria-label="Partes desta página"><a href="#recompensa-form">+ Nova recompensa</a></nav>`}
+<div class="grid-2${edit ? ' is-editing' : ''}">
   <section class="card">
     <h2>Recompensas cadastradas</h2>
-    ${rows.length ? html`<div class="table-wrap"><table class="table">
+    ${rows.length ? html`<div class="table-wrap"><table class="table table-cards">
       <thead><tr><th scope="col">Recompensa</th><th scope="col" class="num">${U(res).title}</th><th scope="col" class="num">Estoque</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-      <tbody>${rows.map((x) => html`<tr><td><strong>${x.name}</strong><br><span class="small muted">${x.description}</span></td>
-        <td class="num">${fmtInt(x.points_cost)}</td><td class="num">${x.stock == null ? '∞' : fmtInt(x.stock)}</td>
-        <td>${x.active ? html`<span class="badge badge-ok">Ativa</span>` : html`<span class="badge badge-muted">Inativa</span>`}</td>
-        <td><a class="btn btn-ghost btn-sm" href="/app/recompensas?editar=${x.id}">Editar</a></td></tr>`)}</tbody></table></div>`
-      : emptyState('Nenhuma recompensa', 'Crie a primeira recompensa ao lado.')}
+      <tbody>${rows.map((x) => html`<tr><td class="tc-title"><strong>${x.name}</strong><br><span class="small muted">${x.description}</span></td>
+        <td class="num" data-label="${U(res).title}">${fmtInt(x.points_cost)}</td><td class="num" data-label="Estoque">${x.stock == null ? '∞' : fmtInt(x.stock)}</td>
+        <td class="tc-end">${x.active ? html`<span class="badge badge-ok">Ativa</span>` : html`<span class="badge badge-muted">Inativa</span>`}</td>
+        <td class="tc-act"><a class="btn btn-ghost btn-sm" href="/app/recompensas?editar=${x.id}">Editar</a></td></tr>`)}</tbody></table></div>`
+      : emptyState('Nenhuma recompensa', 'Crie a primeira recompensa no formulário desta página.')}
   </section>
-  <section class="card">
+  <section class="card" id="recompensa-form">
     <h2>${edit ? 'Editar recompensa' : 'Nova recompensa'}</h2>
     <form method="post" action="/app/recompensas${edit ? `/${edit.id}` : ''}" class="form">${csrfField(res)}
       <label>Nome<input name="name" required maxlength="60" value="${r.name || ''}" placeholder="Ex.: Café especial"></label>
       <label>Descrição<input name="description" maxlength="300" value="${r.description || ''}"></label>
-      <div class="grid-2 tight"><label>Custo em ${U(res).many}<input name="points_cost" type="number" min="1" required value="${r.points_cost || ''}"></label>
-      <label>Estoque (vazio = ilimitado)<input name="stock" type="number" min="0" value="${r.stock ?? ''}"></label></div>
+      <div class="grid-2 tight"><label>Custo em ${U(res).many}<input name="points_cost" type="number" inputmode="numeric" min="1" required value="${r.points_cost || ''}"></label>
+      <label>Estoque (vazio = ilimitado)<input name="stock" type="number" inputmode="numeric" min="0" value="${r.stock ?? ''}"></label></div>
       <label class="check"><input type="checkbox" name="active" value="1" ${r.active ? raw('checked') : ''}> <span>Disponível para resgate</span></label>
       <div class="actions-row"><button class="btn btn-primary" type="submit">${edit ? 'Salvar' : 'Criar recompensa'}</button>
         ${edit ? html`<a class="btn btn-ghost" href="/app/recompensas">Cancelar</a>` : ''}</div>
@@ -512,10 +514,10 @@ function team(req, res, { users }) {
 function auditLog(req, res, { rows }) {
   return appPage(req, res, 'Auditoria', html`<section class="card">
   <p class="small muted">Últimos 300 eventos da sua empresa. Datas no horário de Brasília.</p>
-  <div class="table-wrap"><table class="table compact">
+  <div class="table-wrap"><table class="table compact table-cards">
     <thead><tr><th scope="col">Data</th><th scope="col">Usuário</th><th scope="col">Ação</th><th scope="col">Alvo</th><th scope="col">Detalhes</th><th scope="col">IP</th></tr></thead>
-    <tbody>${rows.map((a) => html`<tr><td class="small">${fmtDate(a.created_at)}</td><td class="small">${a.user_name || '—'}</td><td><code>${a.action}</code></td>
-      <td class="small">${a.entity ? `${a.entity} #${a.entity_id}` : ''}</td><td class="small mono">${a.details || ''}</td><td class="small">${a.ip || ''}</td></tr>`)}</tbody>
+    <tbody>${rows.map((a) => html`<tr><td class="small" data-label="Data">${fmtDate(a.created_at)}</td><td class="small" data-label="Usuário">${a.user_name || '—'}</td><td class="tc-title"><code>${a.action}</code></td>
+      <td class="small" data-label="Alvo">${a.entity ? `${a.entity} #${a.entity_id}` : ''}</td><td class="small mono" data-label="Detalhes">${a.details || ''}</td><td class="small" data-label="IP">${a.ip || ''}</td></tr>`)}</tbody>
   </table></div></section>`, { active: '/app/auditoria' });
 }
 
@@ -575,9 +577,9 @@ function billingPage(req, res, { status, history, configured, cycle }) {
 ${configured ? '' : html`<p class="card notice small"><strong>Pagamento ainda não configurado.</strong> O responsável técnico precisa definir <code>INFINITEPAY_HANDLE</code> (a InfiniteTag da conta InfinitePay) no servidor. Até lá os botões ficam desativados.</p>`}
 ${pricingTable({ cycle, cta, current: status.state === 'active' && status.plan ? status.plan.id : '' })}
 ${history.length ? html`<section class="card"><h2>Pagamentos</h2>
-  <div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Data</th><th scope="col">Plano</th><th scope="col">Valor</th><th scope="col">Forma</th></tr></thead>
-  <tbody>${history.map((o) => html`<tr><td>${fmtDate(o.paid_at)}</td><td>${billing.PLANS[o.plan] ? billing.PLANS[o.plan].name : o.plan} · ${o.cycle}</td>
-    <td>${money(o.amount_cents)}</td><td>${o.capture_method === 'pix' ? 'Pix' : o.capture_method === 'credit_card' ? 'Cartão de crédito' : '—'}</td></tr>`)}</tbody></table></div>
+  <div class="table-wrap"><table class="table compact table-cards"><thead><tr><th scope="col">Data</th><th scope="col">Plano</th><th scope="col">Valor</th><th scope="col">Forma</th></tr></thead>
+  <tbody>${history.map((o) => html`<tr><td data-label="Data">${fmtDate(o.paid_at)}</td><td class="tc-title">${billing.PLANS[o.plan] ? billing.PLANS[o.plan].name : o.plan} · ${o.cycle}</td>
+    <td class="tc-end">${money(o.amount_cents)}</td><td data-label="Forma">${o.capture_method === 'pix' ? 'Pix' : o.capture_method === 'credit_card' ? 'Cartão de crédito' : '—'}</td></tr>`)}</tbody></table></div>
 </section>` : ''}`, { active: '/app/assinatura' });
 }
 

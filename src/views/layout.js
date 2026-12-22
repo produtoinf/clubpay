@@ -149,6 +149,20 @@ function planChip(st) {
   return html`<span class="plan-chip is-off">Vencido</span>`;
 }
 
+/**
+ * Barra fixa embaixo no celular: o que o dono mais usa ao alcance do polegar. "Menu" abre todas as opções.
+ * O Caixa fica em destaque; sem permissão para uma tela, o atalho dela não aparece.
+ */
+const TABS = [['/app', 'Início'], ['/app/clientes', 'Clientes'], ['/app/caixa', 'Caixa'], ['/app/recompensas', 'Prêmios']];
+function tabBar(items, active) {
+  const tabs = TABS.map(([href, label]) => ({ label, item: items.find((n) => n.href === href) })).filter((t) => t.item);
+  const inTabs = tabs.some((t) => t.item.href === active);
+  return html`<nav class="tabbar" aria-label="Atalhos">
+    ${tabs.map(({ label, item }) => html`<a href="${item.href}" class="${item.href === '/app/caixa' ? 'is-main' : ''}" ${active === item.href ? raw('aria-current="page"') : ''}><i>${icon(item.icon)}</i><span>${label}</span></a>`)}
+    <button type="button" class="${inTabs ? '' : 'is-here'}" aria-controls="sidebar" aria-expanded="false" data-menu-toggle><i>${icon('M4 7h16M4 12h16M4 17h16')}</i><span>Menu</span></button>
+  </nav>`;
+}
+
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '', adm = false } = {}) {
   const user = adm ? req.staff : req.user;
@@ -160,16 +174,18 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
     if (last && last[0] === n.group) last[1].push(n); else groups.push([n.group, [n]]);
   }
   return html`${head(title, { bodyClass: 'app' })}
-<div class="app-shell">
+<div class="app-shell${adm ? '' : ' has-tabs'}">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
-    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a></div>
+    <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a>
+      <button class="menu-close" type="button" data-menu-close aria-label="Fechar menu">${icon('M6 6l12 12M18 6L6 18')}</button></div>
     ${adm ? html`<div class="tenant"><span class="tenant-mark" aria-hidden="true">C</span>
       <span class="tenant-info"><strong>Equipe ClubPay</strong><span class="tenant-label">Administração</span></span><span class="plan-chip">Adm</span></div>`
     : html`<div class="tenant"><span class="tenant-mark${res.locals.logoUrl ? ' has-img' : ''}" aria-hidden="true">${res.locals.logoUrl ? html`<img src="${res.locals.logoUrl}" alt="">` : user.company.name.slice(0, 1).toUpperCase()}</span>
       <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>`}
     <nav>${groups.map(([g, list]) => html`<div class="nav-group"><p class="nav-group-title">${g}</p><ul>
       ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
-    </ul></div>`)}</nav>
+    </ul></div>`)}
+      ${adm ? '' : html`<a class="menu-public" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Abrir a página do cliente</span></a>`}</nav>
     <div class="sidebar-foot">
       <div class="me"><span class="avatar" aria-hidden="true">${user.name.slice(0, 1).toUpperCase()}</span>
         <span><strong>${user.name}</strong><small>${user.email}</small></span></div>
@@ -177,6 +193,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
         <button class="btn btn-ghost btn-sm btn-block" type="submit">${viewing ? 'Encerrar visualização' : 'Sair'}</button></form>
     </div>
   </aside>
+  <div class="menu-backdrop" data-menu-close aria-hidden="true"></div>
   <div class="main">
     <header class="topbar">
       <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
@@ -193,6 +210,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
       ${body}
     </main>
   </div>
+  ${adm ? '' : tabBar(items, active)}
 </div>
 </body></html>`;
 }
