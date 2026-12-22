@@ -242,31 +242,83 @@
     });
   });
 
-  // ---------- Prévia ao vivo do cartão ----------
+  // ---------- Programa: prévia ao vivo, combinações de cores, exemplo de ganho e aviso de alterações ----------
   var pform = document.querySelector('[data-preview-form]');
-  var pcard = document.querySelector('[data-preview-card] .pass');
+  var pbox = document.querySelector('[data-preview-card]');
+  var pcard = pbox && pbox.querySelector('.pass');
   if (pform && pcard) {
-    pform.addEventListener('input', function (e) {
-      var k = e.target.getAttribute('data-preview');
-      if (k === 'bg') pcard.style.setProperty('--pass-bg', e.target.value);
-      if (k === 'fg') pcard.style.setProperty('--pass-fg', e.target.value);
-      if (k === 'label') pcard.style.setProperty('--pass-label', e.target.value);
-      if (k === 'name') { var n = pcard.querySelector('.pass-logo span:last-child'); if (n) n.textContent = e.target.value; }
-    });
-  }
-
-  // ---------- Tipo de programa: mostra só o campo da unidade escolhida ----------
-  var modePick = document.querySelector('[data-mode-pick]');
-  if (modePick) {
-    var syncMode = function () {
-      var checked = modePick.querySelector('input:checked');
-      var mode = checked ? checked.value : 'points';
-      document.querySelectorAll('[data-mode-only]').forEach(function (el) {
-        el.hidden = el.getAttribute('data-mode-only') !== mode;
-      });
+    var f = pform.elements;
+    var num = function (el) { return Number(String(el.value).replace(/\./g, function (m, i, t) { return t.indexOf(',') >= 0 ? '' : m; }).replace(',', '.')) || 0; };
+    var br = function (n, d) { return n.toLocaleString('pt-BR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+    var lum = function (hex) {
+      return [1, 3, 5].reduce(function (sum, i, k) {
+        var c = parseInt(hex.substr(i, 2), 16) / 255;
+        return sum + (c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)) * [.2126, .7152, .0722][k];
+      }, 0);
     };
-    modePick.addEventListener('change', syncMode);
-    syncMode();
+    var contrast = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    var savedMode = f.loyalty_mode.value, strip = pcard.querySelector('.pass-strip');
+    var savedPreview = { strip: strip.innerHTML, cls: strip.className, pts: pcard.querySelector('.pass-points').innerHTML, next: pcard.querySelector('.pass-value.small').textContent };
+    var snapshot = function () { return Array.from(new FormData(pform)).map(function (kv) { return kv.join('='); }).join('&'); };
+
+    var paintColors = function () {
+      var bg = f.bg_color.value, fg = f.fg_color.value, lb = f.label_color.value;
+      pcard.style.setProperty('--pass-bg', bg); pcard.style.setProperty('--pass-fg', fg); pcard.style.setProperty('--pass-label', lb);
+      [f.bg_color, f.fg_color, f.label_color].forEach(function (i) { i.parentNode.querySelector('[data-hex]').textContent = i.value.toUpperCase(); });
+      $$('[data-palette]', pform).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-palette') === [bg, fg, lb].join(','))); });
+      pform.querySelector('[data-contrast]').hidden = contrast(bg, fg) >= 3 && contrast(bg, lb) >= 3;
+    };
+    var paintMode = function () {
+      var mode = f.loyalty_mode.value, st = mode === 'stamps', many = st ? 'selos' : 'pontos';
+      $$('[data-mode-only]', pform).forEach(function (el) { el.hidden = el.getAttribute('data-mode-only') !== mode; });
+      $$('[data-unit]', pform).forEach(function (el) { el.textContent = many; });
+      pform.querySelector('[data-mode-note]').hidden = mode === savedMode;
+      var pts = pcard.querySelector('.pass-points'), next = pcard.querySelector('.pass-value.small');
+      if (mode === savedMode) { strip.className = savedPreview.cls; strip.innerHTML = savedPreview.strip; pts.innerHTML = savedPreview.pts; next.textContent = savedPreview.next; }
+      else {
+        strip.className = 'pass-strip' + (st ? ' pass-stamps' : ''); strip.innerHTML = '';
+        for (var i = 0; st && i < 10; i++) { var dot = document.createElement('i'); if (i < 4) dot.className = 'on'; strip.appendChild(dot); }
+        pts.querySelector('.pass-label').textContent = many.toUpperCase(); pts.querySelector('strong').textContent = st ? '4' : '120';
+        next.textContent = 'Sua recompensa · faltam ' + (st ? 6 : 30);
+      }
+    };
+    var paintExample = function () {
+      var st = f.loyalty_mode.value === 'stamps', out = pform.querySelector('[data-example]');
+      var buy = Math.max(50, num(f.min_purchase)), max = num(f.max_points_per_purchase);
+      // mesma conta do servidor (loyalty.earnPoints)
+      var got = st ? num(f.stamps_per_purchase) : Math.floor(buy * (Math.round(num(f.points_per_real) * 100) / 100) + 1e-9);
+      var one = st ? 'selo' : 'ponto';
+      out.hidden = false; out.textContent = '';
+      var b = document.createElement('b'); b.textContent = got === 1 ? '1 ' + one : br(got) + ' ' + one + 's';
+      out.append('Exemplo: em uma compra de R$ ' + br(buy, 2) + ', o cliente ganha ', b, '.');
+      if (got < 1) out.textContent = 'Com estes valores, uma compra de R$ ' + br(buy, 2) + ' não gera ' + one + 's.';
+      else if (max && got > max) out.textContent = 'Atenção: uma compra de R$ ' + br(buy, 2) + ' daria ' + br(got) + ' ' + one + 's e passaria do máximo por compra (' + br(max) + ').';
+    };
+    var countIn = pform.querySelector('[data-count]'), countOut = pform.querySelector('[data-count-out]');
+    var bar = pform.querySelector('[data-save-bar]'), barText = bar.querySelector('[data-save-text]'), barReset = bar.querySelector('[data-save-reset]'), barIdle = barText.textContent;
+    var initial = '', dirty = false;
+    var paint = function () {
+      paintColors(); paintMode(); paintExample();
+      var title = pcard.querySelector('.pass-logo span:last-child'); if (title) title.textContent = f.name.value || 'Nome do programa';
+      countOut.textContent = br(countIn.value.length) + ' de 2.000 caracteres';
+      dirty = initial !== '' && snapshot() !== initial;
+      bar.classList.toggle('is-dirty', dirty); barReset.hidden = !dirty;
+      barText.textContent = dirty ? 'Você tem alterações não salvas.' : barIdle;
+    };
+    // "name" também é propriedade do formulário, mas em elements vale o campo
+    pform.addEventListener('input', paint); pform.addEventListener('change', paint);
+    pform.addEventListener('reset', function () { setTimeout(paint, 0); });
+    pform.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-palette]');
+      if (!b) return;
+      var c = b.getAttribute('data-palette').split(',');
+      f.bg_color.value = c[0]; f.fg_color.value = c[1]; f.label_color.value = c[2]; paint();
+    });
+    paint(); initial = snapshot();
+    var leaving = false;
+    pform.addEventListener('submit', function () { leaving = true; });
+    window.addEventListener('beforeunload', function (e) { if (dirty && !leaving) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('pageshow', function () { leaving = false; });
   }
 
   // ---------- Upload do logotipo (PNG em base64) ----------

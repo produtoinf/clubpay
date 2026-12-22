@@ -185,7 +185,7 @@ router.get('/programa', perm('program.edit'), (req, res) => {
   const program = loyalty.getProgram(cid(req));
   send(res, views.program(req, res, {
     program, logoUrl: program.logo_png ? `/marca/${req.user.company.slug}/logo.png?v=${encodeURIComponent(program.updated_at)}` : null,
-    rewardsCount: loyalty.listRewards(cid(req)).length,
+    nextReward: loyalty.listRewards(cid(req), { onlyActive: true }).sort((a, b) => a.points_cost - b.points_cost)[0] || null,
   }));
 });
 
