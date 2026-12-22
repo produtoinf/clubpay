@@ -35,7 +35,9 @@ test('programa: a prévia usa a recompensa ativa mais barata', async () => {
   loyalty.saveReward(c.companyId, { name: 'Prêmio desligado', points_cost: '2' });
   const o = await loginOwner(`http://127.0.0.1:${server.address().port}`, 'dona@programa.test');
   const h = await (await o.get('/app/programa')).text();
-  assert.match(h, /Prêmio perto · faltam 5/); // 3 de 8 selos na prévia
-  assert.equal((h.match(/<div class="pass-strip pass-stamps"[\s\S]*?<\/div>/)[0].match(/<i /g) || []).length, 8);
+  assert.match(h, /<strong>Prêmio perto<\/strong>/);
+  assert.match(h, /data-card-mode="stamps">Faltam 5 selos</); // 3 de 8 selos na prévia
+  assert.match(h, /data-card-mode="points" hidden>/);
+  assert.equal((h.match(/<div class="pc-stamps"[\s\S]*?<\/div>/)[0].match(/<i /g) || []).length, 8);
   assert.doesNotMatch(h, /Prêmio desligado/);
 });

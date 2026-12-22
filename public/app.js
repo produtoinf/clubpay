@@ -245,7 +245,7 @@
   // ---------- Programa: prévia ao vivo, combinações de cores, exemplo de ganho e aviso de alterações ----------
   var pform = document.querySelector('[data-preview-form]');
   var pbox = document.querySelector('[data-preview-card]');
-  var pcard = pbox && pbox.querySelector('.pass');
+  var pcard = pbox && pbox.querySelector('.pcard');
   if (pform && pcard) {
     var f = pform.elements;
     var num = function (el) { return Number(String(el.value).replace(/\./g, function (m, i, t) { return t.indexOf(',') >= 0 ? '' : m; }).replace(',', '.')) || 0; };
@@ -257,8 +257,7 @@
       }, 0);
     };
     var contrast = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-    var savedMode = f.loyalty_mode.value, strip = pcard.querySelector('.pass-strip');
-    var savedPreview = { strip: strip.innerHTML, cls: strip.className, pts: pcard.querySelector('.pass-points').innerHTML, next: pcard.querySelector('.pass-value.small').textContent };
+    var savedMode = f.loyalty_mode.value;
     var snapshot = function () { return Array.from(new FormData(pform)).map(function (kv) { return kv.join('='); }).join('&'); };
 
     var paintColors = function () {
@@ -273,14 +272,7 @@
       $$('[data-mode-only]', pform).forEach(function (el) { el.hidden = el.getAttribute('data-mode-only') !== mode; });
       $$('[data-unit]', pform).forEach(function (el) { el.textContent = many; });
       pform.querySelector('[data-mode-note]').hidden = mode === savedMode;
-      var pts = pcard.querySelector('.pass-points'), next = pcard.querySelector('.pass-value.small');
-      if (mode === savedMode) { strip.className = savedPreview.cls; strip.innerHTML = savedPreview.strip; pts.innerHTML = savedPreview.pts; next.textContent = savedPreview.next; }
-      else {
-        strip.className = 'pass-strip' + (st ? ' pass-stamps' : ''); strip.innerHTML = '';
-        for (var i = 0; st && i < 10; i++) { var dot = document.createElement('i'); if (i < 4) dot.className = 'on'; strip.appendChild(dot); }
-        pts.querySelector('.pass-label').textContent = many.toUpperCase(); pts.querySelector('strong').textContent = st ? '4' : '120';
-        next.textContent = 'Sua recompensa · faltam ' + (st ? 6 : 30);
-      }
+      $$('[data-card-mode]', pcard).forEach(function (el) { el.hidden = el.getAttribute('data-card-mode') !== mode; });
     };
     var paintExample = function () {
       var st = f.loyalty_mode.value === 'stamps', out = pform.querySelector('[data-example]');
@@ -299,7 +291,7 @@
     var initial = '', dirty = false;
     var paint = function () {
       paintColors(); paintMode(); paintExample();
-      var title = pcard.querySelector('.pass-logo span:last-child'); if (title) title.textContent = f.name.value || 'Nome do programa';
+      var title = pcard.querySelector('[data-card-name]'); if (title) title.textContent = f.name.value || 'Nome do programa';
       countOut.textContent = br(countIn.value.length) + ' de 2.000 caracteres';
       dirty = initial !== '' && snapshot() !== initial;
       bar.classList.toggle('is-dirty', dirty); barReset.hidden = !dirty;
