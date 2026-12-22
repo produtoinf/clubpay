@@ -94,7 +94,7 @@ function ownerList(req, res, { tickets }) {
     ${tickets.length ? html`<ul class="activity ticket-list">${tickets.map((t) => html`<li><a class="act-main" href="/app/suporte/${t.id}">
       <strong>#${t.id} · ${t.subject}</strong><small>Atualizado em ${fmtDate(t.updated_at)} · ${fmtInt(t.messages)} ${t.messages === 1 ? 'mensagem' : 'mensagens'}</small></a>
       ${statusTag(t.status, OWNER_LABELS)}</li>`)}</ul>`
-      : emptyState('Nenhum chamado ainda', 'Quando precisar de ajuda, abra um chamado ao lado.')}
+      : emptyState('Nenhum chamado ainda', 'Quando precisar de ajuda, abra um chamado nesta página.')}
   </section>
 </div>`, { active: '/app/suporte' });
 }
