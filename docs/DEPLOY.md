@@ -53,6 +53,11 @@ Os preços mudam: confira nas páginas de preços de cada serviço antes de assi
 
 Domínio próprio: *Settings → Custom Domains*. Depois, defina `BASE_URL=https://seu-dominio` em *Environment*.
 
+**Plano grátis:** o Render põe o site para dormir após 15 minutos sem visitas. Para evitar isso, o app visita o próprio
+`/healthz` a cada 10 minutos (`src/services/keepawake.js`; desligue com `KEEP_AWAKE=0`). Limites: são 750 horas grátis por mês
+para **todos** os serviços grátis do workspace, e um site sempre ligado usa até 744. Se passar, o Render suspende os
+serviços grátis até o mês seguinte. O Render também pode reiniciar serviços grátis a qualquer momento. O plano pago não dorme.
+
 ## Opção B — Fly.io (São Paulo)
 
 Instale o `flyctl` (fly.io/docs/flyctl/install) e, na pasta do projeto:
