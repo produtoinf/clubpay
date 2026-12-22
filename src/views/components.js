@@ -38,6 +38,38 @@ function passCard({ programName, companyName, memberName, points, unit, stampsGo
 </div>`;
 }
 
+/**
+ * Cartão da prévia em Programa. Traz as duas versões (pontos e selos); public/app.js mostra a do tipo escolhido.
+ * modes: { points: { have, goal }, stamps: { have, goal } }
+ */
+function programCard({ programName, companyName, logoUrl, mode, modes, rewardName, bg, fg, label }) {
+  const only = (m) => raw(`data-card-mode="${m}"${m === mode ? '' : ' hidden'}`);
+  const { points, stamps } = modes;
+  const left = (n, one, many) => `${n === 1 ? 'Falta' : 'Faltam'} ${fmtInt(n)} ${n === 1 ? one : many}`;
+  const check = html`<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const gift = html`<svg viewBox="0 0 24 24"><path d="M5 11h14v9H5zM4 7h16v4H4zM12 7v13M12 7C9 7 7.5 6 7.5 4.700 7.500 3 10 2.700 12 7zM12 7c3 0 4.500-1 4.500-2.300C16.500 3 14 2.700 12 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+  const cols = stamps.goal <= 10 ? 5 : 7;
+  return html`<div class="pcard" style="--pass-bg:${bg};--pass-fg:${fg};--pass-label:${label}">
+  <div class="pc-head">
+    <span class="pc-logo">${logoUrl ? html`<img src="${logoUrl}" alt="">` : html`<b aria-hidden="true">${(companyName || 'C').slice(0, 1).toUpperCase()}</b>`}</span>
+    <span class="pc-title"><strong data-card-name>${programName}</strong><small>Cartão fidelidade</small></span>
+  </div>
+  <div class="pc-main" ${only('stamps')}>
+    <div class="pc-count"><span class="pc-label">Selos</span><span class="pc-num"><strong>${fmtInt(stamps.have)}</strong> de ${fmtInt(stamps.goal)}</span></div>
+    <div class="pc-stamps" style="--cols:${cols}" aria-hidden="true">${Array.from({ length: stamps.goal }, (_, i) => html`<i class="${i < stamps.have ? 'on' : i === stamps.goal - 1 ? 'gift' : ''}">${i < stamps.have ? check : i === stamps.goal - 1 ? gift : i + 1}</i>`)}</div>
+  </div>
+  <div class="pc-main" ${only('points')}>
+    <div class="pc-count"><span class="pc-label">Saldo</span><span class="pc-num"><strong class="is-big">${fmtInt(points.have)}</strong> pontos</span></div>
+    <div class="pc-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round((points.have / points.goal) * 100))}%"></span></div>
+  </div>
+  <div class="pc-reward">${gift}<span><span class="pc-label">Próxima recompensa</span><strong>${rewardName || 'Sua recompensa'}</strong>
+    <em ${only('stamps')}>${left(stamps.goal - stamps.have, 'selo', 'selos')}</em><em ${only('points')}>${left(points.goal - points.have, 'ponto', 'pontos')}</em></span></div>
+  <div class="pc-foot"><div><span class="pc-label">Cliente</span><strong>Nome do cliente</strong>
+      <span class="pc-label pc-gap">Código</span><code>K7M2 9QXD 4HTP</code></div>
+    <div class="pc-qr">${raw(qrSvgSync('CP:EXEMPLO'))}</div></div>
+</div>`;
+}
+
 /** Mockup de iPhone (ilustrativo, sem logotipos) mostrando uma pilha de passes estilo Wallet. */
 function iphoneMockup(inner, { label = 'Ilustração de um iPhone exibindo um cartão de fidelidade ClubPay na carteira digital' } = {}) {
   return html`<figure class="iphone" role="img" aria-label="${label}">
@@ -167,4 +199,4 @@ function appMockup({ logoSrc = '/static/logo-mark.svg', name = 'Charles', progra
 </figure>`;
 }
 
-module.exports = { appMockup, walletStampPass, qrSvgSync, csrfField, idemField, passCard, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };
+module.exports = { appMockup, walletStampPass, qrSvgSync, csrfField, idemField, passCard, programCard, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };

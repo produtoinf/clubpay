@@ -1,7 +1,7 @@
 'use strict';
 const { html, raw, fmtInt, fmtMoney, fmtDate } = require('./html');
 const { appPage } = require('./layout');
-const { csrfField, idemField, passCard, emptyState, statusBadge, TX_LABELS } = require('./components');
+const { csrfField, idemField, programCard, emptyState, statusBadge, TX_LABELS } = require('./components');
 const sec = require('../security');
 
 const can = (req, p) => req.user.permissions.has(p);
@@ -349,9 +349,13 @@ function program(req, res, { program: p, logoUrl, nextReward }) {
   const stamps = p.loyalty_mode === 'stamps';
   const unit = html`<span data-unit>${u.many}</span>`;
   const cost = nextReward ? nextReward.points_cost : 0;
-  const goal = stamps && cost > 0 && cost <= 20 ? cost : 10;
-  const have = stamps ? Math.max(1, Math.floor(goal * 0.4)) : (cost ? Math.floor(cost * 0.75) : 120);
-  const missing = (cost || (stamps ? goal : 150)) - have;
+  // A recompensa só vale na unidade atual; na outra, a prévia usa números de exemplo.
+  const goalStamps = stamps && cost > 0 && cost <= 20 ? cost : 10;
+  const goalPoints = !stamps && cost > 0 ? cost : 150;
+  const modes = {
+    stamps: { goal: goalStamps, have: Math.floor(goalStamps * 0.4) },
+    points: { goal: goalPoints, have: Math.floor(goalPoints * 0.8) },
+  };
   const color = (name, label, key) => html`<label class="color-field"><span>${label}</span>
           <span class="color-box"><input type="color" name="${name}" value="${v(name)}" data-preview="${key}"><code data-hex>${String(v(name)).toUpperCase()}</code></span></label>`;
   return appPage(req, res, 'Programa de fidelidade', html`
@@ -428,7 +432,7 @@ function program(req, res, { program: p, logoUrl, nextReward }) {
   <aside class="program-side" id="previa" aria-labelledby="previa-title">
     <div class="preview-panel">
       <div class="preview-head"><h2 id="previa-title">Prévia do cartão</h2><span class="near-status is-on">Ao vivo</span></div>
-      <div data-preview-card data-goal="${goal}">${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: have, unit: u, stampsGoal: stamps ? goal : 0, nextValue: `${nextReward ? nextReward.name : 'Sua recompensa'} · faltam ${fmtInt(missing)}`, bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
+      <div data-preview-card>${programCard({ programName: p.name, companyName: req.user.company.name, logoUrl, mode: stamps ? 'stamps' : 'points', modes, rewardName: nextReward && nextReward.name, bg: p.bg_color, fg: p.fg_color, label: p.label_color })}</div>
       <p class="small muted">Exemplo com dados fictícios. A Apple Wallet e a Google Wallet aplicam o próprio layout.</p>
       ${nextReward ? '' : html`<p class="ps-note small">Você ainda não tem recompensas ativas. <a href="/app/recompensas">Criar a primeira</a></p>`}
     </div>
