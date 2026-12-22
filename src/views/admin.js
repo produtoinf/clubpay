@@ -327,53 +327,89 @@ function nearStore(res, p) {
 </section>`;
 }
 
-function program(req, res, { program: p, logoUrl, rewardsCount }) {
+/** Combinações prontas: fundo, texto e rótulos, todas com contraste confortável para leitura. */
+const PALETTES = [
+  ['Café', '#5c2d0e', '#ffffff', '#fddbc4'], ['Preto', '#17171a', '#ffffff', '#f5b27a'], ['Grafite', '#374151', '#ffffff', '#d1d5db'],
+  ['Azul', '#1e3a8a', '#ffffff', '#bfdbfe'], ['Verde', '#14532d', '#ffffff', '#bbf7d0'], ['Vinho', '#7f1d1d', '#ffffff', '#fecaca'],
+  ['Roxo', '#4c1d95', '#ffffff', '#ddd6fe'], ['Rosa', '#9d174d', '#ffffff', '#fbcfe8'], ['Creme', '#f5ebe0', '#3b1d0a', '#8a4b1f'],
+];
+const PROG_ICONS = {
+  look: 'M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.7-1.2-2.8 0-.8.6-1.4 1.5-1.4H17a4 4 0 004-4c0-4.4-4-8-9-8zM7.5 11.5h0M10 7.5h0M14.5 7.5h0',
+  earn: 'M4 17l6-6 4 4 6-7M14 8h6v6',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  text: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3',
+  photo: 'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 100-8 4 4 0 000 8z',
+};
+const progHead = (iconD, title, text, id = '') => html`<div class="ps-head"><span class="near-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${iconD}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div><h2${id ? raw(` id="${id}"`) : ''}>${title}</h2><p class="small muted">${text}</p></div></div>`;
+
+function program(req, res, { program: p, logoUrl, nextReward }) {
   const v = (n) => (p[n] ?? '');
+  const u = U(res);
+  const stamps = p.loyalty_mode === 'stamps';
+  const unit = html`<span data-unit>${u.many}</span>`;
+  const cost = nextReward ? nextReward.points_cost : 0;
+  const goal = stamps && cost > 0 && cost <= 20 ? cost : 10;
+  const have = stamps ? Math.max(1, Math.floor(goal * 0.4)) : (cost ? Math.floor(cost * 0.75) : 120);
+  const missing = (cost || (stamps ? goal : 150)) - have;
+  const color = (name, label, key) => html`<label class="color-field"><span>${label}</span>
+          <span class="color-box"><input type="color" name="${name}" value="${v(name)}" data-preview="${key}"><code data-hex>${String(v(name)).toUpperCase()}</code></span></label>`;
   return appPage(req, res, 'Programa de fidelidade', html`
-<nav class="jump" aria-label="Partes desta página"><a href="#regras">Cartão e regras</a><a href="#previa">Prévia</a><a href="#foto">Foto</a><a href="#perto-da-loja">Aviso perto da loja</a></nav>
-<div class="grid-2 program-grid">
-  <section class="card" id="regras">
-    <form method="post" action="/app/programa" class="form" data-preview-form>${csrfField(res)}
-      <h2>Identidade</h2>
-      <label>Nome do programa<input name="name" required maxlength="60" value="${v('name')}" data-preview="name"></label>
-      <div class="grid-3 color-row">
-        <label>Fundo<input type="color" name="bg_color" value="${v('bg_color')}" data-preview="bg"></label>
-        <label>Texto<input type="color" name="fg_color" value="${v('fg_color')}" data-preview="fg"></label>
-        <label>Rótulos<input type="color" name="label_color" value="${v('label_color')}" data-preview="label"></label>
+<nav class="jump" aria-label="Partes desta página"><a href="#visual">Visual</a><a href="#pontuacao">Pontuação</a><a href="#limites">Limites</a><a href="#regras">Regras</a><a href="#foto">Foto</a><a href="#perto-da-loja">Aviso perto da loja</a></nav>
+<div class="program-grid">
+  <div class="program-main">
+    <form method="post" action="/app/programa" class="form program-form" data-preview-form>${csrfField(res)}
+      <section class="card ps" id="visual">
+        ${progHead(PROG_ICONS.look, 'Visual do cartão', 'O nome e as cores que o cliente vê na carteira do celular.')}
+        <label>Nome do programa<input name="name" required maxlength="60" value="${v('name')}" data-preview="name"></label>
+        <div class="ps-field"><p class="ps-label" id="paletas">Combinações prontas</p>
+          <div class="palettes" role="group" aria-labelledby="paletas">${PALETTES.map(([n, bg, fg, lb]) => html`<button type="button" class="palette" data-palette="${bg},${fg},${lb}" aria-pressed="false" style="--a:${bg};--b:${fg};--c:${lb}"><i aria-hidden="true"></i><span>${n}</span></button>`)}</div></div>
+        <div class="color-row">${color('bg_color', 'Fundo', 'bg')}${color('fg_color', 'Texto', 'fg')}${color('label_color', 'Rótulos', 'label')}</div>
+        <p class="ps-warn small" data-contrast role="status" hidden>As cores estão muito parecidas e o cartão pode ficar difícil de ler. Escolha um texto mais claro ou mais escuro que o fundo.</p>
+      </section>
+
+      <section class="card ps" id="pontuacao">
+        ${progHead(PROG_ICONS.earn, 'Como o cliente ganha', 'Escolha entre pontos pelo valor gasto ou selos por visita.')}
+        <fieldset class="mode-pick" data-mode-pick>
+          <legend class="sr-only">Como o cliente acumula</legend>
+          <label class="mode-opt"><input type="radio" name="loyalty_mode" value="points" ${stamps ? '' : raw('checked')}>
+            <span><b>Pontos</b><small>Quem gasta mais ganha mais. Bom para valores variados.</small></span></label>
+          <label class="mode-opt"><input type="radio" name="loyalty_mode" value="stamps" ${stamps ? raw('checked') : ''}>
+            <span><b>Selos</b><small>Cada compra vale selos, como na cartela de papel.</small></span></label>
+        </fieldset>
+        <p class="ps-note small" data-mode-note hidden>Só dá para trocar entre pontos e selos quando nenhum cartão tem saldo. O custo das suas recompensas passa a contar na nova unidade.</p>
+        <div class="ps-grid is-3">
+          <label data-mode-only="points">Pontos a cada R$ 1,00<input name="points_per_real" inputmode="decimal" value="${String(v('points_per_real')).replace('.', ',')}" data-calc></label>
+          <label data-mode-only="stamps">Selos por compra<input name="stamps_per_purchase" type="number" inputmode="numeric" min="1" max="10" value="${v('stamps_per_purchase') || 1}" data-calc></label>
+          <label>Compra mínima<span class="affix"><i>R$</i><input name="min_purchase" inputmode="decimal" value="${p.min_purchase_cents ? (p.min_purchase_cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="0,00" data-calc></span><small>Vazio = qualquer valor.</small></label>
+          <label>Bônus de boas-vindas<span class="affix is-end"><input name="welcome_points" type="number" inputmode="numeric" min="0" value="${v('welcome_points')}"><i>${unit}</i></span><small>O cliente ganha ao se cadastrar.</small></label>
+        </div>
+        <p class="ps-example" data-example hidden></p>
+      </section>
+
+      <section class="card ps" id="limites">
+        ${progHead(PROG_ICONS.shield, 'Limites de segurança', 'Evitam erro de digitação no caixa e uso indevido do cartão.')}
+        <div class="ps-grid">
+          <label>Máximo por compra<span class="affix is-end"><input name="max_points_per_purchase" type="number" inputmode="numeric" min="1" required value="${v('max_points_per_purchase')}" data-calc><i>${unit}</i></span></label>
+          <label>Máximo por cartão em 24 horas<span class="affix is-end"><input name="max_purchases_per_day" type="number" inputmode="numeric" min="1" required value="${v('max_purchases_per_day')}"><i>compras</i></span></label>
+        </div>
+      </section>
+
+      <section class="card ps" id="regras">
+        ${progHead(PROG_ICONS.text, 'Regras para o cliente', 'Validade, condições e o que mais ele precisa saber.')}
+        <label><span class="sr-only">Regras exibidas ao cliente</span><textarea name="terms" rows="4" maxlength="2000" data-count>${v('terms')}</textarea></label>
+        <p class="small muted ps-count" data-count-out></p>
+      </section>
+
+      <div class="save-bar" data-save-bar>
+        <p class="small"><span data-save-text>As alterações também atualizam os cartões já emitidos.</span></p>
+        <button class="btn btn-ghost" type="reset" data-save-reset hidden>Descartar</button>
+        <button class="btn btn-primary" type="submit">Salvar programa</button>
       </div>
-      <h2>Tipo de programa</h2>
-      <fieldset class="mode-pick" data-mode-pick>
-        <legend class="sr-only">Como o cliente acumula</legend>
-        <label class="mode-opt"><input type="radio" name="loyalty_mode" value="points" ${p.loyalty_mode !== 'stamps' ? raw('checked') : ''}>
-          <span><b>Pontos</b><small>Proporcional ao valor da compra. Ex.: R$ 1,00 = 1 ponto.</small></span></label>
-        <label class="mode-opt"><input type="radio" name="loyalty_mode" value="stamps" ${p.loyalty_mode === 'stamps' ? raw('checked') : ''}>
-          <span><b>Selos</b><small>Cartela clássica: cada compra vale um selo. Ex.: 10 selos = 1 café grátis.</small></span></label>
-      </fieldset>
-      <p class="small muted">A troca entre pontos e selos só é permitida quando nenhum cartão tem saldo, porque não há conversão entre eles.
-        O custo das recompensas passa a ser contado na nova unidade.</p>
-      <h2>Regras de pontuação</h2>
-      <div class="grid-2 tight">
-        <label data-mode-only="points">Pontos por R$ 1,00<input name="points_per_real" inputmode="decimal" value="${String(v('points_per_real')).replace('.', ',')}"></label>
-        <label data-mode-only="stamps">Selos por compra<input name="stamps_per_purchase" type="number" inputmode="numeric" min="1" max="10" value="${v('stamps_per_purchase') || 1}"></label>
-        <label>Compra mínima (R$)<input name="min_purchase" inputmode="decimal" value="${p.min_purchase_cents ? (p.min_purchase_cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="0,00"></label>
-        <label>Bônus de boas-vindas (${U(res).many})<input name="welcome_points" type="number" inputmode="numeric" min="0" value="${v('welcome_points')}"></label>
-        <label>Máx. ${U(res).many} por compra<input name="max_points_per_purchase" type="number" inputmode="numeric" min="1" required value="${v('max_points_per_purchase')}"></label>
-        <label>Máx. compras por cartão em 24 h<input name="max_purchases_per_day" type="number" inputmode="numeric" min="1" required value="${v('max_purchases_per_day')}"></label>
-      </div>
-      <label>Regras exibidas ao cliente<textarea name="terms" rows="4" maxlength="2000">${v('terms')}</textarea></label>
-      <button class="btn btn-primary" type="submit">Salvar programa</button>
-      <p class="small muted">Alterações são enviadas aos cartões já emitidos nas carteiras digitais.</p>
     </form>
-  </section>
-  <aside>
-    <section class="card sticky" id="previa">
-      <h2>Prévia do cartão</h2>
-      <div data-preview-card>${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: p.loyalty_mode === 'stamps' ? 4 : 120, unit: U(res), stampsGoal: p.loyalty_mode === 'stamps' ? 10 : 0, nextValue: rewardsCount ? `Sua recompensa · faltam ${p.loyalty_mode === 'stamps' ? 6 : 30}` : '—', bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
-      <p class="small muted">Prévia aproximada. Cada carteira aplica o próprio layout.</p>
-    </section>
-    <section class="card photo" id="foto" aria-labelledby="photo-title">
-      <h2 id="photo-title">Foto do comércio</h2>
-      <p class="small muted">Use a logo ou uma foto da fachada. Ela aparece no cartão do cliente, na página de cadastro e no menu do painel.</p>
+
+    <section class="card photo ps" id="foto" aria-labelledby="photo-title">
+      ${progHead(PROG_ICONS.photo, 'Foto do comércio', 'Sua logo ou fachada. Aparece no cartão, na página de cadastro e no menu do painel.', 'photo-title')}
       <form method="post" action="/app/programa/logo" class="photo-form" data-logo-form>${csrfField(res)}
         <input type="hidden" name="logo_base64" data-logo-data>
         <div class="photo-row">
@@ -387,6 +423,15 @@ function program(req, res, { program: p, logoUrl, rewardsCount }) {
       </form>
     </section>
     ${nearStore(res, p)}
+  </div>
+
+  <aside class="program-side" id="previa" aria-labelledby="previa-title">
+    <div class="preview-panel">
+      <div class="preview-head"><h2 id="previa-title">Prévia do cartão</h2><span class="near-status is-on">Ao vivo</span></div>
+      <div data-preview-card data-goal="${goal}">${passCard({ programName: p.name, companyName: req.user.company.name, memberName: 'Nome do cliente', points: have, unit: u, stampsGoal: stamps ? goal : 0, nextValue: `${nextReward ? nextReward.name : 'Sua recompensa'} · faltam ${fmtInt(missing)}`, bg: p.bg_color, fg: p.fg_color, label: p.label_color, logoUrl })}</div>
+      <p class="small muted">Exemplo com dados fictícios. A Apple Wallet e a Google Wallet aplicam o próprio layout.</p>
+      ${nextReward ? '' : html`<p class="ps-note small">Você ainda não tem recompensas ativas. <a href="/app/recompensas">Criar a primeira</a></p>`}
+    </div>
   </aside>
 </div>`, { active: '/app/programa' });
 }
