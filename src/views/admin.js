@@ -471,29 +471,40 @@ ${edit ? '' : html`<nav class="jump" aria-label="Partes desta página"><a href="
 }
 
 // ---------------- Campanhas ----------------
-function campaigns(req, res, { rows, wallets, optedIn }) {
+function campaigns(req, res, { rows, wallets, optedIn, pushCards }) {
+  const name = req.user.company.name, logoUrl = res.locals.logoUrl;
+  const people = (n) => `${fmtInt(n)} ${n === 1 ? 'cliente' : 'clientes'}`;
   return appPage(req, res, 'Campanhas e notificações', html`
 <div class="grid-2">
   <section class="card">
     <h2>Nova campanha</h2>
-    <p class="small muted">Enviada apenas para clientes com cartão ativo que autorizaram comunicações (${fmtInt(optedIn)} hoje).
-      Na Apple Wallet, a mensagem atualiza o campo “Novidades” do passe e o iPhone exibe a notificação se o cliente mantiver as notificações do passe ativadas.
-      Na Google Wallet, a mensagem é enviada pela API (o Google limita a quantidade de notificações por cartão por dia).
-      Atualizações de saldo são notificadas automaticamente.</p>
-    ${!wallets.apple.configured && !wallets.google.configured ? html`<p class="flash flash-warn">Nenhuma carteira configurada: a mensagem ficará visível apenas na página do cartão.</p>` : ''}
-    <form method="post" action="/app/campanhas" class="form">${csrfField(res)}
-      <label>Título<input name="title" required maxlength="60" placeholder="Ex.: Semana em dobro"></label>
-      <label>Mensagem<textarea name="message" required maxlength="240" rows="3" placeholder="Ex.: Até domingo, todas as compras valem em dobro."></textarea></label>
+    <p class="small muted">Escreva a mensagem do seu jeito. Ela vai para quem tem cartão ativo e autorizou receber.</p>
+    <form method="post" action="/app/campanhas" class="form" data-campaign>${csrfField(res)}
+      <label>Título<input name="title" required minlength="3" maxlength="60" placeholder="Ex.: Semana em dobro"></label>
+      <label>Mensagem<textarea name="message" required minlength="5" maxlength="240" rows="3" placeholder="Ex.: Até domingo, todas as compras valem em dobro."></textarea></label>
+      <div class="notif-prev" aria-label="Prévia da notificação">
+        <p class="small muted">Prévia no celular do cliente</p>
+        <div class="notif"><span class="notif-logo">${logoUrl ? html`<img src="${logoUrl}" alt="">` : html`<b aria-hidden="true">${name.slice(0, 1).toUpperCase()}</b>`}</span>
+          <div><strong><span data-notif-title data-empty="Semana em dobro">Semana em dobro</span> · ${name}</strong><p data-notif-body data-empty="Até domingo, todas as compras valem em dobro.">Até domingo, todas as compras valem em dobro.</p></div></div>
+      </div>
       <label>Público<select name="audience"><option value="all">Todos que autorizaram</option><option value="reward_ready">Quem já pode resgatar uma recompensa</option></select></label>
       <button class="btn btn-primary" type="submit" data-confirm="Enviar esta campanha agora?">Enviar campanha</button>
     </form>
   </section>
+  <div class="stack">
+  <section class="card reach">
+    <h2>Quem recebe</h2>
+    <dl><div><dt>Autorizaram receber</dt><dd>${people(optedIn)}</dd></div>
+      <div><dt>Recebem com o seu texto na tela</dt><dd>${people(pushCards)}</dd></div></dl>
+    <p class="small muted">Para receber o seu texto na tela, o cliente abre o cartão dele e toca em <b>Ativar mensagens</b>.${wallets.google.configured ? ' Quem não ativou, mas tem o cartão na Google Wallet, recebe um aviso com texto do Google e lê a sua mensagem ao abrir o cartão.' : ''}${wallets.apple.configured ? ' Na Apple Wallet, a mensagem aparece no cartão e na tela bloqueada.' : ''} A mensagem também fica na página do cartão.</p>
+  </section>
   <section class="card">
     <h2>Histórico</h2>
     ${rows.length ? html`<ul class="activity">${rows.map((c) => html`<li><span class="act-main"><strong>${c.title}</strong><small>${c.message}</small>
-      <small>${fmtDate(c.created_at)} · ${fmtInt(c.cards_targeted)} cartões · ${fmtInt(c.apple_pushes)} pushes Apple · ${fmtInt(c.google_messages)} mensagens Google</small></span></li>`)}</ul>`
+      <small>${fmtDate(c.created_at)} · ${fmtInt(c.cards_targeted)} cartões · ${fmtInt(c.push_sent)} com o seu texto na tela${wallets.google.configured ? ` · ${fmtInt(c.google_messages)} na Google Wallet` : ''}${wallets.apple.configured ? ` · ${fmtInt(c.apple_pushes)} na Apple Wallet` : ''}</small></span></li>`)}</ul>`
       : emptyState('Nenhuma campanha enviada', 'Suas campanhas aparecerão aqui.')}
   </section>
+  </div>
 </div>`, { active: '/app/campanhas' });
 }
 

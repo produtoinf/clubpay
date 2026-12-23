@@ -1,7 +1,7 @@
 'use strict';
 const { html, raw, fmtInt } = require('./html');
 const { customerPage, flashBox } = require('./layout');
-const { csrfField, progressBar } = require('./components');
+const { csrfField, progressBar, pushInvite } = require('./components');
 
 function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemptionQr, error, created, avisos }) {
   const { card: k, program, rewards, available, next } = ctx;
@@ -83,6 +83,14 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
         : html`<p class="flash flash-error">Este cartão está ${statusText.toLowerCase()}. Procure ${k.company_name}.</p>`}
     </section>
 
+    <section class="cx-panel" id="avisos" aria-labelledby="cx-av">
+      <h2 id="cx-av">Avisos de presentes e novidades</h2>
+      ${k.status === 'active' ? pushInvite(res, { token: k.public_token, companyName: k.company_name, consent: !!k.marketing_consent }) : ''}
+      <p class="small c-note">${k.marketing_consent ? `Ligados: você recebe presentes, recompensas e novidades de ${k.company_name} no cartão.` : 'Desligados: você só recebe as atualizações do seu saldo.'}</p>
+      <form method="post" action="/cartao/${k.public_token}/avisos" class="cx-avisos">${csrfField(res)}<input type="hidden" name="on" value="${k.marketing_consent ? '0' : '1'}">
+        <button class="btn ${k.marketing_consent ? 'btn-ghost' : 'btn-brand'} btn-sm" type="submit">${k.marketing_consent ? 'Desligar avisos' : 'Ligar avisos'}</button></form>
+    </section>
+
     <section class="cx-panel cx-qr" id="qr" aria-labelledby="cx-qr-t">
       <h2 id="cx-qr-t">Mostre no caixa</h2>
       <div class="cx-qr-box">${raw(qrSvg)}</div>
@@ -100,13 +108,6 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
         </div></li>`)}</ul>` : html`<p class="muted">Nenhuma recompensa cadastrada ainda.</p>`}
     </section>
 
-    <section class="cx-panel" id="avisos" aria-labelledby="cx-av">
-      <h2 id="cx-av">Avisos de presentes e novidades</h2>
-      <p class="small c-note">${k.marketing_consent ? `Ligados: você recebe presentes, recompensas e novidades de ${k.company_name} no cartão.` : 'Desligados: você só recebe as atualizações do seu saldo.'}</p>
-      <form method="post" action="/cartao/${k.public_token}/avisos" class="cx-avisos">${csrfField(res)}<input type="hidden" name="on" value="${k.marketing_consent ? '0' : '1'}">
-        <button class="btn ${k.marketing_consent ? 'btn-ghost' : 'btn-brand'} btn-sm" type="submit">${k.marketing_consent ? 'Desligar avisos' : 'Ligar avisos'}</button></form>
-    </section>
-
     ${k.last_message ? html`<section class="cx-panel" id="novidades" aria-labelledby="cx-news"><h2 id="cx-news">Novidades</h2><p>${k.last_message}</p></section>` : ''}
     ${program.terms ? html`<section class="cx-panel" id="regras"><details class="terms"><summary>Regras do programa</summary><p>${program.terms}</p></details></section>` : ''}
     <p class="small muted center">Esta página é pessoal: não compartilhe o link.</p>
@@ -119,7 +120,7 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
     <a href="#recompensas">${icon(I.gift)}<small>Recompensas</small></a>
     <a href="${program.terms ? '#regras' : '#recompensas'}">${icon(I.doc)}<small>Regras</small></a>
   </nav>
-</div>`, program, { bodyClass: 'customer customer-app' });
+</div>`, program, { bodyClass: 'customer customer-app', manifest: `/cartao/${k.public_token}/app.webmanifest` });
 }
 
 module.exports = { card };

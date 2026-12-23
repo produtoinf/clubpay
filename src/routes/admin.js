@@ -3,6 +3,7 @@ const express = require('express');
 const config = require('../config');
 const dbm = require('../db');
 const sec = require('../security');
+const push = require('../services/push');
 const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const views = require('../views/admin');
@@ -298,7 +299,7 @@ router.get('/campanhas', perm('notifications.send'), (req, res) => {
   const rows = db().prepare('SELECT * FROM campaigns WHERE company_id = ? ORDER BY id DESC LIMIT 50').all(cid(req));
   const optedIn = db().prepare(`SELECT COUNT(*) AS n FROM cards k JOIN customers c ON c.id = k.customer_id
     WHERE k.company_id = ? AND k.status = 'active' AND c.marketing_consent = 1`).get(cid(req)).n;
-  send(res, views.campaigns(req, res, { rows, wallets: wallet.status(), optedIn }));
+  send(res, views.campaigns(req, res, { rows, wallets: wallet.status(), optedIn, pushCards: push.countCards(cid(req)) }));
 });
 
 const campaignLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 5, key: (req) => `c${req.user.company_id}`, message: 'Limite de 5 campanhas por hora atingido.' });

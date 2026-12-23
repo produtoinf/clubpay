@@ -271,7 +271,7 @@ function parseBirthday(dayIn, monthIn) {
 
 /** Liga ou desliga os avisos de presentes e novidades, pelo próprio cliente (link do cartão). */
 function setMarketingConsentByToken(token, on) {
-  const row = db().prepare('SELECT customer_id, company_id FROM cards WHERE public_token = ?').get(String(token || ''));
+  const row = db().prepare('SELECT id AS card_id, customer_id, company_id FROM cards WHERE public_token = ?').get(String(token || ''));
   if (!row) throw new DomainError('Cartão não encontrado.', 404);
   db().prepare('UPDATE customers SET marketing_consent = ? WHERE id = ? AND company_id = ?').run(on ? 1 : 0, row.customer_id, row.company_id);
   return row;

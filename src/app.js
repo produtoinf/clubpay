@@ -36,6 +36,8 @@ function createApp() {
   });
 
   app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));
+  // Na raiz para valer em todas as páginas do cartão; sem cache longo para o navegador pegar versões novas.
+  app.get('/sw.js', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'sw.js'), { cacheControl: false, headers: { 'Cache-Control': 'no-cache' } }));
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
   app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 200 }));
