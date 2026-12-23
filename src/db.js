@@ -143,6 +143,23 @@ CREATE TABLE IF NOT EXISTS apple_registrations (
 );
 CREATE INDEX IF NOT EXISTS idx_applereg_serial ON apple_registrations(serial);
 
+-- Aparelhos que ativaram as mensagens da loja (Web Push)
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id INTEGER PRIMARY KEY,
+  card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (card_id, endpoint)
+);
+
+-- Chaves criadas pelo próprio sistema (nunca exibidas)
+CREATE TABLE IF NOT EXISTS app_secrets (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS campaigns (
   id INTEGER PRIMARY KEY,
   company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
@@ -292,6 +309,9 @@ function open(file = config.databasePath) {
 
 /** Colunas adicionadas depois da primeira versão (bancos existentes não as têm). */
 const ADDED_COLUMNS = {
+  campaigns: {
+    push_sent: 'INTEGER NOT NULL DEFAULT 0', // clientes que receberam a notificação com o texto da loja
+  },
   customers: {
     birth_day: 'INTEGER',
     birth_month: 'INTEGER',

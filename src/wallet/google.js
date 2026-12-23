@@ -155,7 +155,7 @@ async function updateClass(ctx) {
 }
 
 /** Mensagem com notificação (o Google limita a quantidade de notificações por objeto). */
-async function addMessage(ctx, header, body) {
+async function addMessage(ctx, header, body, { notify = true } = {}) {
   if (!isConfigured()) return false;
   const id = objectId(ctx.card.serial);
   const result = await api('POST', `/loyaltyObject/${encodeURIComponent(id)}/addMessage`, {
@@ -163,7 +163,7 @@ async function addMessage(ctx, header, body) {
       id: `msg_${Date.now()}`,
       header: header.slice(0, 100),
       body: body.slice(0, 500),
-      messageType: 'TEXT_AND_NOTIFY',
+      messageType: notify ? 'TEXT_AND_NOTIFY' : 'TEXT',
     },
   });
   return Boolean(result);

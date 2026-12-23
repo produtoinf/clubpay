@@ -4,6 +4,8 @@ const dbm = require('../db');
 const loyalty = require('../services/loyalty');
 const apple = require('./apple');
 const google = require('./google');
+const push = require('../services/push');
+const config = require('../config');
 
 const pending = new Map();
 
@@ -45,6 +47,8 @@ async function syncCompany(companyId) {
 /**
  * Envia campanha: grava a mensagem no cartão (campo "Novidades" com changeMessage na Apple Wallet
  * gera notificação na tela bloqueada) e usa addMessage na Google Wallet.
+ * Quem ativou as mensagens da loja recebe a notificação do ClubPay com o texto exato; nesse caso a Google Wallet
+ * só guarda a mensagem no cartão, sem notificar, para o cliente não receber duas.
  */
 async function sendCampaign(companyId, { title, message, audience, userId }) {
   const db = dbm.get();
@@ -59,20 +63,26 @@ async function sendCampaign(companyId, { title, message, audience, userId }) {
   const upd = db.prepare('UPDATE cards SET last_message = ?, updated_at = ? WHERE id = ?');
   dbm.tx(db, () => { for (const c of cards) upd.run(text, now, c.id); });
 
-  let applePushes = 0, googleMessages = 0;
+  let applePushes = 0, googleMessages = 0, pushSent = 0;
   for (const c of cards) {
     const ctx = loyalty.getCardContextById(c.id);
+    const pushed = await push.sendToCard(c.id, {
+      title: `${title} · ${ctx.card.company_name}`, body: message, tag: `campanha-${ctx.card.company_id}-${now}`,
+      icon: `/marca/${ctx.card.company_slug}/logo.png?v=${encodeURIComponent(ctx.program.updated_at)}`,
+      url: `${config.baseUrl}/cartao/${ctx.card.public_token}#novidades`,
+    }).catch((e) => { console.error('[push] campanha:', e.message); return 0; });
+    if (pushed) pushSent++;
     if (apple.isConfigured()) applePushes += await apple.pushUpdate(ctx.card.serial).catch(() => 0);
     if (google.isConfigured()) {
       try {
         await google.updateObject(ctx);
-        if (await google.addMessage(ctx, title, message)) googleMessages++;
+        if (await google.addMessage(ctx, title, message, { notify: !pushed })) googleMessages++;
       } catch (e) { console.error('[wallet] campanha Google:', e.message); }
     }
   }
-  const id = Number(db.prepare(`INSERT INTO campaigns (company_id, title, message, audience, cards_targeted, apple_pushes, google_messages, created_by)
-    VALUES (?,?,?,?,?,?,?,?)`).run(companyId, title, message, audience, cards.length, applePushes, googleMessages, userId).lastInsertRowid);
-  return { id, targeted: cards.length, applePushes, googleMessages };
+  const id = Number(db.prepare(`INSERT INTO campaigns (company_id, title, message, audience, cards_targeted, apple_pushes, google_messages, push_sent, created_by)
+    VALUES (?,?,?,?,?,?,?,?,?)`).run(companyId, title, message, audience, cards.length, applePushes, googleMessages, pushSent, userId).lastInsertRowid);
+  return { id, targeted: cards.length, applePushes, googleMessages, pushSent };
 }
 
 function init() {

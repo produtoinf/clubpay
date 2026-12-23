@@ -6,6 +6,7 @@ const sec = require('../security');
 const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const { letterPng } = require('../wallet/assets');
+const push = require('../services/push');
 const views = require('../views/customer');
 const joinViews = require('../views/join');
 const mailer = require('../services/mailer');
@@ -85,6 +86,7 @@ router.post('/cartao/:token/avisos', publicLimiter, sec.verifyCsrf, (req, res, n
   try {
     const on = req.body.on === '1';
     const row = loyalty.setMarketingConsentByToken(req.params.token, on);
+    if (!on) push.unsubscribeCard(row.card_id);
     sec.audit(req, on ? 'customer.optin' : 'customer.optout', 'customer', row.customer_id, null, row.company_id);
     if (req.body.volta === 'pronto') return res.redirect(303, `/cartao/${req.params.token}/pronto${on ? '?avisos=1' : ''}`);
     res.redirect(303, `/cartao/${req.params.token}?avisos=${on ? 'on' : 'off'}#avisos`);
@@ -92,6 +94,32 @@ router.post('/cartao/:token/avisos', publicLimiter, sec.verifyCsrf, (req, res, n
     if (!e.expose) return next(e);
     res.status(e.status || 400).send(e.message);
   }
+});
+
+// Mensagens da loja neste celular: guarda o aparelho. O toque no botão é a autorização do cliente.
+router.post('/cartao/:token/push', publicLimiter, sec.verifyCsrf, (req, res, next) => {
+  try {
+    const ctx = loyalty.getCardContextByToken(req.params.token);
+    if (!ctx || ctx.card.status !== 'active') return res.status(404).json({ ok: false });
+    if (!push.subscribe(ctx.card.id, req.body)) return res.status(400).json({ ok: false });
+    if (!ctx.card.marketing_consent) {
+      const row = loyalty.setMarketingConsentByToken(req.params.token, true);
+      sec.audit(req, 'customer.optin', 'customer', row.customer_id, null, row.company_id);
+    }
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// Instalação do cartão na tela de início (o iPhone só aceita notificações de páginas instaladas)
+router.get('/cartao/:token/app.webmanifest', (req, res) => {
+  const ctx = loyalty.getCardContextByToken(req.params.token);
+  if (!ctx) return res.sendStatus(404);
+  const url = `/cartao/${ctx.card.public_token}`;
+  res.type('application/manifest+json').send(JSON.stringify({
+    id: url, name: ctx.program.name, short_name: ctx.card.company_name.slice(0, 24), lang: 'pt-BR', start_url: url, scope: '/', display: 'standalone',
+    background_color: ctx.program.bg_color, theme_color: ctx.program.bg_color,
+    icons: [{ src: `/marca/${ctx.card.company_slug}/logo.png?v=${encodeURIComponent(ctx.program.updated_at)}`, sizes: 'any', type: 'image/png' }],
+  }));
 });
 
 // Página do cartão

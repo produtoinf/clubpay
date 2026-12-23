@@ -1,6 +1,7 @@
 'use strict';
 const QRCode = require('qrcode');
 const { html, raw, fmtInt } = require('./html');
+const push = require('../services/push');
 
 /** QR em SVG gerado de forma síncrona (usado nas ilustrações e prévias). */
 function qrSvgSync(text) {
@@ -67,6 +68,23 @@ function programCard({ programName, companyName, logoUrl, mode, modes, rewardNam
   <div class="pc-foot"><div><span class="pc-label">Cliente</span><strong>Nome do cliente</strong>
       <span class="pc-label pc-gap">Código</span><code>K7M2 9QXD 4HTP</code></div>
     <div class="pc-qr">${raw(qrSvgSync('CP:EXEMPLO'))}</div></div>
+</div>`;
+}
+
+/** Convite para receber as mensagens da loja neste celular. Fica escondido sem JavaScript; public/app.js mostra o estado certo. */
+function pushInvite(res, { token, companyName, consent, compact = false }) {
+  return html`<div class="push-box${compact ? ' is-compact' : ''}" data-push="/cartao/${token}/push" data-push-key="${push.publicKey()}" data-push-consent="${consent ? 1 : 0}" hidden>${csrfField(res)}
+  <div data-push-state="ask" hidden>
+    <b>Receba as mensagens de ${companyName} neste celular</b>
+    <span>Promoções e presentes chegam na tela, como uma mensagem. Dá para desligar quando quiser.</span>
+    <button class="push-btn" type="button" data-push-on>Ativar mensagens</button>
+    <span class="push-err" role="alert" data-push-err hidden>Não deu certo agora. Confira a internet e tente de novo.</span>
+  </div>
+  <p data-push-state="on" role="status" hidden><b>Mensagens ativadas neste celular.</b> Você vai receber as novidades de ${companyName} aqui.</p>
+  <p data-push-state="blocked" hidden><b>As notificações estão bloqueadas neste navegador.</b> Para receber as mensagens, toque no cadeado ao lado do endereço, libere as notificações e volte aqui.</p>
+  <div data-push-state="ios" hidden><b>Para receber as mensagens no iPhone:</b>
+    <ol><li>No Safari, toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra o cartão pelo novo ícone e toque em <b>Ativar mensagens</b>.</li></ol></div>
+  <p data-push-state="other" hidden><b>Quer receber as mensagens de ${companyName}?</b> Abra esta página no Chrome do seu celular.</p>
 </div>`;
 }
 
@@ -199,4 +217,4 @@ function appMockup({ logoSrc = '/static/logo-mark.svg', name = 'Charles', progra
 </figure>`;
 }
 
-module.exports = { appMockup, walletStampPass, qrSvgSync, csrfField, idemField, passCard, programCard, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };
+module.exports = { appMockup, walletStampPass, qrSvgSync, csrfField, idemField, passCard, programCard, pushInvite, iphoneMockup, androidMockup, progressBar, emptyState, statusBadge, TX_LABELS };

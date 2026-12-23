@@ -5,7 +5,7 @@
  */
 const { html, raw, fmtInt } = require('./html');
 const { customerPage, flashBox, brandFor, asset } = require('./layout');
-const { csrfField } = require('./components');
+const { csrfField, pushInvite } = require('./components');
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -142,7 +142,7 @@ function maskEmail(e) {
 }
 
 /** Painel de sucesso. */
-function donePanel(res, { o, token, emailSent, email, consent, optinDone, wallets, googleUrl, demo = false }) {
+function donePanel(res, { o, token, companyName, emailSent, email, consent, optinDone, wallets, googleUrl, demo = false }) {
   const walletBtns = demo
     ? html`<div class="jn-wallets"><span class="jn-wallet is-off" aria-disabled="true">Adicionar à Apple Wallet</span><span class="jn-wallet is-off" aria-disabled="true">Adicionar à Google Wallet</span></div>
       <p class="jn-note">Na página real, estes botões guardam o cartão no celular do cliente.</p>`
@@ -164,6 +164,7 @@ function donePanel(res, { o, token, emailSent, email, consent, optinDone, wallet
     <button class="jn-btn" type="submit">Sim, quero receber ${arrow}</button>
   </form>` : optinDone ? html`<p class="jn-good">${check}<span>Combinado! Você vai receber os avisos no cartão.</span></p>` : ''}
   ${walletBtns}
+  ${demo ? '' : pushInvite(res, { token, companyName, consent, compact: true })}
   ${demo ? html`<span class="jn-btn jn-btn-ghost" aria-disabled="true">Abrir meu cartão</span>`
     : html`<a class="jn-btn ${noWallet ? '' : 'jn-btn-ghost'}" href="/cartao/${token}">Abrir meu cartão ${arrow}</a>`}
   ${noWallet ? html`<p class="jn-note">Este programa ainda não ativou a Apple Wallet e a Google Wallet. Salve a página do cartão nos favoritos para mostrar no caixa.</p>` : ''}
@@ -186,7 +187,7 @@ function joinDone(res, { ctx, logoUrl, emailSent, optinDone, wallets, googleUrl 
   const first = String(k.customer_name).trim().split(/\s+/)[0];
   return customerPage(`Cartão pronto · ${company.name}`, shell({
     company, program, logoUrl, o, client: first, balance: k.points_balance,
-    panel: donePanel(res, { o, token: k.public_token, emailSent, email: k.customer_email, consent: !!k.marketing_consent, optinDone, wallets, googleUrl }),
+    panel: donePanel(res, { o, token: k.public_token, companyName: k.company_name, emailSent, email: k.customer_email, consent: !!k.marketing_consent, optinDone, wallets, googleUrl }),
   }), program, { bodyClass: 'customer join-page' });
 }
 

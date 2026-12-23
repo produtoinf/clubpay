@@ -2927,3 +2927,28 @@ html[data-theme="dark"] .footer-word { --fw-line: #303036; --fw-light: #dfe3ea; 
   html .footer-word .fw-light { animation: none; display: none; }
   .fw-line { stroke: var(--fw-light); stroke-opacity: .38; }
 }
+
+/* Mensagens da loja: convite no cartão do cliente e prévia em Campanhas */
+.push-box { margin: 12px 0 16px; padding: 16px; border-radius: 16px; background: rgba(120, 90, 60, .08); border: 1px solid rgba(120, 90, 60, .18); text-align: left; font-size: .95rem; line-height: 1.5; }
+.push-box [hidden] { display: none; }
+.push-box > div { display: grid; gap: 8px; }
+.push-box p { margin: 0; }
+.push-box ol { margin: 0; padding-left: 20px; }
+.push-btn { justify-self: start; min-height: 48px; padding: 0 22px; border: 0; border-radius: 99px; background: #17120e; color: #fff; font: 600 1rem/1 inherit; font-family: inherit; cursor: pointer; }
+.push-btn:disabled { opacity: .6; cursor: progress; }
+.push-btn:focus-visible { outline: 3px solid #e8650a; outline-offset: 2px; }
+.push-err { color: #b42318; }
+.push-box.is-compact { margin: 4px 0; }
+.push-box.is-compact .push-btn { justify-self: stretch; }
+body.app .stack { display: grid; gap: 16px; align-content: start; }
+body.app .notif-prev > p { margin: 0 0 8px; }
+body.app .notif { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: #f3f1ee; color: #1b1a19; }
+body.app .notif > div { min-width: 0; }
+body.app .notif strong { display: block; font-size: .95rem; font-weight: 600; line-height: 1.35; color: inherit; overflow-wrap: anywhere; }
+body.app .notif p { margin: 2px 0 0; font-size: .9rem; line-height: 1.4; color: #4a4744; overflow-wrap: anywhere; }
+body.app .notif-logo { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #fff; color: #5c2d0e; }
+body.app .notif-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.app .reach dl { margin: 12px 0; display: grid; gap: 10px; }
+body.app .reach dl > div { display: flex; justify-content: space-between; gap: 16px; }
+body.app .reach dt { color: var(--p-muted); }
+body.app .reach dd { margin: 0; font-weight: 600; white-space: nowrap; }

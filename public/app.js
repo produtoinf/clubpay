@@ -4,6 +4,77 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  // ---------- Campanhas: prévia da notificação ----------
+  var camp = document.querySelector('[data-campaign]');
+  if (camp) {
+    [['title', '[data-notif-title]'], ['message', '[data-notif-body]']].forEach(function (p) {
+      var field = camp.elements[p[0]], out = camp.querySelector(p[1]);
+      var paint = function () { out.textContent = field.value.trim() || out.getAttribute('data-empty'); };
+      field.addEventListener('input', paint); paint();
+    });
+  }
+
+  // ---------- Cartão do cliente: mensagens da loja neste celular ----------
+  $$('[data-push]').forEach(function (box) {
+    var show = function (name) {
+      box.hidden = false;
+      $$('[data-push-state]', box).forEach(function (el) { el.hidden = el.getAttribute('data-push-state') !== name; });
+    };
+    var url = box.getAttribute('data-push'), flag = 'cp-push:' + url.split('/')[2].slice(0, 12);
+    var remember = function (on) { try { if (on) localStorage.setItem(flag, '1'); else localStorage.removeItem(flag); } catch (e) { /* sem armazenamento */ } };
+    var saved = false; try { saved = localStorage.getItem(flag) === '1'; } catch (e) { /* sem armazenamento */ }
+    var iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { show(iphone ? 'ios' : 'other'); return; }
+    if (Notification.permission === 'denied') { show('blocked'); return; }
+
+    var keyText = box.getAttribute('data-push-key');
+    var keyBytes = function () {
+      var s = atob(keyText.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      return a;
+    };
+    var sameKey = function (sub) {
+      if (!sub.options || !sub.options.applicationServerKey) return true;
+      var a = new Uint8Array(sub.options.applicationServerKey), b = keyBytes();
+      return a.length === b.length && a.every(function (v, i) { return v === b[i]; });
+    };
+    var connect = function () {
+      return navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub && sameKey(sub)) return sub;
+          return (sub ? sub.unsubscribe() : Promise.resolve()).then(function () {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes() });
+          });
+        });
+      }).then(function (sub) {
+        var k = sub.toJSON(), form = new URLSearchParams();
+        form.set('_csrf', box.querySelector('[name="_csrf"]').value);
+        form.set('endpoint', k.endpoint); form.set('p256dh', k.keys.p256dh); form.set('auth', k.keys.auth);
+        return fetch(url, { method: 'POST', body: form, credentials: 'same-origin' });
+      }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); });
+    };
+
+    if (saved && box.getAttribute('data-push-consent') === '1' && Notification.permission === 'granted') {
+      show('on');
+      connect().catch(function () { /* continua valendo o registro anterior */ }); // renova o endereço do aparelho, que o navegador pode trocar
+      return;
+    }
+    remember(false); show('ask');
+    var btn = box.querySelector('[data-push-on]'), err = box.querySelector('[data-push-err]');
+    btn.addEventListener('click', function () {
+      btn.disabled = true; err.hidden = true;
+      Promise.resolve(Notification.requestPermission()).then(function (p) {
+        if (p === 'denied') { show('blocked'); return; }
+        if (p !== 'granted') return;
+        return connect().then(function () {
+          remember(true); show('on');
+          var kept = false; try { kept = localStorage.getItem(flag) === '1'; } catch (e) { /* sem armazenamento */ }
+          if (kept && box.getAttribute('data-push-consent') !== '1') location.reload(); // a página passa a mostrar os avisos como ligados
+        });
+      }).catch(function () { err.hidden = false; }).then(function () { btn.disabled = false; });
+    });
+  });
+
   // ---------- Letreiro do rodapé: a luz só corre quando ele está na tela ----------
   var footWord = document.querySelector('[data-footer-word]');
   if (footWord && !reduceMotion) {

@@ -21,7 +21,7 @@ const brand = brandFor();
 /** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
 const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
-function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/' } = {}) {
+function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/', manifest = null } = {}) {
   return html`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -35,7 +35,8 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <link rel="preload" href="${assetBase}fonts/clubpay-logo.woff2" as="font" type="font/woff2" crossorigin>
 ${bodyClass === 'app' ? raw(`<link rel="preload" href="${assetBase}fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>`) : ''}
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
-<script src="${asset('js-flag.js', assetBase)}"></script>
+${manifest ? html`<link rel="manifest" href="${manifest}">
+` : ''}<script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
 <script src="${asset('app.js', assetBase)}" defer></script>
 </head>
@@ -218,9 +219,9 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
 }
 
 /** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
-function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/' } = {}) {
+function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/', manifest = null } = {}) {
   const joinPage = bodyClass.includes('join-page');
-  return html`${head(title, { bodyClass, assetBase })}
+  return html`${head(title, { bodyClass, assetBase, manifest })}
 <main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#5c2d0e'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#fddbc4'}">
   ${body}
 </main>
