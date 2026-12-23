@@ -44,3 +44,13 @@ test('foto do comércio é servida como PNG (não como JSON) e chega ao programa
   const body = Buffer.from(await res.arrayBuffer());
   assert.ok(body.equals(img), 'o corpo deve ser exatamente o PNG enviado');
 });
+
+test('sem foto: a logo das carteiras traz a inicial da loja, sem acento', () => {
+  const { letterPng, solidPng } = require('../src/wallet/assets');
+  const png = letterPng(320, 'Ótica Sol', '#ffffff', '#5c2d0e');
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.equal(png.readUInt32BE(16), 320);
+  assert.deepEqual(png, letterPng(320, 'otica', '#ffffff', '#5c2d0e'));
+  assert.notDeepEqual(png, letterPng(320, 'Barbearia', '#ffffff', '#5c2d0e'));
+  assert.deepEqual(letterPng(320, '★', '#ffffff', '#5c2d0e'), solidPng(320, 320, '#ffffff')); // sem letra: cor lisa
+});
