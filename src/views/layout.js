@@ -74,10 +74,14 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
   </div>
+  <div class="container footer-word">${footerWord}</div>
   <div class="container footer-legal"><p class="muted small">ClubPay · CNPJ 70.098.328/0001-78</p></div>
 </footer>
 </body></html>`;
 }
+
+/** Nome gigante em contorno no rodapé. Letras da Geist 900 convertidas em traço (uma por path). */
+const footerWord = html`<svg viewBox="-4 -4 4509 746" aria-hidden="true" focusable="false"><path d="M343 746Q440 746 510 713Q579 680 622 616Q665 553 680 460L476 453Q467 518 435 554Q403 589 345 589Q300 589 268 563Q235 537 218 489Q201 441 201 376Q201 313 217 264Q233 216 266 188Q298 161 347 161Q398 161 432 194Q466 228 476 289L679 282Q656 146 574 75Q493 4 347 4Q240 4 162 50Q84 97 42 180Q0 264 0 376Q0 493 44 576Q89 658 166 702Q244 746 343 746Z"/><path d="M714 730H1219V573H910V20H714Z"/><path d="M1562 746Q1657 746 1726 712Q1796 678 1834 616Q1872 553 1872 468V20H1676V468Q1676 526 1647 557Q1618 589 1562 589Q1507 589 1478 557Q1449 526 1449 468V20H1253V468Q1253 553 1291 616Q1329 678 1398 712Q1468 746 1562 746Z"/><path d="M1906 730H2234Q2371 730 2445 682Q2519 634 2519 534Q2519 460 2475 416Q2431 373 2342 364V362Q2390 356 2423 338Q2456 319 2472 288Q2489 257 2489 214Q2489 113 2414 66Q2340 20 2204 20H1906ZM2102 580V433H2221Q2265 433 2294 451Q2323 469 2323 507Q2323 545 2294 562Q2264 580 2221 580ZM2102 305V170H2196Q2239 170 2266 186Q2293 202 2293 238Q2293 272 2266 288Q2238 305 2196 305Z"/><path d="M2553 730H2749V505H2857Q2946 505 3010 476Q3075 446 3110 392Q3144 337 3144 263Q3144 150 3068 85Q2991 20 2857 20H2553ZM2749 348V177H2842Q2889 177 2916 199Q2944 221 2944 263Q2944 305 2916 326Q2888 348 2842 348Z"/><path d="M3118 730H3317L3357 613H3613L3653 730H3853L3597 20H3374ZM3409 461 3486 236 3562 461Z"/><path d="M4061 730H4258V464L4501 20H4289L4160 276L4029 20H3817L4061 464Z"/></svg>`;
 
 /** Engrenagem de aparência (claro, escuro, automático). Só aparece com JavaScript, que a controla. */
 const svg = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
