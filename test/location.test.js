@@ -44,3 +44,31 @@ test('aviso perto da loja: grava no cartão da Apple e na classe do Google, e po
   assert.equal(apple.buildPassJson(ctx, opts).locations, undefined);
   assert.equal(google.buildClass(ctx, { issuerId: '1', baseUrl: 'https://x.teste' }).merchantLocations, undefined);
 });
+
+test('aviso perto da loja: a alteração chega ao Google com reviewStatus UNDER_REVIEW', async (t) => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
+  const config = require('../src/config');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clubpay-google-'));
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
+  fs.writeFileSync(path.join(dir, 'sa.json'), JSON.stringify({ client_email: 'teste@exemplo.test', private_key: privateKey }));
+  const old = { google: { ...config.google }, baseUrl: config.baseUrl, fetch: global.fetch };
+  t.after(() => { Object.assign(config.google, old.google); config.baseUrl = old.baseUrl; global.fetch = old.fetch; fs.rmSync(dir, { recursive: true }); });
+  Object.assign(config.google, { issuerId: '1', serviceAccountPath: path.join(dir, 'sa.json') });
+  config.baseUrl = 'https://x.teste';
+  const calls = [];
+  global.fetch = async (url, o) => {
+    if (String(url).includes('oauth2')) return new Response(JSON.stringify({ access_token: 'x', expires_in: 3600 }));
+    calls.push({ url: String(url), method: o.method, body: JSON.parse(o.body) });
+    return new Response('{}');
+  };
+  const c = loyalty.createCompany({ companyName: 'Loja Google', ownerName: 'Dona', email: 'google@perto.test', password: 'SenhaForte123' });
+  const token = loyalty.createCustomerWithCard(c.companyId, { name: 'Ana', email: 'ana@perto.test' }).public_token;
+  loyalty.setStoreLocation(c.companyId, { location: '-23.5505, -46.6333' });
+  assert.equal(await google.updateClass(loyalty.getCardContextByToken(token)), true);
+  loyalty.setStoreLocation(c.companyId, { location: '' });
+  await google.updateClass(loyalty.getCardContextByToken(token));
+  assert.deepEqual(calls.map((x) => [x.method, x.body.reviewStatus, x.body.merchantLocations]), [
+    ['PATCH', 'UNDER_REVIEW', [{ latitude: -23.5505, longitude: -46.6333 }]],
+    ['PATCH', 'UNDER_REVIEW', []],
+  ]);
+});

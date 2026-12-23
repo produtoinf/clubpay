@@ -147,7 +147,9 @@ async function updateObject(ctx) {
 async function updateClass(ctx) {
   if (!isConfigured()) return false;
   const cls = buildClass(ctx);
-  const { id, reviewStatus, ...patch } = cls;
+  // O Google exige UNDER_REVIEW em toda alteração, mesmo com a classe já aprovada; sem isso a mudança pode ser recusada.
+  // https://developers.google.com/wallet/reference/rest/v1/loyaltyclass (reviewStatus)
+  const { id, ...patch } = { ...cls, reviewStatus: 'UNDER_REVIEW' };
   if (!patch.merchantLocations) patch.merchantLocations = []; // remove um local salvo antes
   return Boolean(await api('PATCH', `/loyaltyClass/${encodeURIComponent(id)}`, patch));
 }

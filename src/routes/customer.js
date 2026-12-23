@@ -5,7 +5,7 @@ const config = require('../config');
 const sec = require('../security');
 const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
-const { solidPng } = require('../wallet/assets');
+const { letterPng } = require('../wallet/assets');
 const views = require('../views/customer');
 const joinViews = require('../views/join');
 const mailer = require('../services/mailer');
@@ -22,7 +22,7 @@ router.get('/marca/:slug/logo.png', (req, res) => {
   if (!company) return res.sendStatus(404);
   const program = loyalty.getProgram(company.id);
   res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' });
-  res.send(program.logo_png || solidPng(320, 320, program.bg_color));
+  res.send(program.logo_png || letterPng(320, company.name, program.fg_color, program.bg_color));
 });
 
 // Cadastro do cliente

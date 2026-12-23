@@ -14,7 +14,7 @@ const forge = require('node-forge');
 const config = require('../config');
 const dbm = require('../db');
 const sec = require('../security');
-const { solidPng, rgbCss, zip } = require('./assets');
+const { letterPng, rgbCss, zip } = require('./assets');
 const { unitOf, stampBar } = require('../services/loyalty');
 
 let signer = null; // { certPem, keyPem, forgeCert, forgeKey, wwdr }
@@ -142,7 +142,7 @@ function buildPkpass(ctx, s = loadSigner(), opts = {}) {
     teamId: opts.teamId || config.apple.teamId,
     baseUrl: opts.baseUrl || config.baseUrl,
   });
-  const icon = ctx.program.logo_png || solidPng(58, 58, ctx.program.label_color);
+  const icon = ctx.program.logo_png || letterPng(58, ctx.card.company_name, ctx.program.fg_color, ctx.program.bg_color);
   const files = [
     { name: 'pass.json', data: Buffer.from(JSON.stringify(passJson), 'utf8') },
     { name: 'icon.png', data: icon },
