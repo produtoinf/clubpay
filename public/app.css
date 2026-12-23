@@ -2895,10 +2895,35 @@ body.app .pc-qr svg { display: block; width: 100%; height: auto; }
 @media (min-width: 901px) and (max-width: 1100px) { body.app .pcard { padding: 16px; gap: 16px; } body.app .pc-qr { width: 78px; } }
 @media (max-width: 380px) { body.app .pcard { padding: 16px; } body.app .pc-qr { width: 84px; } }
 
-/* Rodapé do site: ClubPay gigante, só no contorno */
-.footer-word { margin-top: 44px; }
-.footer-word svg { display: block; width: 100%; height: auto; overflow: visible; }
-.footer-word path { fill: none; stroke: rgba(40, 28, 18, .2); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-html[data-theme="dark"] .footer-word path { stroke: rgba(255, 255, 255, .17); }
+/* Rodapé do site: letreiro CLUBPAY vazado, com luz suave correndo pelo contorno (views/footer-word.js) */
+html[data-theme="dark"] body.site .site-footer { background: #070708; }
+.footer-word { --fw-line: #cdc3b8; --fw-light: #4a3a2e; --fw-glow: rgba(90, 60, 35, .16); margin-top: 44px; }
+html[data-theme="dark"] .footer-word { --fw-line: #303036; --fw-light: #dfe3ea; --fw-glow: rgba(225, 232, 245, .28); }
+.footer-word svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 5px var(--fw-glow)); }
+.footer-word path { fill: none; stroke-linejoin: round; }
+.fw-line { stroke: var(--fw-line); stroke-width: 1; }
+.fw-light { stroke: var(--fw-light); stroke-width: 1.2; stroke-linecap: round; animation: fw-tip 9s linear infinite; animation-play-state: paused; }
+.fw-tip { stroke-dasharray: 16 84; stroke-dashoffset: 4; opacity: .3; }
+.fw-mid { stroke-dasharray: 30 70; stroke-dashoffset: 11; opacity: .16; animation-name: fw-mid; }
+.fw-end { stroke-dasharray: 44 56; stroke-dashoffset: 21; opacity: .1; animation-name: fw-end; }
+@keyframes fw-tip { from { stroke-dashoffset: 4; } to { stroke-dashoffset: -96; } }
+@keyframes fw-mid { from { stroke-dashoffset: 11; } to { stroke-dashoffset: -89; } }
+@keyframes fw-end { from { stroke-dashoffset: 21; } to { stroke-dashoffset: -79; } }
+.footer-word g:nth-child(2) .fw-light { animation-delay: -1s; }
+.footer-word g:nth-child(3) .fw-light { animation-delay: -2s; }
+.footer-word g:nth-child(4) .fw-light { animation-delay: -3s; }
+.footer-word g:nth-child(5) .fw-light { animation-delay: -4s; }
+.footer-word g:nth-child(6) .fw-light { animation-delay: -5s; }
+.footer-word g:nth-child(7) .fw-light { animation-delay: -6s; }
+.footer-word.is-on .fw-light { animation-play-state: running; }
 .footer-word + .footer-legal { margin-top: 36px; }
-@media (max-width: 640px) { .footer-word { margin-top: 30px; } .footer-word path { stroke-width: 1; } .footer-word + .footer-legal { margin-top: 26px; } }
+@media (max-width: 700px) {
+  .footer-word { margin-top: 30px; }
+  .fw-line { stroke-width: 2; }
+  .fw-light { stroke-width: 2.6; }
+  .footer-word + .footer-legal { margin-top: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .footer-word .fw-light { animation: none; display: none; }
+  .fw-line { stroke: var(--fw-light); stroke-opacity: .38; }
+}
