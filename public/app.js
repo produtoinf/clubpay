@@ -4,6 +4,14 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  // ---------- Letreiro do rodapé: a luz só corre quando ele está na tela ----------
+  var footWord = document.querySelector('[data-footer-word]');
+  if (footWord && !reduceMotion) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { footWord.classList.toggle('is-on', es[es.length - 1].isIntersecting); }).observe(footWord);
+    } else footWord.classList.add('is-on');
+  }
+
   // ---------- Elementos que surgem durante o scroll ----------
   var reveals = $$('.reveal');
   var showAll = function () { reveals.forEach(function (el) { el.classList.add('is-visible'); }); };

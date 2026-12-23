@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { html, raw } = require('./html');
+const { footerWord } = require('./footer-word');
 
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -74,6 +75,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
     <p class="muted small">Apple Wallet e iPhone são marcas da Apple Inc. Google Wallet é marca da Google LLC.
       O ClubPay não é afiliado nem endossado por essas empresas. As telas de celular desta página são ilustrações.</p>
   </div>
+  ${footerWord}
   <div class="container footer-legal"><p class="muted small">ClubPay · CNPJ 70.098.328/0001-78</p></div>
 </footer>
 </body></html>`;
