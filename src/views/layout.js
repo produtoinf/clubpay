@@ -38,7 +38,8 @@ ${bodyClass === 'app' ? raw(`<link rel="preload" href="${assetBase}fonts/geist-v
 ${manifest ? html`<link rel="manifest" href="${manifest}">
 ` : ''}<script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
-<script src="${asset('app.js', assetBase)}" defer></script>
+${bodyClass.includes('landing') ? html`<script src="${asset('vendor/lenis.min.js', assetBase)}" defer></script>
+` : ''}<script src="${asset('app.js', assetBase)}" defer></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
