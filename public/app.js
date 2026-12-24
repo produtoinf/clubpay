@@ -583,6 +583,26 @@
     updCards();
   }
 
+  // ---------- Rolagem macia da página inicial (Lenis): só com mouse ou trackpad ----------
+  // No celular a rolagem do próprio aparelho já é macia; com "reduzir movimento" ligado, nada muda.
+  if (window.Lenis && document.body.classList.contains('landing') && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var lenis = new window.Lenis({ lerp: .085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true });
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target.closest && ev.target.closest('a[href^="#"]:not(.skip-link)');
+      var target = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1));
+      if (!target) return;
+      ev.preventDefault();
+      history.pushState(null, '', a.hash);
+      // posição real da seção (sem o deslocamento da animação de entrada)
+      var top = 0, el = target;
+      while (el) { top += el.offsetTop; el = el.offsetParent; }
+      lenis.scrollTo(top, { duration: 1.2 });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+  }
+
   // ---------- Profundidade ao rolar: fundo contínuo com chiado e seções que chegam de longe ----------
   // Desempenho: as posições são medidas só ao carregar/redimensionar (nada de ler o layout durante a rolagem),
   // e cada quadro escreve apenas transform/opacity, que a placa de vídeo anima sem recalcular a página.

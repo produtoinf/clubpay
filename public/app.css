@@ -2977,3 +2977,13 @@ html[data-theme="light"] .h3-note i { background: rgba(60, 40, 24, .4); }
 /* Puxar a página além do topo não mostra mais uma faixa solta */
 html:has(> body.landing) { overscroll-behavior-y: none; }
 @media (min-width: 761px) and (max-height: 760px) { .hx-frame { padding-top: 106px; } .hx-copy .hw-cta { margin-top: 30px; } .hx-pill { margin-bottom: 18px; } }
+
+/* Rolagem macia (Lenis) e profundidade leve no topo: o texto e as luzes ficam para trás, o celular se aproxima */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.landing [tabindex="-1"]:focus { outline: none; }
+@media (min-width: 761px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js .hx-frame .hx-copy { transform: translate3d(0, calc(var(--hp, 0) * 34px), 0); }
+  .js .hx-frame .hx-bg { transform: translate3d(0, calc(var(--hp, 0) * 120px), 0); }
+  .js .hw .hw-stage { transform: scale(calc(.95 + var(--sp, 1) * .05)); transform-origin: 50% 0; will-change: transform; }
+}
