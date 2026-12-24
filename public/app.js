@@ -587,6 +587,10 @@
   // No celular a rolagem do próprio aparelho já é macia; com "reduzir movimento" ligado, nada muda.
   if (window.Lenis && document.body.classList.contains('landing') && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     var lenis = new window.Lenis({ lerp: .085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true });
+    // Tecla de rolagem no meio do deslize: encerra o deslize para o navegador obedecer à tecla
+    window.addEventListener('keydown', function (ev) {
+      if (lenis.isScrolling && /^(End|Home|PageUp|PageDown|ArrowUp|ArrowDown| )$/.test(ev.key)) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    }, true);
     document.addEventListener('click', function (ev) {
       if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       var a = ev.target.closest && ev.target.closest('a[href^="#"]:not(.skip-link)');
