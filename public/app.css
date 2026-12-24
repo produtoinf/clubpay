@@ -2965,3 +2965,15 @@ html[data-theme="light"] .h3-note b { color: #16120f; }
 html[data-theme="light"] .h3-note small { color: #4d453f; }
 html[data-theme="light"] .h3-note em { color: #b4500c; }
 html[data-theme="light"] .h3-note i { background: rgba(60, 40, 24, .4); }
+
+/* Topo e celular formam uma cena só: sem vão entre o botão e o aparelho, e a luz continua por trás dele */
+.hx-frame { min-height: 0; overflow: visible; padding: clamp(124px, 16vh, 176px) 20px 14px; }
+.hx-bg { bottom: auto; height: max(118vh, 860px); -webkit-mask-image: linear-gradient(transparent, #000 150px, #000 58%, transparent); mask-image: linear-gradient(transparent, #000 150px, #000 58%, transparent); }
+.hw .hw-stage { margin-top: 0; }
+.js .hx-frame { opacity: calc(1 - var(--hp, 0) * .2); }
+.js .hx-frame .hx-copy, .js .hw .hw-stage { transform: none; }
+.js .hw .hw-stage { opacity: 1; will-change: auto; }
+@media (max-width: 640px) { .hx-frame { padding: 116px 18px 22px; } }
+/* Puxar a página além do topo não mostra mais uma faixa solta */
+html:has(> body.landing) { overscroll-behavior-y: none; }
+@media (min-width: 761px) and (max-height: 760px) { .hx-frame { padding-top: 106px; } .hx-copy .hw-cta { margin-top: 30px; } .hx-pill { margin-bottom: 18px; } }
