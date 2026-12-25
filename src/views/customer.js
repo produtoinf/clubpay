@@ -1,6 +1,6 @@
 'use strict';
 const { html, raw, fmtInt } = require('./html');
-const { customerPage, flashBox } = require('./layout');
+const { customerPage, storeSocial, flashBox } = require('./layout');
 const { csrfField, progressBar, pushInvite } = require('./components');
 
 function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemptionQr, error, created, avisos }) {
@@ -120,7 +120,8 @@ function card(res, { ctx, qrSvg, logoUrl, wallets, googleUrl, redemption, redemp
     <a href="#recompensas">${icon(I.gift)}<small>Recompensas</small></a>
     <a href="${program.terms ? '#regras' : '#recompensas'}">${icon(I.doc)}<small>Regras</small></a>
   </nav>
-</div>`, program, { bodyClass: 'customer customer-app', manifest: `/cartao/${k.public_token}/app.webmanifest` });
+</div>`, program, { bodyClass: 'customer customer-app', manifest: `/cartao/${k.public_token}/app.webmanifest`,
+    social: storeSocial({ name: k.company_name, slug: k.company_slug }, program, `Seu cartão fidelidade · ${k.company_name}`, `Veja seus ${u.many} e recompensas.`) });
 }
 
 module.exports = { card };

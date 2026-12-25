@@ -4,7 +4,7 @@
  * Também gera a prévia estática do GitHub Pages (demo: true), que o join-demo.js preenche com o cartão do montador.
  */
 const { html, raw, fmtInt } = require('./html');
-const { customerPage, flashBox, brandFor, asset } = require('./layout');
+const { customerPage, storeSocial, flashBox, brandFor, asset } = require('./layout');
 const { csrfField, pushInvite } = require('./components');
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -40,7 +40,13 @@ function offer(program, rewards) {
     const per = Number(program.points_per_real) === 1 ? '1 ponto' : `${String(program.points_per_real).replace('.', ',')} pontos`;
     rule = first ? `Cada R$ 1 em compras vale ${per}. Com ${fmtInt(first.points_cost)} pontos, você ganha ${reward.toLowerCase()}.` : `Cada R$ 1 em compras vale ${per}, que viram recompensas.`;
   }
-  return { stamps, goal, reward, rule, unit: stamps ? 'Selos' : 'Pontos' };
+  return { stamps, goal, cost: first ? first.points_cost : 0, reward, rule, unit: stamps ? 'Selos' : 'Pontos' };
+}
+
+/** Prévia do link de cadastro. */
+function joinSocial(company, program, o) {
+  const prize = o.reward ? `Junte ${fmtInt(o.cost)} ${o.unit.toLowerCase()} e ganhe: ${o.reward}.` : `Junte ${o.unit.toLowerCase()} e ganhe recompensas.`;
+  return storeSocial(company, program, `Cartão fidelidade · ${company.name}`, `${prize} Cadastre-se em menos de um minuto, sem baixar aplicativo.`);
 }
 
 /** Cartão ilustrativo nas cores do programa. */
@@ -177,7 +183,7 @@ function join(res, { company, program, rewards, values, error, logoUrl, demo = f
     company, program, logoUrl, o, demo, demoBack, assetBase, client: 'Você',
     panel: html`${form(res, { company, o, values, error, demo, mailOn })}
       ${demo ? html`<template data-j-done>${donePanel(res, { o, demo: true, consent: false })}</template>` : ''}`,
-  }), program, { bodyClass: 'customer join-page', assetBase });
+  }), program, { bodyClass: 'customer join-page', assetBase, social: demo ? null : joinSocial(company, program, o) });
 }
 
 function joinDone(res, { ctx, logoUrl, emailSent, optinDone, wallets, googleUrl }) {
@@ -188,7 +194,7 @@ function joinDone(res, { ctx, logoUrl, emailSent, optinDone, wallets, googleUrl 
   return customerPage(`Cartão pronto · ${company.name}`, shell({
     company, program, logoUrl, o, client: first, balance: k.points_balance,
     panel: donePanel(res, { o, token: k.public_token, companyName: k.company_name, emailSent, email: k.customer_email, consent: !!k.marketing_consent, optinDone, wallets, googleUrl }),
-  }), program, { bodyClass: 'customer join-page' });
+  }), program, { bodyClass: 'customer join-page', social: joinSocial(company, program, o) });
 }
 
 function joinExists(res, { company, program, rewards, logoUrl, emailSent }) {
@@ -202,7 +208,7 @@ function joinExists(res, { company, program, rewards, logoUrl, emailSent }) {
         : 'Já existe um cartão para este e-mail. Para proteger seus dados, o link não aparece aqui: peça ao atendente para mostrar o QR do seu cartão.'}</p>
       <a class="jn-btn jn-btn-ghost" href="/c/${company.slug}">Voltar</a>
     </div>`,
-  }), program, { bodyClass: 'customer join-page' });
+  }), program, { bodyClass: 'customer join-page', social: joinSocial(company, program, o) });
 }
 
-module.exports = { join, joinDone, joinExists, offer, accentFor, maskEmail };
+module.exports = { joinSocial, join, joinDone, joinExists, offer, accentFor, maskEmail };
