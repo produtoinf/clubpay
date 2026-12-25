@@ -4,7 +4,8 @@
  * Também gera a prévia estática do GitHub Pages (demo: true), que o join-demo.js preenche com o cartão do montador.
  */
 const { html, raw, fmtInt } = require('./html');
-const { customerPage, flashBox, brandFor, asset } = require('./layout');
+const { customerPage, flashBox, brandFor, asset, langPicker } = require('./layout');
+const { t, lang } = require('../i18n');
 const { csrfField, pushInvite } = require('./components');
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -34,13 +35,13 @@ function offer(program, rewards) {
   const reward = first ? first.name : '';
   let rule;
   if (stamps) {
-    const per = program.stamps_per_purchase > 1 ? `${program.stamps_per_purchase} selos` : 'um selo';
-    rule = first ? `Cada compra soma ${per}. Com ${fmtInt(first.points_cost)} selos, ${reward.toLowerCase()} é seu.` : `Cada compra soma ${per}, que viram recompensas.`;
+    const per = program.stamps_per_purchase > 1 ? t('{n} selos', { n: program.stamps_per_purchase }) : t('um selo');
+    rule = first ? t('Cada compra soma {per}. Com {n} selos, {premio} é seu.', { per, n: fmtInt(first.points_cost), premio: reward.toLowerCase() }) : t('Cada compra soma {per}, que viram recompensas.', { per });
   } else {
-    const per = Number(program.points_per_real) === 1 ? '1 ponto' : `${String(program.points_per_real).replace('.', ',')} pontos`;
-    rule = first ? `Cada R$ 1 em compras vale ${per}. Com ${fmtInt(first.points_cost)} pontos, você ganha ${reward.toLowerCase()}.` : `Cada R$ 1 em compras vale ${per}, que viram recompensas.`;
+    const per = Number(program.points_per_real) === 1 ? t('1 ponto') : t('{n} pontos', { n: lang() === 'en' ? program.points_per_real : String(program.points_per_real).replace('.', ',') });
+    rule = first ? t('Cada R$ 1 em compras vale {per}. Com {n} pontos, você ganha {premio}.', { per, n: fmtInt(first.points_cost), premio: reward.toLowerCase() }) : t('Cada R$ 1 em compras vale {per}, que viram recompensas.', { per });
   }
-  return { stamps, goal, reward, rule, unit: stamps ? 'Selos' : 'Pontos' };
+  return { stamps, goal, reward, rule, unit: t(stamps ? 'Selos' : 'Pontos') };
 }
 
 /** Cartão ilustrativo nas cores do programa. */
@@ -60,7 +61,7 @@ function joinCard({ companyName, logoUrl, o, client, balance }) {
       : html`<span class="jn-pts"><i class="st on">${star}</i><span class="bar"><span style="width:${pct}%"></span></span><i class="st gift">${gift}</i></span>`}
   </div>
   <div class="jn-card-foot">
-    <span><small>Prêmio</small><b data-j-reward-card>${o.reward || 'Recompensas'}</b></span>
+    <span><small>Prêmio</small><b data-j-reward-card>${o.reward || t('Recompensas')}</b></span>
     <span class="r"><small>Cliente</small><b data-j-client>${client}</b></span>
   </div>
 </div>`;
@@ -73,12 +74,12 @@ function shell({ company, program, logoUrl, o, panel, demo, demoBack, assetBase,
   ${demo ? html`<div class="jn-demo-bar" role="note"><span><b>Prévia</b> da página onde os seus clientes se cadastram. Nesta demonstração nada é enviado.</span>
     <a href="${demoBack || './crie-seu-cartao.html'}">← Voltar ao montador</a></div>` : ''}
   <header class="jn-top">
-    <span class="jn-brand"><span class="jn-brand-logo" data-j-logo-top>${logoUrl ? html`<img src="${logoUrl}" alt="" width="34" height="34">` : initials(company.name)}</span><b data-j-name-top>${company.name}</b></span>
+    <span class="jn-brand"><span class="jn-brand-logo" data-j-logo-top>${logoUrl ? html`<img src="${logoUrl}" alt="" width="34" height="34">` : initials(company.name)}</span><b data-j-name-top>${company.name}</b></span>${langPicker()}
   </header>
   <div class="jn-grid">
     <section class="jn-intro">
       <p class="jn-chip"><i aria-hidden="true"></i>Cartão fidelidade</p>
-      <h1><span class="jn-nw">Cadastre-se</span> e ganhe <span class="jn-accent" data-j-reward>${o.reward ? o.reward.toLowerCase() : 'recompensas'}</span></h1>
+      <h1><span class="jn-nw">Cadastre-se</span> e ganhe <span class="jn-accent" data-j-reward>${o.reward ? o.reward.toLowerCase() : t('recompensas')}</span></h1>
       <p class="jn-lead" data-j-rule>${o.rule}</p>
     </section>
     <div class="jn-stage">
@@ -89,13 +90,13 @@ function shell({ company, program, logoUrl, o, panel, demo, demoBack, assetBase,
     <ol class="jn-steps">
       <li><span>Passo 1</span><b>Cadastre-se</b><small>Leva 30 segundos, uma vez só</small></li>
       <li><span>Passo 2</span><b>Guarde no celular</b><small>Apple Wallet ou Google Wallet, sem aplicativo</small></li>
-      <li><span>Passo 3</span><b>Mostre no caixa</b><small>e acumule ${o.stamps ? 'selos' : 'pontos'} a cada compra</small></li>
+      <li><span>Passo 3</span><b>Mostre no caixa</b><small>e acumule ${t(o.stamps ? 'selos' : 'pontos')} a cada compra</small></li>
     </ol>
   </div>
   <section class="jn-privacy" id="privacidade" aria-labelledby="pv-t">
     <h2 id="pv-t">Política de privacidade</h2>
     <p><b>Quem cuida dos dados:</b> <span data-j-name-pv>${company.name}</span>, com a plataforma ClubPay.
-      <b>Quais dados:</b> nome, e-mail, aniversário (se você informar) e o histórico de ${o.stamps ? 'selos' : 'pontos'} e resgates.
+      <b>Quais dados:</b> nome, e-mail, aniversário (se você informar) e o histórico de ${t(o.stamps ? 'selos' : 'pontos')} e resgates.
       <b>Para quê:</b> emitir e atualizar o seu cartão de fidelidade e, só se você aceitar, mandar avisos de presentes e novidades no cartão.
       <b>Seus direitos (LGPD):</b> você pode pedir acesso, correção ou exclusão dos seus dados ao estabelecimento. Os avisos podem ser desligados a qualquer momento na página do seu cartão.</p>
   </section>
@@ -119,7 +120,7 @@ function form(res, { company, o, values = {}, error = null, demo = false, mailOn
     <legend>Aniversário <small>· opcional</small></legend>
     <div class="jn-birth-row">
       <select name="birth_day" aria-label="Dia do aniversário" autocomplete="bday-day"><option value="">Dia</option>${Array.from({ length: 31 }, (_, i) => html`<option value="${i + 1}"${sel('birth_day', i + 1)}>${i + 1}</option>`)}</select>
-      <select name="birth_month" aria-label="Mês do aniversário" autocomplete="bday-month"><option value="">Mês</option>${MONTHS.map((m, i) => html`<option value="${i + 1}"${sel('birth_month', i + 1)}>${m}</option>`)}</select>
+      <select name="birth_month" aria-label="Mês do aniversário" autocomplete="bday-month"><option value="">Mês</option>${MONTHS.map((m, i) => html`<option value="${i + 1}"${sel('birth_month', i + 1)}>${t(m)}</option>`)}</select>
     </div>
     <p class="jn-help">Assim <span data-j-name-help>${company.name}</span> pode lembrar do seu dia.</p>
   </fieldset>
@@ -131,7 +132,7 @@ function form(res, { company, o, values = {}, error = null, demo = false, mailOn
     <input type="checkbox" name="marketing_consent" value="1"${values.marketing_consent ? raw(' checked') : ''}>
   </label>
   <button class="jn-btn" type="submit">Quero meu cartão ${arrow}</button>
-  <p class="jn-safe">${lock}<span>Seus dados ficam com <span data-j-name-safe>${company.name}</span> e o ClubPay, só para o programa de fidelidade.${mailOn ? ' O link do cartão também vai para o seu e-mail.' : ''}</span></p>
+  <p class="jn-safe">${lock}<span>Seus dados ficam com <span data-j-name-safe>${company.name}</span> e o ClubPay, só para o programa de fidelidade.${mailOn ? ` ${t('O link do cartão também vai para o seu e-mail.')}` : ''}</span></p>
 </form>`;
 }
 
@@ -154,8 +155,8 @@ function donePanel(res, { o, token, companyName, emailSent, email, consent, opti
   return html`<div class="jn-done">
   <span class="jn-ok">${check}</span>
   <h2>Pronto, o cartão é seu!</h2>
-  <p>${noWallet ? 'Guarde o link do seu cartão' : 'Guarde no celular'}: ${o.stamps ? 'vamos somar seus selos a cada visita' : 'seus pontos entram a cada compra'}.
-    ${demo ? 'Esta é só uma prévia: nenhum e-mail foi enviado. Na página real, o link do cartão vai para o e-mail do cliente.' : emailSent ? html`Também enviamos o link para <b>${maskEmail(email)}</b>.` : ''}</p>
+  <p>${t(noWallet ? 'Guarde o link do seu cartão' : 'Guarde no celular')}: ${t(o.stamps ? 'vamos somar seus selos a cada visita' : 'seus pontos entram a cada compra')}.
+    ${demo ? t('Esta é só uma prévia: nenhum e-mail foi enviado. Na página real, o link do cartão vai para o e-mail do cliente.') : emailSent ? html`Também enviamos o link para <b>${maskEmail(email)}</b>.` : ''}</p>
   ${!consent && !optinDone ? html`<form class="jn-optin is-cta" method="post" action="${demo ? '#' : `/cartao/${token}/avisos`}" data-j-optin>
     ${demo ? '' : csrfField(res)}<input type="hidden" name="on" value="1"><input type="hidden" name="volta" value="pronto">
     <small class="jn-kicker"><i aria-hidden="true"></i>Presentes e novidades</small>
@@ -173,8 +174,8 @@ function donePanel(res, { o, token, companyName, emailSent, email, consent, opti
 
 function join(res, { company, program, rewards, values, error, logoUrl, demo = false, demoBack, assetBase, mailOn = false }) {
   const o = offer(program, rewards);
-  return customerPage(`Cadastro · ${company.name}`, shell({
-    company, program, logoUrl, o, demo, demoBack, assetBase, client: 'Você',
+  return customerPage(`${t('Cadastro')} · ${company.name}`, shell({
+    company, program, logoUrl, o, demo, demoBack, assetBase, client: t('Você'),
     panel: html`${form(res, { company, o, values, error, demo, mailOn })}
       ${demo ? html`<template data-j-done>${donePanel(res, { o, demo: true, consent: false })}</template>` : ''}`,
   }), program, { bodyClass: 'customer join-page', assetBase });
@@ -185,7 +186,7 @@ function joinDone(res, { ctx, logoUrl, emailSent, optinDone, wallets, googleUrl 
   const o = offer(program, rewards);
   const company = { name: k.company_name, slug: k.company_slug };
   const first = String(k.customer_name).trim().split(/\s+/)[0];
-  return customerPage(`Cartão pronto · ${company.name}`, shell({
+  return customerPage(`${t('Cartão pronto')} · ${company.name}`, shell({
     company, program, logoUrl, o, client: first, balance: k.points_balance,
     panel: donePanel(res, { o, token: k.public_token, companyName: k.company_name, emailSent, email: k.customer_email, consent: !!k.marketing_consent, optinDone, wallets, googleUrl }),
   }), program, { bodyClass: 'customer join-page' });
@@ -193,13 +194,13 @@ function joinDone(res, { ctx, logoUrl, emailSent, optinDone, wallets, googleUrl 
 
 function joinExists(res, { company, program, rewards, logoUrl, emailSent }) {
   const o = offer(program, rewards);
-  return customerPage(`Cadastro · ${company.name}`, shell({
-    company, program, logoUrl, o, client: 'Você',
+  return customerPage(`${t('Cadastro')} · ${company.name}`, shell({
+    company, program, logoUrl, o, client: t('Você'),
     panel: html`<div class="jn-done">
       <span class="jn-ok">${check}</span>
       <h2>Você já participa!</h2>
-      <p>${emailSent ? 'Já existe um cartão para este e-mail. Enviamos o link do cartão para ele: confira sua caixa de entrada.'
-        : 'Já existe um cartão para este e-mail. Para proteger seus dados, o link não aparece aqui: peça ao atendente para mostrar o QR do seu cartão.'}</p>
+      <p>${t(emailSent ? 'Já existe um cartão para este e-mail. Enviamos o link do cartão para ele: confira sua caixa de entrada.'
+        : 'Já existe um cartão para este e-mail. Para proteger seus dados, o link não aparece aqui: peça ao atendente para mostrar o QR do seu cartão.')}</p>
       <a class="jn-btn jn-btn-ghost" href="/c/${company.slug}">Voltar</a>
     </div>`,
   }), program, { bodyClass: 'customer join-page' });

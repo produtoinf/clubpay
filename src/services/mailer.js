@@ -6,6 +6,8 @@
  */
 const config = require('../config');
 const { html } = require('../views/html');
+const i18n = require('../i18n');
+const { t } = i18n;
 
 const configured = () => Boolean(config.mail.resendKey && config.mail.from);
 
@@ -31,12 +33,12 @@ async function send({ to, subject, htmlBody, text }) {
 
 /** Link do cartão para o próprio cliente. */
 function cardEmail({ name, companyName, programName, cardUrl, accent = '#5c2d0e' }) {
-  const first = String(name || '').trim().split(/\s+/)[0] || 'Olá';
-  const subject = `Seu cartão ${programName}`;
-  const text = `${first}, seu cartão de fidelidade de ${companyName} está pronto.\n\n`
-    + `Abra o link para ver seus selos ou pontos e adicionar o cartão à carteira do celular:\n${cardUrl}\n\n`
-    + 'Este link é pessoal: não compartilhe.';
-  const htmlBody = String(html`<!DOCTYPE html><html lang="pt-BR"><body style="margin:0;background:#f4f1ee;font-family:Arial,Helvetica,sans-serif;color:#1b1410">
+  const first = String(name || '').trim().split(/\s+/)[0] || t('Olá');
+  const subject = t('Seu cartão {programa}', { programa: programName });
+  const text = `${t('{nome}, seu cartão de fidelidade de {loja} está pronto.', { nome: first, loja: companyName })}\n\n`
+    + `${t('Abra o link para ver seus selos ou pontos e adicionar o cartão à carteira do celular:')}\n${cardUrl}\n\n`
+    + t('Este link é pessoal: não compartilhe.');
+  const htmlBody = String(html`<!DOCTYPE html><html lang="${i18n.info().html}"><body style="margin:0;background:#f4f1ee;font-family:Arial,Helvetica,sans-serif;color:#1b1410">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ee;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
   <tr><td style="background:${accent};padding:26px 28px;color:#ffffff">
@@ -206,7 +208,7 @@ function renewalEmail({ ownerName, companyName, planName, kind, daysLeft, untilT
 }
 
 async function sendWelcome(to, info) {
-  return send({ to, ...welcomeEmail(info) });
+  return send({ to, ...i18n.run('pt', () => welcomeEmail(info)) }); // leva ao painel, que é em português
 }
 
 async function sendCardLink(to, info) {

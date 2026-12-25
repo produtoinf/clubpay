@@ -2,6 +2,7 @@
 const crypto = require('node:crypto');
 const config = require('./config');
 const dbm = require('./db');
+const { t } = require('./i18n');
 
 // ---------- Senhas (scrypt) ----------
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 };
@@ -142,7 +143,7 @@ function verifyCsrf(req, res, next) {
   const sent = (req.body && req.body._csrf) || req.get('x-csrf-token') || '';
   const expected = req.session ? req.session.csrf : parseCookies(req.headers.cookie)[CSRF_COOKIE];
   if (!expected || !sent || !safeEqual(sent, expected)) {
-    return res.status(403).send('Sessão expirada ou requisição inválida (CSRF). Volte e tente novamente.');
+    return res.status(403).send(t('Sessão expirada ou requisição inválida (CSRF). Volte e tente novamente.'));
   }
   next();
 }
@@ -162,7 +163,7 @@ function rateLimit({ windowMs, max, key = (req) => req.ip, message = 'Muitas ten
     entry.count++;
     if (entry.count > max) {
       res.setHeader('Retry-After', Math.ceil((entry.reset - now) / 1000));
-      return res.status(429).send(message);
+      return res.status(429).send(t(message));
     }
     next();
   };

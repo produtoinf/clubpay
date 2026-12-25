@@ -2,6 +2,8 @@
  * Usa o cartão montado em "Crie seu cartão" (salvo neste navegador). Nada é enviado: o formulário só mostra como fica. */
 (function () {
   'use strict';
+  var T = window.clubT || function (s, p) { return p ? s.replace(/\{(\w+)\}/g, function (m, k) { return k in p ? p[k] : m; }) : s; };
+  var LOC = document.documentElement.lang || 'pt-BR';
   var root = document.querySelector('[data-j-root]');
   if (!root) return;
   var $ = function (s) { return root.querySelector(s); };
@@ -24,12 +26,12 @@
     return ((w[0] || 'S')[0] + (w[1] ? w[1][0] : '')).toUpperCase();
   };
 
-  var name = (st.name || '').trim() || 'Seu negócio';
+  var name = (st.name || '').trim() || T('Seu negócio');
   var color = /^#[0-9a-f]{6}$/i.test(st.color || '') ? st.color : '#c2410c';
   var stamps = st.mode !== 'points';
   var goal = Number(st.goal) || (stamps ? 10 : 300);
   if (stamps) goal = Math.max(2, Math.min(12, goal));
-  var reward = (st.reward || '').trim() || 'Um presente surpresa';
+  var reward = (st.reward || '').trim() || T('Um presente surpresa');
   var icon = st.icon || '⭐';
   var light = luma(color) > .55;
 
@@ -43,7 +45,7 @@
   ['[data-j-name]', '[data-j-name-top]', '[data-j-name-pv]', '[data-j-name-help]', '[data-j-name-opt]', '[data-j-name-safe]'].forEach(function (s) {
     $$(s).forEach(function (el) { el.textContent = name; });
   });
-  document.title = 'Cadastro · ' + name + ' (prévia)';
+  document.title = T('Cadastro · {nome} (prévia)', { nome: name });
   $$('[data-j-logo], [data-j-logo-top]').forEach(function (el) {
     if (st.logo && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(st.logo)) {
       el.innerHTML = '';
@@ -56,10 +58,10 @@
   var lower = reward.charAt(0).toLowerCase() + reward.slice(1);
   $('[data-j-reward]').textContent = lower;
   $('[data-j-reward-card]').textContent = reward;
-  $('[data-j-unit]').textContent = stamps ? 'Selos' : 'Pontos';
+  $('[data-j-unit]').textContent = T(stamps ? 'Selos' : 'Pontos');
   $('[data-j-rule]').textContent = stamps
-    ? 'Cada compra soma um selo. Com ' + goal + ' selos, ' + lower + ' é seu.'
-    : 'Cada R$ 1 em compras vale 1 ponto. Com ' + goal.toLocaleString('pt-BR') + ' pontos, você ganha ' + lower + '.';
+    ? T('Cada compra soma um selo. Com {n} selos, {premio} é seu.', { n: goal, premio: lower })
+    : T('Cada R$ 1 em compras vale 1 ponto. Com {n} pontos, você ganha {premio}.', { n: goal.toLocaleString(LOC), premio: lower });
   var strip = $('[data-j-strip]');
   var count = $('[data-j-count]');
   if (stamps) {
@@ -75,7 +77,7 @@
     var bal = Math.round(goal * .4);
     strip.classList.remove('is-two');
     strip.innerHTML = '<span class="jn-pts"><i class="st on" style="font-size:22px">' + esc(icon) + '</i><span class="bar"><span style="width:40%"></span></span><i class="st gift" style="font-size:22px">🎁</i></span>';
-    count.textContent = bal.toLocaleString('pt-BR');
+    count.textContent = bal.toLocaleString(LOC);
   }
 
   // formulário de demonstração: valida e mostra a tela de sucesso, sem enviar nada
@@ -84,8 +86,8 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var fn = form.elements.name.value.trim(), em = form.elements.email.value.trim();
-    var msg = fn.length < 2 ? 'Informe seu nome.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? 'Informe um e-mail válido.'
-      : !form.elements.privacy.checked ? 'Para participar, aceite a política de privacidade.' : '';
+    var msg = fn.length < 2 ? T('Informe seu nome.') : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? T('Informe um e-mail válido.')
+      : !form.elements.privacy.checked ? T('Para participar, aceite a política de privacidade.') : '';
     if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     var optin = form.elements.marketing_consent.checked;
     panel.innerHTML = '';
@@ -97,8 +99,8 @@
     var bar = $('[data-j-strip] .bar span'); if (bar) bar.style.width = '0%';
     var o = $('[data-j-optin]');
     if (o) {
-      if (optin) o.outerHTML = '<p class="jn-good"><span>Combinado! Você vai receber os avisos no cartão.</span></p>';
-      else o.addEventListener('submit', function (e2) { e2.preventDefault(); o.outerHTML = '<p class="jn-good"><span>Combinado! Você vai receber os avisos no cartão.</span></p>'; });
+      if (optin) o.outerHTML = '<p class="jn-good"><span>' + T('Combinado! Você vai receber os avisos no cartão.') + '</span></p>';
+      else o.addEventListener('submit', function (e2) { e2.preventDefault(); o.outerHTML = '<p class="jn-good"><span>' + T('Combinado! Você vai receber os avisos no cartão.') + '</span></p>'; });
     }
     if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });

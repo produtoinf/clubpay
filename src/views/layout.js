@@ -5,6 +5,8 @@ const crypto = require('node:crypto');
 const { html, raw } = require('./html');
 const { footerWord } = require('./footer-word');
 const config = require('../config');
+const i18n = require('../i18n');
+const { t } = i18n;
 
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -25,18 +27,29 @@ const navBrand = () => html`<span class="brand brand-word"><span class="brand-na
 /** Prévia do link (WhatsApp, Instagram etc.): precisa de endereço completo. Sem ela, os apps pegam a primeira foto da página. */
 const siteUrl = () => (config.baseUrl.startsWith('https://') ? config.baseUrl : 'https://sejaclubpay.com.br').replace(/\/$/, '');
 
+/** Seletor de idioma (só nas páginas servidas: a versão estática do GitHub Pages não tem). Funciona sem JavaScript. */
+function langPicker(cls = '') {
+  const s = i18n.store();
+  if (!s || !s.url) return '';
+  const cur = i18n.info();
+  const flag = (l) => html`<img src="/static/flags/${l.flag}.svg" alt="" width="20" height="15">`;
+  return html`<details class="lang ${cls}" data-lang-pick><summary aria-label="${t('Idioma')}: ${cur.name}">${flag(cur)}<span>${cur.short}</span></summary>
+    <ul>${i18n.LANGS.map((l) => html`<li><a href="${s.url(l.id)}" lang="${l.html}" hreflang="${l.html}" rel="nofollow"${l.id === cur.id ? html` aria-current="true"` : ''}>${flag(l)}${l.name}</a></li>`)}</ul></details>`;
+}
+
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/', manifest = null } = {}) {
+  const full = title ? `${t(title)} · ClubPay` : t('ClubPay — Fidelidade digital');
   return html`<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${i18n.info().html}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
-<meta name="description" content="${description}">
+<title>${full}</title>
+<meta name="description" content="${t(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ClubPay">
-<meta property="og:title" content="${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}">
-<meta property="og:description" content="${description}">
+<meta property="og:title" content="${full}">
+<meta property="og:description" content="${t(description)}">
 <meta property="og:image" content="${siteUrl()}${asset('social/previa.jpg')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -51,14 +64,15 @@ ${manifest ? html`<link rel="manifest" href="${manifest}">
 ` : ''}<script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
 ${bodyClass.includes('landing') ? html`<script src="${asset('vendor/lenis.min.js', assetBase)}" defer></script>
-` : ''}<script src="${asset('app.js', assetBase)}" defer></script>
+` : ''}${i18n.lang() === 'pt' ? '' : html`<script src="${asset('i18n.js', assetBase)}" defer></script>
+`}<script src="${asset('app.js', assetBase)}" defer></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>`;
 }
 
 const flashBox = (flash) => flash
-  ? html`<div class="flash flash-${flash.type || 'ok'}" role="${flash.type === 'error' ? 'alert' : 'status'}">${flash.message}</div>`
+  ? html`<div class="flash flash-${flash.type || 'ok'}" role="${flash.type === 'error' ? 'alert' : 'status'}">${t(flash.message)}</div>`
   : '';
 
 /**
@@ -71,14 +85,14 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
   return html`${head(title, { bodyClass, assetBase: base })}
 <div class="depth" aria-hidden="true"><i class="depth-glow dg1"></i><i class="depth-glow dg2"></i><i class="depth-glow dg3"></i><i class="depth-grain"></i><i class="depth-fog"></i></div>
 <header class="site-header">
-  <div class="container nav">
+  <div class="container nav${staticSite ? '' : ' has-lang'}">
     <a href="${home}" aria-label="ClubPay — página inicial">${navBrand()}</a>
     <button class="tt" type="button" data-theme-toggle aria-label="Mudar para o tema claro" title="Tema claro">
       <span class="tt-track" aria-hidden="true"></span><svg class="tt-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><svg class="tt-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
     </button>
     ${staticSite
       ? html`<a class="nav-link-thin" href="${ctaHref}">Começar agora</a>`
-      : html`<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a>`}
+      : html`<div class="nav-end">${langPicker()}<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}"><span class="nav-long">Abrir painel</span><span class="nav-short">Painel</span></a></div>`}
   </div>
 </header>
 <main id="conteudo">${body}</main>
@@ -242,4 +256,4 @@ ${joinPage ? '' : html`<footer class="customer-footer"><span>Cartão digital por
 </body></html>`;
 }
 
-module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor, asset };
+module.exports = { langPicker, publicPage, appPage, customerPage, flashBox, icon, brand, brandFor, asset };

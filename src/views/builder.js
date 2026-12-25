@@ -1,5 +1,6 @@
 'use strict';
-const { html } = require('./html');
+const { html, fmtInt } = require('./html');
+const { t } = require('../i18n');
 const { publicPage, asset } = require('./layout');
 
 /**
@@ -41,7 +42,7 @@ const back = html`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="t
 
 const step = (n, title, hint, body) => html`
 <fieldset class="bld-step" data-step="${n}"${n === 1 ? '' : html` hidden`}>
-  <legend><span class="bld-q">${title}</span>${hint ? html`<span class="bld-hint">${hint}</span>` : ''}</legend>
+  <legend><span class="bld-q">${t(title)}</span>${hint ? html`<span class="bld-hint">${t(hint)}</span>` : ''}</legend>
   ${body}
 </fieldset>`;
 
@@ -53,7 +54,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
   const soon = staticSite && !appUrl && !user;
 
   return publicPage('Crie seu cartão', html`
-<section class="bld" data-builder data-types="${JSON.stringify(TYPES)}" data-emoji="${JSON.stringify(EMOJI_3D)}" data-emoji-base="${base}emoji/" data-signup="${signup}" data-steps="${STEPS}" aria-labelledby="bld-title">
+<section class="bld" data-builder data-types="${JSON.stringify(TYPES.map((x) => ({ ...x, label: t(x.label), reward: t(x.reward), name: t(x.name) })))}" data-emoji="${JSON.stringify(EMOJI_3D)}" data-emoji-base="${base}emoji/" data-signup="${signup}" data-steps="${STEPS}" aria-labelledby="bld-title">
   <div class="container">
     <header class="bld-head reveal">
       <p class="globe-chip"><span aria-hidden="true"></span>6 passos · 1 minuto · grátis</p>
@@ -104,7 +105,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
         <form class="bld-form" data-form novalidate>
           ${step(1, 'Qual é o seu tipo de negócio?', 'Usamos isso para sugerir cores, ícone e prêmio. Você pode mudar tudo depois.', html`
             <div class="bld-types">
-              ${TYPES.map((t) => html`<button type="button" class="bld-type" data-type="${t.id}" aria-pressed="false"><span class="e" aria-hidden="true">${e3d(t.emoji, base, 40)}</span><span>${t.label}</span></button>`)}
+              ${TYPES.map((x) => html`<button type="button" class="bld-type" data-type="${x.id}" aria-pressed="false"><span class="e" aria-hidden="true">${e3d(x.emoji, base, 40)}</span><span>${t(x.label)}</span></button>`)}
             </div>`)}
 
           ${step(2, 'Como se chama o seu negócio?', 'É o nome que aparece no topo do cartão.', html`
@@ -126,16 +127,16 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
           ${step(3, 'Escolha o visual do cartão', 'Cor, ícone dos selos e fundo.', html`
             <div class="bld-group"><span class="bld-label">Cor</span>
               <div class="bld-swatches">
-                ${COLORS.map(([c, n]) => html`<button type="button" class="bld-swatch" data-color="${c}" style="--c:${c}" aria-label="${n}" aria-pressed="false"></button>`)}
+                ${COLORS.map(([c, n]) => html`<button type="button" class="bld-swatch" data-color="${c}" style="--c:${c}" aria-label="${t(n)}" aria-pressed="false"></button>`)}
                 <label class="bld-swatch bld-custom" title="Outra cor"><span class="sr-only">Outra cor</span><input type="color" data-field="color" value="#c2410c"></label>
               </div></div>
             <div class="bld-group"><span class="bld-label">Ícone dos selos</span>
               <div class="bld-icons">
-                ${ICONS.map((i) => html`<button type="button" class="bld-icon" data-icon="${i}" aria-pressed="false" aria-label="Ícone ${EMOJI_3D[i] || i}">${e3d(i, base, 30)}</button>`)}
+                ${ICONS.map((i) => html`<button type="button" class="bld-icon" data-icon="${i}" aria-pressed="false" aria-label="Ícone ${t(EMOJI_3D[i]) || i}">${e3d(i, base, 30)}</button>`)}
               </div></div>
             <div class="bld-group"><span class="bld-label">Fundo</span>
               <div class="bld-bgs">
-                ${[['liso', 'Liso'], ['degrade', 'Degradê'], ['padrao', 'Padrão']].map(([v, l]) => html`<button type="button" class="bld-bg bld-bg-${v}" data-bg="${v}" aria-pressed="false"><span>${l}</span></button>`)}
+                ${[['liso', 'Liso'], ['degrade', 'Degradê'], ['padrao', 'Padrão']].map(([v, l]) => html`<button type="button" class="bld-bg bld-bg-${v}" data-bg="${v}" aria-pressed="false"><span>${t(l)}</span></button>`)}
               </div></div>`)}
 
           ${step(4, 'Que tipo de programa você quer?', 'Dá para trocar depois, enquanto nenhum cliente tiver saldo.', html`
@@ -150,7 +151,7 @@ function builder({ user = null, staticSite = false, appUrl = '', assetBase = nul
             <div class="bld-group" data-only="stamps"><span class="bld-label">Selos para ganhar o prêmio</span>
               <div class="bld-chips">${[6, 8, 10, 12].map((n) => html`<button type="button" class="bld-chip" data-goal="${n}" aria-pressed="false">${n}</button>`)}</div></div>
             <div class="bld-group" data-only="points" hidden><span class="bld-label">Pontos para ganhar o prêmio <span class="muted">(1 ponto por real)</span></span>
-              <div class="bld-chips">${[100, 300, 500, 1000].map((n) => html`<button type="button" class="bld-chip" data-goal="${n}" aria-pressed="false">${n.toLocaleString('pt-BR')}</button>`)}</div></div>
+              <div class="bld-chips">${[100, 300, 500, 1000].map((n) => html`<button type="button" class="bld-chip" data-goal="${n}" aria-pressed="false">${fmtInt(n)}</button>`)}</div></div>
             <label class="bld-field"><span class="bld-label">Prêmio</span>
               <input type="text" data-field="reward" maxlength="40" placeholder="Ex.: Um café grátis"></label>`)}
 

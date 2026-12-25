@@ -1,4 +1,5 @@
 'use strict';
+const i18n = require('../i18n');
 /** Template literal com escape automático. Use raw() para HTML confiável já montado. */
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 const raw = (s) => new Raw(String(s));
@@ -13,13 +14,14 @@ function render(v) {
   return esc(v);
 }
 
-function html(strings, ...values) {
+function html(parts, ...values) {
+  const strings = i18n.localize(parts); // só os textos fixos do modelo; os valores não passam pelo dicionário
   let out = strings[0];
   for (let i = 0; i < values.length; i++) out += render(values[i]) + strings[i + 1];
   return new Raw(out);
 }
 
-const fmtInt = (n) => Number(n || 0).toLocaleString('pt-BR');
+const fmtInt = (n) => Number(n || 0).toLocaleString(i18n.info().html);
 const fmtMoney = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 /** Datas são gravadas em UTC (SQLite datetime('now')); exibidas no fuso de São Paulo. */
 const fmtDate = (s) => {

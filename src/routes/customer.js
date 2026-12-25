@@ -10,6 +10,7 @@ const push = require('../services/push');
 const views = require('../views/customer');
 const joinViews = require('../views/join');
 const mailer = require('../services/mailer');
+const { t, info } = require('../i18n');
 
 const router = express.Router();
 const publicLimiter = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: 'Muitas solicitações. Aguarde alguns minutos.' });
@@ -29,7 +30,7 @@ router.get('/marca/:slug/logo.png', (req, res) => {
 // Cadastro do cliente
 router.get('/c/:slug', (req, res) => {
   const company = loyalty.getCompanyBySlug(req.params.slug);
-  if (!company) return res.status(404).send('Programa não encontrado.');
+  if (!company) return res.status(404).send(t('Programa não encontrado.'));
   const program = loyalty.getProgram(company.id);
   res.send(String(joinViews.join(res, { company, program, rewards: loyalty.listRewards(company.id, { onlyActive: true }), logoUrl: logoUrlFor(program, company.slug), mailOn: mailer.configured() })));
 });
@@ -39,7 +40,7 @@ const mailInfo = (company, program, name) => ({ name, companyName: company.name,
 
 router.post('/c/:slug', publicLimiter, sec.verifyCsrf, async (req, res, next) => {
   const company = loyalty.getCompanyBySlug(req.params.slug);
-  if (!company) return res.status(404).send('Programa não encontrado.');
+  if (!company) return res.status(404).send(t('Programa não encontrado.'));
   const program = loyalty.getProgram(company.id);
   const rewards = loyalty.listRewards(company.id, { onlyActive: true });
   const logoUrl = logoUrlFor(program, company.slug);
@@ -67,7 +68,7 @@ router.post('/c/:slug', publicLimiter, sec.verifyCsrf, async (req, res, next) =>
 // Cartão pronto (logo depois do cadastro)
 router.get('/cartao/:token/pronto', (req, res) => {
   const ctx = loyalty.getCardContextByToken(req.params.token);
-  if (!ctx) return res.status(404).send('Cartão não encontrado.');
+  if (!ctx) return res.status(404).send(t('Cartão não encontrado.'));
   const wallets = wallet.status();
   let googleUrl = null;
   if (wallets.google.configured && ctx.card.status === 'active') {
@@ -92,7 +93,7 @@ router.post('/cartao/:token/avisos', publicLimiter, sec.verifyCsrf, (req, res, n
     res.redirect(303, `/cartao/${req.params.token}?avisos=${on ? 'on' : 'off'}#avisos`);
   } catch (e) {
     if (!e.expose) return next(e);
-    res.status(e.status || 400).send(e.message);
+    res.status(e.status || 400).send(t(e.message));
   }
 });
 
@@ -116,7 +117,7 @@ router.get('/cartao/:token/app.webmanifest', (req, res) => {
   if (!ctx) return res.sendStatus(404);
   const url = `/cartao/${ctx.card.public_token}`;
   res.type('application/manifest+json').send(JSON.stringify({
-    id: url, name: ctx.program.name, short_name: ctx.card.company_name.slice(0, 24), lang: 'pt-BR', start_url: url, scope: '/', display: 'standalone',
+    id: url, name: ctx.program.name, short_name: ctx.card.company_name.slice(0, 24), lang: info().html, start_url: url, scope: '/', display: 'standalone',
     background_color: ctx.program.bg_color, theme_color: ctx.program.bg_color,
     icons: [{ src: `/marca/${ctx.card.company_slug}/logo.png?v=${encodeURIComponent(ctx.program.updated_at)}`, sizes: 'any', type: 'image/png' }],
   }));
@@ -125,7 +126,7 @@ router.get('/cartao/:token/app.webmanifest', (req, res) => {
 // Página do cartão
 async function renderCard(req, res, extra = {}) {
   const ctx = loyalty.getCardContextByToken(req.params.token);
-  if (!ctx) return res.status(404).send('Cartão não encontrado.');
+  if (!ctx) return res.status(404).send(t('Cartão não encontrado.'));
   const wallets = wallet.status();
   let googleUrl = null;
   if (wallets.google.configured && ctx.card.status === 'active') {
@@ -160,8 +161,8 @@ router.post('/cartao/:token/resgatar', publicLimiter, sec.verifyCsrf, async (req
 router.get('/cartao/:token/apple.pkpass', (req, res) => {
   const ctx = loyalty.getCardContextByToken(req.params.token);
   if (!ctx) return res.sendStatus(404);
-  if (!wallet.apple.isConfigured()) return res.status(503).send('Apple Wallet não configurada nesta instalação do ClubPay.');
-  if (ctx.card.status !== 'active') return res.status(409).send('Cartão inativo.');
+  if (!wallet.apple.isConfigured()) return res.status(503).send(t('Apple Wallet não configurada nesta instalação do ClubPay.'));
+  if (ctx.card.status !== 'active') return res.status(409).send(t('Cartão inativo.'));
   res.set({
     'Content-Type': 'application/vnd.apple.pkpass',
     'Content-Disposition': `attachment; filename="${ctx.card.serial}.pkpass"`,

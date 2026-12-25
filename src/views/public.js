@@ -4,6 +4,7 @@ const path = require('node:path');
 const { html } = require('./html');
 const { publicPage, flashBox, asset } = require('./layout');
 const { csrfField, passCard } = require('./components');
+const { t } = require('../i18n');
 
 /** Cartões fictícios da ilustração do topo (lojas inventadas), de trás para a frente. `img` = ícone 3D em public/hero/. */
 const WALLET_CARDS = [
@@ -40,20 +41,20 @@ function card3d(c, i, open, base) {
       ? html`<span class="h3-progress" aria-hidden="true"><i style="width:${Math.round((n / total) * 100)}%"></i></span>`
       : html`<span class="h3-beans" aria-hidden="true">${Array.from({ length: total }, (_, k) => html`<i class="${k < n ? 'on' : ''}"></i>`)}</span>`;
   return html`<button type="button" class="h3-card${open ? ' is-open' : ''}" data-h3-card="${i}" aria-expanded="${open ? 'true' : 'false'}"
-    aria-label="${`Cartão ${c.name}: ${n} de ${total} ${c.label.toLowerCase()}. Faltam ${left} para ${c.reward.toLowerCase()}.`}"
+    aria-label="${t('Cartão {nome}: {n} de {total} {unidade}. Faltam {faltam} para {premio}.', { nome: c.name, n, total, unidade: t(c.label).toLowerCase(), faltam: left, premio: t(c.reward).toLowerCase() })}"
     style="--bg:${c.bg};--bg2:${c.bg2};--fg:${c.fg};--edge:${c.edge || c.bg};--i:${i}">
     <span class="h3-gloss" aria-hidden="true"></span>
     <span class="h3-head">
       <span class="h3-logo">${hasImg ? html`<img src="${base}hero/${c.img}" alt="" width="48" height="48" decoding="async">` : c.icon}</span>
       <b>${c.name}</b>
-      <span class="h3-val"><small>${c.label}</small>${c.stamps ? `${n}/${total}` : n}</span>
+      <span class="h3-val"><small>${t(c.label)}</small>${c.stamps ? `${n}/${total}` : n}</span>
     </span>
     <span class="h3-strip">${strip}</span>
     <span class="h3-body" aria-hidden="true">
       <span class="h3-coins" style="--cols:${Math.min(total, 5)}">${Array.from({ length: Math.min(total, 10) }, (_, k) => html`<i class="${k < n ? 'on' : ''}">${k < n ? CHECK : ''}</i>`)}</span>
       <span class="h3-foot">
         <span><small>Cliente</small>${c.holder}</span>
-        <span><small>Faltam ${left} para</small>${c.reward}</span>
+        <span><small>${t('Faltam {n} para', { n: left })}</small>${t(c.reward)}</span>
       </span>
       <span class="h3-qr">${qrSvg(`CP:DEMO${i}${c.name.length}`)}</span>
     </span>
@@ -86,7 +87,7 @@ function phone3d(base) {
       </div>
     </div>
   </div>
-  <ul class="h3-notes" aria-label="Benefícios para o seu negócio">${notes.map((n, k) => html`<li class="h3-note h3-note-${n.side}" style="--y:${n.y}%;--len:${n.len}px;--k:${k}"><span><em>${String(k + 1).padStart(2, '0')}</em><b>${n.t}</b><small>${n.d}</small></span><i aria-hidden="true"></i></li>`)}</ul>
+  <ul class="h3-notes" aria-label="Benefícios para o seu negócio">${notes.map((n, k) => html`<li class="h3-note h3-note-${n.side}" style="--y:${n.y}%;--len:${n.len}px;--k:${k}"><span><em>${String(k + 1).padStart(2, '0')}</em><b>${t(n.t)}</b><small>${t(n.d)}</small></span><i aria-hidden="true"></i></li>`)}</ul>
   <p class="h3-hint" aria-hidden="true">Toque num cartão · mova o mouse</p>
 </div>`;
 }
@@ -191,7 +192,7 @@ function landing({ user = null, staticSite = false, appUrl = '', repoUrl = '', a
   <div class="container">
     <header class="section-head reveal"><p class="eyebrow">Recursos</p><h2>Tudo o que um programa de fidelidade profissional precisa</h2></header>
     <div class="feature-grid">
-      ${features.map(([t, d], i) => html`<article class="feature scroll-card"><h3>${t}</h3><p>${d}</p></article>`)}
+      ${features.map(([name, d]) => html`<article class="feature scroll-card"><h3>${t(name)}</h3><p>${t(d)}</p></article>`)}
     </div>
   </div>
 </section>
@@ -247,9 +248,9 @@ function clientDemo({ staticSite = false, assetBase = null } = {}) {
   const { join } = require('./join');
   const base = assetBase || (staticSite ? './static/' : '/static/');
   return join({ locals: { csrf: '' } }, {
-    company: { name: 'Seu negócio', slug: 'demo' },
-    program: { name: 'Seu negócio', bg_color: '#c2410c', fg_color: '#ffffff', label_color: '#fddbc4', loyalty_mode: 'stamps', stamps_per_purchase: 1, points_per_real: 1 },
-    rewards: [{ name: 'Um presente surpresa', points_cost: 10, active: 1 }],
+    company: { name: t('Seu negócio'), slug: 'demo' },
+    program: { name: t('Seu negócio'), bg_color: '#c2410c', fg_color: '#ffffff', label_color: '#fddbc4', loyalty_mode: 'stamps', stamps_per_purchase: 1, points_per_real: 1 },
+    rewards: [{ name: t('Um presente surpresa'), points_cost: 10, active: 1 }],
     demo: true, demoBack: staticSite ? './crie-seu-cartao.html' : '/crie-seu-cartao', assetBase: base,
   });
 }
@@ -258,8 +259,8 @@ function authShell(title, subtitle, inner, flash) {
   return publicPage(title, html`
 <section class="auth">
   <div class="auth-card reveal">
-    <h1>${title}</h1>
-    <p class="muted">${subtitle}</p>
+    <h1>${t(title)}</h1>
+    <p class="muted">${t(subtitle)}</p>
     ${flashBox(flash)}
     ${inner}
   </div>
@@ -272,7 +273,7 @@ function signup(res, { values = {}, error = null, plan = '', cycle = 'mensal', p
 <form method="post" action="/cadastro" class="form" novalidate>
   ${csrfField(res)}
   ${chosen ? html`<input type="hidden" name="plan" value="${plan}"><input type="hidden" name="cycle" value="${cycle}">
-  <p class="notice small">Plano escolhido: <strong>${chosen.name} ${cycle === 'anual' ? 'anual' : 'mensal'}</strong>. Depois de criar a conta, você vai direto para o pagamento.</p>` : ''}
+  <p class="notice small">Plano escolhido: <strong>${chosen.name} ${t(cycle === 'anual' ? 'anual' : 'mensal')}</strong>. Depois de criar a conta, você vai direto para o pagamento.</p>` : ''}
   <label>Nome da empresa<input name="company_name" required maxlength="80" autocomplete="organization" value="${values.company_name || ''}"></label>
   <label>Seu nome<input name="owner_name" required maxlength="80" autocomplete="name" value="${values.owner_name || ''}"></label>
   <label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="email" value="${values.email || ''}"></label>
@@ -298,8 +299,8 @@ function login(res, { email = '', error = null, next = '' } = {}) {
 
 function errorPage(status, message) {
   return publicPage('Erro', html`<section class="auth"><div class="auth-card">
-  <p class="eyebrow">Erro ${status}</p><h1>${status === 404 ? 'Página não encontrada' : status === 403 ? 'Acesso negado' : 'Algo deu errado'}</h1>
-  <p class="muted">${message}</p><a class="btn btn-primary" href="/">Voltar ao início</a></div></section>`);
+  <p class="eyebrow">Erro ${status}</p><h1>${t(status === 404 ? 'Página não encontrada' : status === 403 ? 'Acesso negado' : 'Algo deu errado')}</h1>
+  <p class="muted">${t(message)}</p><a class="btn btn-primary" href="/">Voltar ao início</a></div></section>`);
 }
 
 module.exports = { authShell, landing, signup, login, errorPage, builder: require('./builder').builder, clientDemo };

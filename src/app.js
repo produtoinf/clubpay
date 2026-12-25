@@ -41,6 +41,7 @@ function createApp() {
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
   app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 200 }));
+  app.use(require('./i18n').middleware); // idioma do site e das páginas do cliente
   app.use(sec.loadSession);
   app.use(sec.ensureCsrf);
   app.use(flash);

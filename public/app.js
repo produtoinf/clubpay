@@ -1,6 +1,7 @@
 /* ClubPay — melhorias progressivas (o site funciona sem JavaScript). */
 (function () {
   'use strict';
+  var T = window.clubT || function (s, p) { return p ? s.replace(/\{(\w+)\}/g, function (m, k) { return k in p ? p[k] : m; }) : s; };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -675,13 +676,19 @@
     if ('ResizeObserver' in window) new ResizeObserver(function () { remeasure(); }).observe(document.querySelector('main') || document.body);
   }
 
+  // ---------- Seletor de idioma: mantém a seção (#) da página e fecha ao tocar fora ----------
+  $$('[data-lang-pick]').forEach(function (d) {
+    document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+  });
+
   // ---------- Botão sol/lua: alterna tema claro e escuro com uma transição circular ----------
   var tApi = window.__clubpayTheme;
   $$('[data-theme-toggle]').forEach(function (btn) {
     var sync = function () {
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      btn.setAttribute('aria-label', dark ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
-      btn.title = dark ? 'Tema claro' : 'Tema escuro';
+      btn.setAttribute('aria-label', T(dark ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'));
+      btn.title = T(dark ? 'Tema claro' : 'Tema escuro');
     };
     sync();
     btn.addEventListener('click', function () {
