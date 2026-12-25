@@ -6,6 +6,7 @@ const sec = require('./security');
 const loyalty = require('./services/loyalty');
 const wallet = require('./wallet');
 const views = require('./views/public');
+const i18n = require('./i18n');
 
 function createApp() {
   const app = express();
@@ -44,6 +45,7 @@ function createApp() {
   app.use(sec.loadSession);
   app.use(sec.ensureCsrf);
   app.use(flash);
+  app.use(i18n.middleware);
   app.use(require('./services/analytics').middleware);
 
   app.use(require('./routes/public'));
@@ -51,13 +53,13 @@ function createApp() {
   app.use('/app', require('./routes/admin'));
   app.use('/adm', require('./routes/adm'));
 
-  app.use((req, res) => res.status(404).send(String(views.errorPage(404, 'O endereço acessado não existe.'))));
+  app.use((req, res) => res.status(404).send(i18n.page(req, res, views.errorPage(404, 'O endereço acessado não existe.'))));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     const status = err.status || err.statusCode || 500;
     if (status >= 500) console.error(err);
     const msg = err.expose || status === 403 ? err.message : status === 413 ? 'Arquivo ou formulário grande demais.' : 'Erro inesperado. Tente novamente.';
-    res.status(status).send(String(views.errorPage(status, msg)));
+    res.status(status).send(i18n.page(req, res, views.errorPage(status, msg)));
   });
   return app;
 }

@@ -78,7 +78,7 @@ function publicPage(title, body, { user = null, bodyClass = 'site', staticSite =
     </button>
     ${staticSite
       ? html`<a class="nav-link-thin" href="${ctaHref}">Começar agora</a>`
-      : html`<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a>`}
+      : html`<div class="nav-end">${raw('<!--idiomas-->')}<a class="nav-link-thin" href="${user ? '/app' : '/entrar'}">Abrir painel</a></div>`}
   </div>
 </header>
 <main id="conteudo">${body}</main>
