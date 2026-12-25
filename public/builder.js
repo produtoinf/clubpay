@@ -15,6 +15,12 @@
   var EMOJI_BASE = root.getAttribute('data-emoji-base') || '';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Textos no idioma da página: o servidor manda as traduções em data-tx no <html>; em português não há nada a trocar.
+  var TEXTS = JSON.parse(document.documentElement.getAttribute('data-tx') || '{}');
+  var txt = function (s, v) { return (TEXTS[s] || s).replace(/\{(\w+)\}/g, function (all, k) { return v && k in v ? v[k] : all; }); };
+  var LOCALE = { en: 'en-US', es: 'es-AR' }[document.documentElement.lang] || 'pt-BR';
+  var fmt = function (n) { return n.toLocaleString(LOCALE); };
+
   var def = byId.outro;
   var state = { type: '', name: '', logo: '', color: def.color, icon: def.icon, bg: 'degrade', mode: def.mode, goal: def.goal, reward: def.reward };
   var touched = {}; // o que a pessoa escolheu à mão não é trocado pelas sugestões do tipo de negócio
@@ -25,6 +31,7 @@
     if (saved && typeof saved === 'object') {
       Object.keys(state).forEach(function (k) { if (typeof saved[k] === typeof state[k]) state[k] = saved[k]; });
       touched = saved.touched || {};
+      if (!touched.reward) state.reward = (byId[state.type] || def).reward; // sugestão no idioma atual
     }
   } catch (e) { /* armazenamento indisponível */ }
   var save = function () {
@@ -41,7 +48,7 @@
     return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
   };
   var initials = function (s) {
-    var w = (s || 'Seu negócio').trim().split(/\s+/).filter(function (x) { return /[\wÀ-ÿ]/.test(x); });
+    var w = (s || txt('Seu negócio')).trim().split(/\s+/).filter(function (x) { return /[\wÀ-ÿ]/.test(x); });
     return ((w[0] || 'S')[0] + (w[1] ? w[1][0] : (w[0] || 'N')[1] || '')).toUpperCase();
   };
   var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -69,7 +76,7 @@
   // teste do cartão: quantos selos/pontos a prévia mostra (null = valor de exemplo)
   var demo = null, demoKey = '', justAdded = -1;
   var renderPreview = function () {
-    var name = state.name.trim() || (state.type ? byId[state.type].name : 'Seu negócio');
+    var name = state.name.trim() || (state.type ? byId[state.type].name : txt('Seu negócio'));
     var c = state.color, light = luma(c) > .42, fg = light ? '#1b1410' : '#ffffff';
     var bg = state.bg === 'liso' ? c
       : 'linear-gradient(150deg,' + mix(c, '#ffffff', .22) + ' 0%,' + c + ' 48%,' + mix(c, '#000000', .38) + ' 100%)';
@@ -84,7 +91,7 @@
     $('[data-logo-prev]').innerHTML = logoHtml;
     $('[data-name]').textContent = name;
     $('[data-notif-name]').textContent = name;
-    $('[data-reward]').textContent = state.reward.trim() || 'Seu prêmio';
+    $('[data-reward]').textContent = state.reward.trim() || txt('Seu prêmio');
 
     var pattern = state.bg === 'padrao'
       ? '<div class="bcard-pattern" aria-hidden="true">' + new Array(19).join('<i>' + emo(state.icon) + '</i>') + '</div>' : '';
@@ -101,21 +108,21 @@
           + (i < have ? emo(state.icon) : last ? emo('🎁', 'ghost') : '') + '</span>';
       }
       strip.innerHTML = pattern + '<div class="bcard-stamps n' + goal + '">' + cells + '</div>';
-      $('[data-count-label]').textContent = 'Selos';
+      $('[data-count-label]').textContent = txt('Selos');
       $('[data-count]').textContent = have + '/' + goal;
-      $('[data-reward-label]').textContent = full ? 'Prêmio liberado' : 'Faltam ' + (goal - have) + ' para';
-      msg = full ? 'Cartela completa! Seu prêmio está liberado.' : have === 0 ? 'Prêmio resgatado! A cartela recomeçou.' : 'Novo selo! Agora você tem ' + have + ' de ' + goal + '.';
-      $('[data-demo-label]').textContent = full ? 'Resgatar prêmio' : 'Dar um selo';
+      $('[data-reward-label]').textContent = full ? txt('Prêmio liberado') : txt('Faltam {n} para', { n: goal - have });
+      msg = full ? txt('Cartela completa! Seu prêmio está liberado.') : have === 0 ? txt('Prêmio resgatado! A cartela recomeçou.') : txt('Novo selo! Agora você tem {n} de {total}.', { n: have, total: goal });
+      $('[data-demo-label]').textContent = txt(full ? 'Resgatar prêmio' : 'Dar um selo');
     } else {
       var g = state.goal, pts = demo === null ? Math.round(g * .64) : demo, pct = Math.min(100, Math.round(pts / g * 100));
       full = pts >= g;
       strip.innerHTML = pattern + '<div class="bcard-points"><span class="ic">' + emo(state.icon) + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="ic' + (full ? ' ready' : '') + '">' + emo('🎁') + '</span></div>';
-      $('[data-count-label]').textContent = 'Pontos';
-      $('[data-count]').textContent = pts.toLocaleString('pt-BR');
-      $('[data-reward-label]').textContent = full ? 'Prêmio liberado' : 'Faltam ' + (g - pts).toLocaleString('pt-BR') + ' pontos para';
+      $('[data-count-label]').textContent = txt('Pontos');
+      $('[data-count]').textContent = fmt(pts);
+      $('[data-reward-label]').textContent = full ? txt('Prêmio liberado') : txt('Faltam {n} pontos para', { n: fmt(g - pts) });
       var step = Math.max(10, Math.round(g / 8 / 10) * 10);
-      msg = full ? 'Pontos suficientes! Seu prêmio está liberado.' : pts === 0 ? 'Prêmio resgatado! Os pontos recomeçaram.' : '+' + step + ' pontos! Agora você tem ' + pts.toLocaleString('pt-BR') + '.';
-      $('[data-demo-label]').textContent = full ? 'Resgatar prêmio' : 'Somar ' + step + ' pontos';
+      msg = full ? txt('Pontos suficientes! Seu prêmio está liberado.') : pts === 0 ? txt('Prêmio resgatado! Os pontos recomeçaram.') : txt('+{n} pontos! Agora você tem {total}.', { n: step, total: fmt(pts) });
+      $('[data-demo-label]').textContent = full ? txt('Resgatar prêmio') : txt('Somar {n} pontos', { n: step });
     }
     $('[data-notif-msg]').textContent = msg;
     card.classList.toggle('is-full', full);
@@ -140,7 +147,7 @@
     $$('[data-only="' + state.mode + '"] [data-goal]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-goal')) === state.goal)); });
     var t = state.type ? byId[state.type] : null;
     $$('[data-rec]').forEach(function (r) { r.hidden = !t || r.getAttribute('data-rec') !== t.mode; });
-    $('[data-field="name"]').placeholder = 'Ex.: ' + (t ? t.name : 'Café da Esquina');
+    $('[data-field="name"]').placeholder = txt('Ex.: {nome}', { nome: (t || byId.cafe).name });
     $('[data-field="color"]').value = state.color;
     $('[data-logo-remove]').hidden = !state.logo;
     var nm = $('[data-field="name"]'); if (document.activeElement !== nm) nm.value = state.name;
@@ -194,11 +201,11 @@
     var f = e.target.files && e.target.files[0];
     logoErr.hidden = true;
     if (!f) return;
-    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) { logoErr.textContent = 'Use uma imagem PNG, JPG, WebP ou SVG.'; logoErr.hidden = false; e.target.value = ''; return; }
-    if (f.size > MAX_LOGO) { logoErr.textContent = 'A imagem tem mais de 2 MB. Escolha uma menor.'; logoErr.hidden = false; e.target.value = ''; return; }
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) { logoErr.textContent = txt('Use uma imagem PNG, JPG, WebP ou SVG.'); logoErr.hidden = false; e.target.value = ''; return; }
+    if (f.size > MAX_LOGO) { logoErr.textContent = txt('A imagem tem mais de 2 MB. Escolha uma menor.'); logoErr.hidden = false; e.target.value = ''; return; }
     var rd = new FileReader();
     rd.onload = function () { state.logo = String(rd.result); update(); };
-    rd.onerror = function () { logoErr.textContent = 'Não foi possível ler a imagem.'; logoErr.hidden = false; };
+    rd.onerror = function () { logoErr.textContent = txt('Não foi possível ler a imagem.'); logoErr.hidden = false; };
     rd.readAsDataURL(f);
   });
 
@@ -251,14 +258,14 @@
   var renderSummary = function () {
     var t = state.type ? byId[state.type] : null;
     var rows = [
-      ['Negócio', (state.name.trim() || (t ? t.name : 'Seu negócio')) + (t ? ' · ' + t.label : '')],
-      ['Logo', state.logo ? 'Enviada' : 'Iniciais do nome'],
-      ['Visual', { liso: 'Fundo liso', degrade: 'Fundo degradê', padrao: 'Fundo com padrão' }[state.bg] + ' · ícone ' + state.icon],
-      ['Programa', state.mode === 'stamps' ? state.goal + ' selos (1 por visita ou compra)' : state.goal.toLocaleString('pt-BR') + ' pontos (1 por real gasto)'],
+      ['Negócio', (state.name.trim() || (t ? t.name : txt('Seu negócio'))) + (t ? ' · ' + t.label : '')],
+      ['Logo', txt(state.logo ? 'Enviada' : 'Iniciais do nome')],
+      ['Visual', txt({ liso: 'Fundo liso', degrade: 'Fundo degradê', padrao: 'Fundo com padrão' }[state.bg]) + ' · ' + txt('ícone') + ' ' + state.icon],
+      ['Programa', state.mode === 'stamps' ? txt('{n} selos (1 por visita ou compra)', { n: state.goal }) : txt('{n} pontos (1 por real gasto)', { n: fmt(state.goal) })],
       ['Prêmio', state.reward.trim() || '—'],
     ];
     $('[data-summary]').innerHTML = rows.map(function (r) {
-      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + (r[0] === 'Visual' ? '<i class="dot" style="background:' + esc(state.color) + '"></i>' : '') + esc(r[1]) + '</dd></div>';
+      return '<div><dt>' + esc(txt(r[0])) + '</dt><dd>' + (r[0] === 'Visual' ? '<i class="dot" style="background:' + esc(state.color) + '"></i>' : '') + esc(r[1]) + '</dd></div>';
     }).join('');
   };
 
@@ -269,7 +276,7 @@
     next.disabled = !canNext();
     next.hidden = cur === STEPS;
     backBtn.hidden = cur === 1;
-    $('[data-of]').textContent = cur + ' de ' + STEPS;
+    $('[data-of]').textContent = txt('{n} de {total}', { n: cur, total: STEPS });
     $('[data-bar]').style.width = (cur / STEPS * 100) + '%';
     $('.bld-bar').setAttribute('aria-valuenow', String(cur));
   };

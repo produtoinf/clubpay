@@ -271,6 +271,7 @@ function signup(res, { values = {}, error = null, plan = '', cycle = 'mensal', p
   return authShell('Cadastre sua empresa', 'Crie a conta da empresa e o programa de fidelidade. Leva menos de um minuto.', html`
 <form method="post" action="/cadastro" class="form" novalidate>
   ${csrfField(res)}
+  ${res.locals.lang && res.locals.lang !== 'pt' ? html`<p class="notice small">Por enquanto, o painel e a página dos seus clientes são em português.</p>` : ''}
   ${chosen ? html`<input type="hidden" name="plan" value="${plan}"><input type="hidden" name="cycle" value="${cycle}">
   <p class="notice small">Plano escolhido: <strong>${chosen.name} ${cycle === 'anual' ? 'anual' : 'mensal'}</strong>. Depois de criar a conta, você vai direto para o pagamento.</p>` : ''}
   <label>Nome da empresa<input name="company_name" required maxlength="80" autocomplete="organization" value="${values.company_name || ''}"></label>

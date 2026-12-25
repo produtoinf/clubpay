@@ -2987,3 +2987,23 @@ html.lenis { scroll-behavior: auto; }
   .js .hx-frame .hx-bg { transform: translate3d(0, calc(var(--hp, 0) * 120px), 0); }
   .js .hw .hw-stage { transform: scale(calc(.95 + var(--sp, 1) * .05)); transform-origin: 50% 0; will-change: transform; }
 }
+
+/* ---------- Seletor de idiomas no cabeçalho do site ---------- */
+.nav-end { display: flex; align-items: center; gap: clamp(8px, 1.6vw, 22px); }
+.lang { position: relative; color: #f5f5f7; }
+.lang summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px; cursor: pointer; list-style: none; font: 400 .9rem/1 var(--font-inter); border-radius: 10px; transition: color .25s; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:focus-visible, .lang a:focus-visible { outline: 2px solid #f0832e; outline-offset: 2px; }
+.lang summary:hover, .lang[open] summary { color: #f0a064; }
+.lang ul { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 172px; margin: 0; padding: 6px; list-style: none; text-align: left;
+  background: #17171a; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; box-shadow: 0 24px 50px -18px rgba(0,0,0,.8); }
+.lang a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 9px; color: inherit; text-decoration: none; font: 400 .95rem/1 var(--font-inter); }
+.lang a b { width: 22px; font-weight: 500; font-size: .78rem; opacity: .6; }
+.lang a:hover { background: rgba(255,255,255,.08); }
+.lang a[aria-current] { color: #f0a064; }
+html[data-theme="light"] .lang { color: #16120f; }
+html[data-theme="light"] .lang summary:hover, html[data-theme="light"] .lang[open] summary, html[data-theme="light"] .lang a[aria-current] { color: #b4510f; }
+html[data-theme="light"] .lang ul { background: #fffdfa; border-color: rgba(40,28,18,.12); box-shadow: 0 24px 50px -22px rgba(90,50,20,.45); }
+html[data-theme="light"] .lang a:hover { background: rgba(40,28,18,.06); }
+@media (max-width: 560px) { .lang svg { display: none; } .nav-end { gap: 6px; } .nav-end .nav-link-thin { font-size: .92rem; white-space: nowrap; } }
+@media (max-width: 345px) { .nav-end { gap: 2px; } .nav-end .nav-link-thin { font-size: .84rem; } .lang summary { padding: 0 4px; } }

@@ -7,13 +7,14 @@ const mailer = require('../services/mailer');
 const billing = require('../services/billing');
 const config = require('../config');
 const views = require('../views/public');
+const i18n = require('../i18n');
 
 const router = express.Router();
 
 const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Muitas tentativas de login. Aguarde 15 minutos.' });
 const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: 'Muitos cadastros a partir deste endereço. Tente mais tarde.' });
 
-router.get('/', (req, res) => res.send(String(views.landing({ user: req.user }))));
+router.get('/', (req, res) => res.send(i18n.page(req, res, views.landing({ user: req.user }))));
 
 // Endereços da antiga vitrine estática (GitHub Pages), para links já divulgados continuarem funcionando.
 const legacy = { '/index.html': '/', '/crie-seu-cartao.html': '/crie-seu-cartao', '/pagina-do-cliente.html': '/pagina-do-cliente' };
@@ -21,14 +22,14 @@ for (const [from, to] of Object.entries(legacy)) router.get(from, (req, res) => 
 
 router.get('/pagina-do-cliente', (req, res) => res.send(String(views.clientDemo())));
 
-router.get('/crie-seu-cartao', (req, res) => res.send(String(views.builder({ user: req.user }))));
+router.get('/crie-seu-cartao', (req, res) => res.send(i18n.page(req, res, views.builder({ user: req.user }))));
 
 const planParam = (v) => (billing.PLANS[String(v || '')] ? String(v) : '');
 const cycleParam = (v) => (v === 'anual' ? 'anual' : 'mensal');
 
 router.get('/cadastro', (req, res) => {
   if (req.user) return res.redirect('/app');
-  res.send(String(views.signup(res, { plan: planParam(req.query.plano), cycle: cycleParam(req.query.ciclo), plans: billing.PLANS })));
+  res.send(i18n.page(req, res, views.signup(res, { plan: planParam(req.query.plano), cycle: cycleParam(req.query.ciclo), plans: billing.PLANS })));
 });
 
 router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) => {
@@ -65,13 +66,13 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
     res.redirect('/app/assinatura');
   } catch (e) {
     if (!e.expose) return next(e);
-    res.status(400).send(String(views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), cycle: cycleParam(b.cycle), plans: billing.PLANS })));
+    res.status(400).send(i18n.page(req, res, views.signup(res, { values: b, error: e.message, plan: planParam(b.plan), cycle: cycleParam(b.cycle), plans: billing.PLANS })));
   }
 });
 
 router.get('/entrar', (req, res) => {
   if (req.user) return res.redirect('/app');
-  res.send(String(views.login(res, { next: safeNext(req.query.next) })));
+  res.send(i18n.page(req, res, views.login(res, { next: safeNext(req.query.next) })));
 });
 
 router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
@@ -80,7 +81,7 @@ router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res) => {
   const password = String(req.body.password || '');
   const next = safeNext(req.body.next);
   const user = db.prepare(`SELECT u.*, c.status AS company_status, c.blocked AS company_blocked FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = ?`).get(email);
-  const fail = (msg = 'E-mail ou senha incorretos.') => res.status(401).send(String(views.login(res, { email, error: msg, next })));
+  const fail = (msg = 'E-mail ou senha incorretos.') => res.status(401).send(i18n.page(req, res, views.login(res, { email, error: msg, next })));
 
   if (!user) { sec.verifyPassword(password, sec.DUMMY_HASH); return fail(); }
   if (user.locked_until && new Date(user.locked_until + 'Z') > new Date()) {
