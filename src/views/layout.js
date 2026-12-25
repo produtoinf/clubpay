@@ -25,7 +25,7 @@ const navBrand = () => html`<span class="brand brand-word"><span class="brand-na
 /** Prévia do link (WhatsApp, Instagram etc.): precisa de endereço completo. Sem ela, os apps pegam a primeira foto da página. */
 const siteUrl = () => (config.baseUrl.startsWith('https://') ? config.baseUrl : 'https://sejaclubpay.com.br').replace(/\/$/, '');
 
-function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/', manifest = null } = {}) {
+function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/', manifest = null, social = null } = {}) {
   return html`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -34,10 +34,10 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ClubPay">
-<meta property="og:title" content="${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}">
-<meta property="og:description" content="${description}">
-<meta property="og:image" content="${siteUrl()}${asset('social/previa.jpg')}">
+<meta property="og:site_name" content="${social ? social.site : 'ClubPay'}">
+<meta property="og:title" content="${social ? social.title : title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}">
+<meta property="og:description" content="${social ? social.description : description}">
+<meta property="og:image" content="${siteUrl()}${social ? social.image : asset('social/previa.jpg')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -231,10 +231,15 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
 </body></html>`;
 }
 
+/** Prévia do link da loja: nome, prêmio e imagem dela (a do ClubPay fala com o lojista, não com o cliente). */
+const storeSocial = (company, program, title, description) => ({
+  site: company.name, title, description, image: `/marca/${company.slug}/previa.png?v=${encodeURIComponent(program.updated_at)}`,
+});
+
 /** Layout das páginas do cliente final (cadastro e cartão), com as cores da empresa. */
-function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/', manifest = null } = {}) {
+function customerPage(title, body, program, { bodyClass = 'customer', assetBase = '/static/', manifest = null, social = null } = {}) {
   const joinPage = bodyClass.includes('join-page');
-  return html`${head(title, { bodyClass, assetBase, manifest })}
+  return html`${head(title, { bodyClass, assetBase, manifest, social })}
 <main id="conteudo" class="customer-main" style="--brand-bg:${program ? program.bg_color : '#5c2d0e'};--brand-fg:${program ? program.fg_color : '#fff'};--brand-label:${program ? program.label_color : '#fddbc4'}">
   ${body}
 </main>
@@ -242,4 +247,4 @@ ${joinPage ? '' : html`<footer class="customer-footer"><span>Cartão digital por
 </body></html>`;
 }
 
-module.exports = { publicPage, appPage, customerPage, flashBox, icon, brand, brandFor, asset };
+module.exports = { publicPage, appPage, customerPage, storeSocial, flashBox, icon, brand, brandFor, asset };

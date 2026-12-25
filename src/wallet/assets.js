@@ -122,4 +122,4 @@ function zip(files) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-module.exports = { solidPng, letterPng, hexToRgb, rgbCss, zip };
+module.exports = { solidPng, letterPng, encodePng, hexToRgb, rgbCss, zip };
