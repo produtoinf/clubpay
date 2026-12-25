@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { html, raw } = require('./html');
 const { footerWord } = require('./footer-word');
+const config = require('../config');
 
 // Versão dos arquivos estáticos (hash do conteúdo): força o navegador a baixar CSS/JS novos a cada deploy.
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -21,6 +22,9 @@ const brand = brandFor();
 /** Logotipo da barra superior do site: "Club Pay" escrito em Inter ExtraLight, com "Pay" em laranja. */
 const navBrand = () => html`<span class="brand brand-word"><span class="brand-name">Club<span>Pay</span></span></span>`;
 
+/** Prévia do link (WhatsApp, Instagram etc.): precisa de endereço completo. Sem ela, os apps pegam a primeira foto da página. */
+const siteUrl = () => (config.baseUrl.startsWith('https://') ? config.baseUrl : 'https://sejaclubpay.com.br').replace(/\/$/, '');
+
 function head(title, { bodyClass = '', description = 'ClubPay — cartões de fidelidade digitais para Apple Wallet e Google Wallet.', assetBase = '/static/', manifest = null } = {}) {
   return html`<!DOCTYPE html>
 <html lang="pt-BR">
@@ -29,6 +33,14 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}</title>
 <meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClubPay">
+<meta property="og:title" content="${title ? `${title} · ClubPay` : 'ClubPay — Fidelidade digital'}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${siteUrl()}${asset('social/previa.jpg')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="preload" href="${assetBase}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assetBase}fonts/inter-extralight-latin.woff2" as="font" type="font/woff2" crossorigin>
