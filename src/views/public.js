@@ -277,6 +277,8 @@ function signup(res, { values = {}, error = null, plan = '', cycle = 'mensal', p
   <label>Nome da empresa<input name="company_name" required maxlength="80" autocomplete="organization" value="${values.company_name || ''}"></label>
   <label>Seu nome<input name="owner_name" required maxlength="80" autocomplete="name" value="${values.owner_name || ''}"></label>
   <label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="email" value="${values.email || ''}"></label>
+  <label>WhatsApp (opcional)<input name="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 91234-5678" aria-describedby="wa-hint" value="${values.whatsapp || ''}">
+    <small id="wa-hint" class="muted">Para a equipe ClubPay ajudar você a começar e falar sobre a sua conta.</small></label>
   <label>Senha<input name="password" type="password" required minlength="10" autocomplete="new-password" aria-describedby="pw-hint">
     <small id="pw-hint" class="muted">Mínimo de 10 caracteres, com letras e números.</small></label>
   <label class="check"><input type="checkbox" name="accept" value="1" required> <span>Li e aceito os termos de uso e a política de privacidade.</span></label>

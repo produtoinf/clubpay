@@ -108,3 +108,114 @@ test('Minha conta: troca o nome da pessoa, o nome da empresa e a senha', async (
   const { hash } = dbm.get().prepare("SELECT password_hash AS hash FROM users WHERE email = 'rosa@exemplo.com'").get();
   assert.ok(require('../src/security').verifyPassword('NovaSenha2026', hash));
 });
+
+test('avisos: o sino conta os chamados, a resposta fica não lida até abrir, e o aparelho recebe a notificação', async (t) => {
+  const crypto = require('node:crypto');
+  loyalty.createCompany({ companyName: 'Loja Sino', ownerName: 'Bia', email: 'bia@exemplo.com', password: 'SenhaForte123' });
+  const bia = await login('bia@exemplo.com'), equipe = await staffLogin(), rosa = await loginOwner(baseUrl, 'rosa@exemplo.com', 'NovaSenha2026');
+  const avisos = async (c, area) => (await c.get(`/${area}/avisos`)).json();
+  const antes = await avisos(equipe, 'adm');
+
+  // Aparelhos: um da equipe e um da loja
+  const real = global.fetch, got = []; let status = 201;
+  t.after(() => { global.fetch = real; });
+  global.fetch = async (url, o) => { if (!String(url).startsWith('https://fcm.')) return real(url, o); got.push(String(url).split('/').pop()); return new Response(null, { status }); };
+  const device = (name) => { const k = crypto.createECDH('prime256v1'); k.generateKeys(); return { endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, p256dh: k.getPublicKey('base64url'), auth: crypto.randomBytes(16).toString('base64url') }; };
+  assert.equal((await equipe.post('/adm/avisos/aparelho', device('equipe'), '/adm/chamados')).status, 200);
+  assert.equal((await bia.post('/app/avisos/aparelho', device('bia'), '/app/suporte')).status, 200);
+  assert.equal((await bia.post('/app/avisos/aparelho', { ...device('x'), endpoint: 'https://localhost/x' }, '/app/suporte')).status, 400);
+  assert.equal((await fetch(`${baseUrl}/adm/avisos`, { redirect: 'manual' })).status, 302, 'sem login não mostra nada');
+  const seguinte = () => new Promise((r) => setTimeout(r, 50));
+
+  // Abrir chamado: número sobe no adm e o aparelho da equipe é avisado
+  const path = (await bia.post('/app/suporte', { subject: 'Preciso de ajuda', body: 'O leitor não abre.' })).headers.get('location');
+  await seguinte();
+  const novo = await avisos(equipe, 'adm');
+  assert.equal(novo.n, antes.n + 1);
+  assert.ok(novo.last > antes.last);
+  assert.equal(novo.title, 'Chamado de Loja Sino');
+  assert.equal(novo.url, path.replace('/app/suporte', '/adm/chamados'));
+  assert.deepEqual(got, ['equipe']);
+  assert.match(await (await equipe.get('/adm')).text(), new RegExp(`class="nav-n" data-aviso-n >${novo.n}<`));
+
+  // Resposta da equipe: não lida só para a loja dona do chamado, até ela abrir
+  await equipe.post(`${novo.url}/responder`, { body: 'Atualize a página.' }, novo.url);
+  await seguinte();
+  assert.deepEqual(got, ['equipe', 'bia']);
+  assert.equal((await avisos(equipe, 'adm')).n, antes.n);
+  assert.equal((await avisos(bia, 'app')).n, 1);
+  assert.equal((await avisos(rosa, 'app')).n, 0);
+  assert.match(await (await bia.get('/app/suporte')).text(), /Nova resposta/);
+  // A equipe olhando o painel da loja não marca como lida
+  const d = dbm.get(), cid = d.prepare(`SELECT id FROM companies WHERE name = 'Loja Sino'`).get().id;
+  d.prepare('UPDATE sessions SET read_only = 1 WHERE user_id IN (SELECT id FROM users WHERE company_id = ?)').run(cid);
+  await bia.get(path);
+  assert.equal((await avisos(bia, 'app')).n, 1);
+  d.prepare('UPDATE sessions SET read_only = 0').run();
+  await bia.get(path);
+  assert.equal((await avisos(bia, 'app')).n, 0);
+
+  // Desligar o aparelho; aparelho que sumiu é esquecido; quem saiu de ADMIN_EMAILS não recebe
+  await bia.post('/app/avisos/aparelho', { off: '1', endpoint: 'https://fcm.googleapis.com/fcm/send/bia' }, '/app/suporte');
+  config.adminEmails = [];
+  await bia.post(`${path}/responder`, { body: 'Oi' }, path); await seguinte();
+  assert.equal(got.length, 2);
+  config.adminEmails = ['equipe@clubpay.test']; status = 410;
+  await bia.post(`${path}/responder`, { body: 'Oi de novo' }, path); await seguinte();
+  assert.equal(got.length, 3);
+  assert.equal(d.prepare('SELECT COUNT(*) AS n FROM support_devices').get().n, 0);
+
+  // Plano vencido: o sino continua; e perguntar sozinho não prolonga o login
+  d.prepare(`UPDATE companies SET created_at = datetime('now', '-30 days') WHERE id = ?`).run(cid);
+  assert.equal((await bia.get('/app/avisos')).status, 200);
+  const exp = () => d.prepare('SELECT MIN(expires_at) AS e FROM sessions WHERE user_id IN (SELECT id FROM users WHERE company_id = ?)').get(cid).e;
+  d.prepare('UPDATE sessions SET expires_at = ?').run(Date.now() + 600000);
+  const e = exp(); await bia.get('/app/avisos'); assert.equal(exp(), e);
+  await bia.get('/app/suporte'); assert.ok(exp() > e);
+});
+
+test('banco antigo: conversas de antes da novidade entram como lidas', () => {
+  const file = require('node:path').join(require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'clubpay-')), 'a.db');
+  const old = dbm.open(file);
+  old.exec(`INSERT INTO companies (id, name, slug) VALUES (1, 'A', 'a'); INSERT INTO support_tickets (id, company_id, subject) VALUES (1, 1, 'x');
+    INSERT INTO support_messages (id, ticket_id, author_type, author_name, body) VALUES (7, 1, 'staff', 'E', 'oi'); ALTER TABLE support_tickets DROP COLUMN owner_seen;`);
+  old.close();
+  const d = dbm.open(file);
+  assert.equal(d.prepare('SELECT owner_seen FROM support_tickets').get().owner_seen, 7);
+  d.close();
+});
+
+test('WhatsApp do assinante: opcional no cadastro, cobrado no painel e visível para a equipe', async () => {
+  const wa = require('../src/services/whatsapp');
+  for (const [v, d] of [['(11) 91234-5678', '5511912345678'], ['011 91234 5678', '5511912345678'], ['+55 11 91234-5678', '5511912345678'], ['5511912345678', '5511912345678'], ['(55) 99123-4567', '5555991234567'], ['+351 912 345 678', '351912345678'], ['', '']]) assert.equal(wa.clean(v), d, v);
+  for (const v of ['123', '91234-5678', 'abc', '11 11111111111', '<b>']) assert.throws(() => wa.clean(v), /WhatsApp válido/, v);
+
+  const page = await fetch(`${baseUrl}/cadastro`), cookie = page.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const csrf = csrfOf(await page.text());
+  const signup = (data) => fetch(`${baseUrl}/cadastro`, { method: 'POST', redirect: 'manual', headers: { cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _csrf: csrf, owner_name: 'Lia', password: 'SenhaForte123', accept: '1', ...data }) });
+  const bad = await signup({ company_name: 'Com Zap', email: 'zap@exemplo.com', whatsapp: '123' });
+  assert.equal(bad.status, 400);
+  assert.match(await bad.text(), /WhatsApp válido[\s\S]*value="123"/);
+  assert.equal((await signup({ company_name: 'Com Zap', email: 'zap@exemplo.com', whatsapp: '(11) 91234-5678' })).status, 302);
+  assert.equal((await signup({ company_name: 'Sem Zap', email: 'semzap@exemplo.com' })).status, 302);
+
+  assert.doesNotMatch(await (await (await login('zap@exemplo.com')).get('/app')).text(), /Falta o seu WhatsApp/);
+  const sem = await login('semzap@exemplo.com');
+  assert.match(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+  const equipe = await staffLogin();
+  const semLista = await (await equipe.get('/adm/empresas?whatsapp=sem')).text();
+  assert.ok(semLista.includes('Sem Zap') && !semLista.includes('Com Zap'));
+  assert.match(await (await equipe.get('/adm/empresas?q=91234-5678')).text(), /Com Zap[\s\S]*wa\.me\/5511912345678/);
+
+  // Funcionário não é cobrado nem muda o número
+  const role = (r) => dbm.get().prepare("UPDATE users SET role = ? WHERE email = 'semzap@exemplo.com'").run(r);
+  role('staff');
+  assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+  await sem.post('/app/conta/whatsapp', { whatsapp: '(21) 98888-7777' }, '/app/conta');
+  const number = () => dbm.get().prepare("SELECT whatsapp FROM companies WHERE name = 'Sem Zap'").get().whatsapp;
+  assert.equal(number(), null);
+  role('owner');
+  await sem.post('/app/conta/whatsapp', { whatsapp: '(21) 98888-7777' }, '/app');
+  assert.equal(number(), '5521988887777');
+  assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+});

@@ -12,6 +12,7 @@ const settings = require('../services/settings');
 const qrViews = require('../views/qrcode');
 const billing = require('../services/billing');
 const support = require('../services/support');
+const whatsapp = require('../services/whatsapp');
 const supportViews = require('../views/support');
 
 const router = express.Router();
@@ -33,7 +34,7 @@ router.use((req, res, next) => {
 router.use((req, res, next) => {
   const st = billing.status(cid(req));
   res.locals.billing = st;
-  if (st.state === 'expired' && !req.path.startsWith('/assinatura') && !req.path.startsWith('/suporte') && !req.path.startsWith('/conta')) {
+  if (st.state === 'expired' && !req.path.startsWith('/assinatura') && !req.path.startsWith('/suporte') && !req.path.startsWith('/avisos') && !req.path.startsWith('/conta')) {
     if (req.method === 'GET') return res.redirect('/app/assinatura');
     res.flash('error', 'O plano venceu. Renove a assinatura para continuar usando o painel.');
     return res.redirect('/app/assinatura');
@@ -263,6 +264,17 @@ router.post('/conta/perfil', action((req, res) => {
   res.redirect('/app/conta');
 }));
 
+// WhatsApp do assinante, para a equipe ClubPay fazer o acompanhamento
+router.post('/conta/whatsapp', action((req, res) => {
+  if (!canRenameCompany(req)) throw new loyalty.DomainError('Só o proprietário ou um administrador pode mudar o WhatsApp da empresa.');
+  const number = whatsapp.clean(req.body.whatsapp);
+  if (!number) throw new loyalty.DomainError('Informe um WhatsApp válido, com DDD.');
+  db().prepare('UPDATE companies SET whatsapp = ? WHERE id = ?').run(number, cid(req));
+  audit(req, 'account.whatsapp', 'company', cid(req));
+  res.flash('ok', 'WhatsApp salvo. Obrigado!');
+  res.redirect(sec.safeBack(req, '/app/conta', '/app'));
+}));
+
 const passwordLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 10, key: (req) => `pw${req.user.id}`, message: 'Muitas tentativas. Espere alguns minutos e tente de novo.' });
 router.post('/conta/senha', passwordLimiter, action((req, res) => {
   const row = db().prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
@@ -281,6 +293,14 @@ router.post('/conta/senha', passwordLimiter, action((req, res) => {
 
 // ---------------- Suporte ----------------
 const supportLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 30, key: (req) => `s${req.user.id}`, message: 'Muitas mensagens em pouco tempo. Tente de novo mais tarde.' });
+// Avisos de resposta do suporte
+router.get('/avisos', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(support.ownerNotice(cid(req))); });
+router.post('/avisos/aparelho', (req, res) => {
+  const who = req.user.id;
+  if (req.body.off === '1') { push.removeDevice('app', who, req.body.endpoint); return res.json({ ok: true }); }
+  const ok = push.addDevice('app', who, req.body);
+  res.status(ok ? 200 : 400).json({ ok });
+});
 router.get('/suporte', (req, res) => send(res, supportViews.ownerList(req, res, { tickets: support.listForCompany(cid(req)) })));
 router.post('/suporte', supportLimiter, action(async (req, res) => {
   const id = support.createTicket(req.user, { subject: req.body.subject, body: req.body.body });
@@ -289,7 +309,11 @@ router.post('/suporte', supportLimiter, action(async (req, res) => {
   res.redirect(`/app/suporte/${id}`);
 }));
 router.get('/suporte/:id', (req, res, next) => {
-  try { send(res, supportViews.ownerTicket(req, res, { t: support.getTicket(req.params.id, cid(req)) })); } catch (e) { next(e); }
+  try {
+    const t = support.getTicket(req.params.id, cid(req));
+    if (!req.session.readOnly) support.markSeen(t); // a equipe olhando o painel não conta como leitura do comércio
+    send(res, supportViews.ownerTicket(req, res, { t }));
+  } catch (e) { next(e); }
 });
 router.post('/suporte/:id/responder', supportLimiter, action(async (req, res) => {
   const t = support.ownerReply(req.user, req.params.id, req.body.body);

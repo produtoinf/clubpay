@@ -1,0 +1,39 @@
+/* Sino, número e aviso na tela dos chamados (painel e adm) */
+[data-aviso-n][hidden] { display: none !important; }
+.nav-n, .bell-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #d92d20; color: #fff; font: 700 .72rem/1 var(--font, sans-serif); font-variant-numeric: tabular-nums; }
+.nav-n { margin-left: auto; }
+.bell { position: relative; display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--p-line); background: var(--p-surface); color: var(--p-ink-2); }
+.bell:hover { color: var(--p-ink); background: var(--p-side-hover); }
+.bell:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.bell svg { width: 18px; height: 18px; }
+.bell-n { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: .68rem; box-shadow: 0 0 0 2px var(--p-bg); }
+.badge-new { background: #d92d20; color: #fff; }
+
+.aviso-area { position: fixed; z-index: 90; top: 76px; right: 20px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.aviso-toast { pointer-events: auto; display: flex; align-items: flex-start; border-radius: 14px; border: 1px solid var(--p-line); background: var(--p-surface); color: var(--p-ink); box-shadow: 0 16px 40px rgba(0, 0, 0, .28); animation: aviso-in .28s ease-out; }
+.aviso-toast a { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 14px 4px 14px 16px; color: inherit; text-decoration: none; }
+.aviso-toast strong { font-size: .95rem; }
+.aviso-toast span { color: var(--p-muted); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-toast em { margin-top: 5px; font-style: normal; font-weight: 600; font-size: .88rem; color: var(--p-accent); }
+.aviso-toast button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--p-muted); font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.aviso-toast button:hover { color: var(--p-ink); }
+@keyframes aviso-in { from { opacity: 0; transform: translateY(-10px); } }
+
+.aviso-box { margin-bottom: 16px; }
+.aviso-box[hidden], .aviso-box [hidden] { display: none; }
+.aviso-box > div { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.aviso-box p { margin: 0; flex: 1 1 260px; }
+.aviso-box .aviso-err { flex-basis: 100%; color: var(--bad); }
+
+@media (max-width: 900px) { .bell { width: 44px; height: 44px; } }
+@media (max-width: 600px) { .aviso-area { left: 16px; right: 16px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .aviso-toast { animation: none; } }
+
+/* Pedido do WhatsApp do assinante */
+.wa-ask { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--p-accent); background: var(--p-accent-soft); }
+.wa-ask p { flex: 1 1 280px; margin: 0; display: grid; gap: 2px; color: var(--p-ink); }
+.wa-ask p span { color: var(--p-ink-2); font-size: .88rem; }
+.wa-ask input[type="tel"] { flex: 0 1 200px; min-width: 0; width: auto; margin: 0; }
+.wa-link { white-space: nowrap; }
+@media (max-width: 600px) { .wa-ask input[type="tel"] { flex: 1 1 140px; } }
+body.app .card > .form + .form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--p-line); }

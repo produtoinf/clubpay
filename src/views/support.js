@@ -2,6 +2,7 @@
 const { html, fmtInt, fmtDate } = require('./html');
 const { appPage } = require('./layout');
 const { csrfField, emptyState } = require('./components');
+const push = require('../services/push');
 const { STATUS_LABELS, SUBJECT_MAX, BODY_MAX } = require('../services/support');
 
 const BADGE = { open: 'badge-warn', answered: 'badge-ok', closed: 'badge-muted' };
@@ -76,9 +77,21 @@ function chat({ t, me, title, subtitle, badge, menu = '', action, csrf, composeE
 </section>`;
 }
 
+/** Convite para receber os avisos de chamado neste aparelho, mesmo com o site fechado (o script é o mesmo do cartão do cliente). */
+function deviceBox(res, { area, personId, text }) {
+  return html`<section class="card aviso-box" data-push="/${area}/avisos/aparelho" data-push-flag="${area}-${personId}" data-push-consent="1" data-push-key="${push.publicKey()}" hidden>${csrfField(res)}
+  <div data-push-state="ask" hidden><p><strong>Receba o aviso neste aparelho</strong><br><span class="muted">${text}</span></p><button class="btn btn-primary" type="button" data-push-on>Ativar notificações</button><p class="small aviso-err" data-push-err hidden role="alert">Não deu para ativar agora. Tente de novo.</p></div>
+  <div data-push-state="on" hidden><p><strong>Notificações ativadas neste aparelho.</strong><br><span class="muted">${text}</span></p><button class="btn btn-ghost btn-sm" type="button" data-aviso-off>Desativar</button></div>
+  <div data-push-state="blocked" hidden><p><strong>As notificações estão bloqueadas neste navegador.</strong><br><span class="muted">Toque no cadeado ao lado do endereço do site, libere "Notificações" e recarregue a página.</span></p></div>
+  <div data-push-state="ios" hidden><p><strong>Receba o aviso neste iPhone</strong><br><span class="muted">No Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Abra o ClubPay pelo ícone novo, entre e volte nesta página para ativar.</span></p></div>
+  <div data-push-state="other" hidden><p class="muted">Este navegador não recebe notificações. O aviso continua aparecendo no sino e no e-mail.</p></div>
+</section>`;
+}
+
 // ---------------- Painel do comércio ----------------
 function ownerList(req, res, { tickets }) {
   return appPage(req, res, 'Suporte', html`
+${req.session.readOnly ? '' : deviceBox(res, { area: 'app', personId: req.user.id, text: 'Quando o suporte responder, a notificação chega aqui mesmo com o site fechado.' })}
 <div class="grid-2">
   <section class="card">
     <h2>Abrir um chamado</h2>
@@ -93,7 +106,7 @@ function ownerList(req, res, { tickets }) {
     <h2>Seus chamados</h2>
     ${tickets.length ? html`<ul class="activity ticket-list">${tickets.map((t) => html`<li><a class="act-main" href="/app/suporte/${t.id}">
       <strong>#${t.id} · ${t.subject}</strong><small>Atualizado em ${fmtDate(t.updated_at)} · ${fmtInt(t.messages)} ${t.messages === 1 ? 'mensagem' : 'mensagens'}</small></a>
-      ${statusTag(t.status, OWNER_LABELS)}</li>`)}</ul>`
+      ${t.unread ? html`<span class="badge badge-new">Nova resposta</span>` : statusTag(t.status, OWNER_LABELS)}</li>`)}</ul>`
       : emptyState('Nenhum chamado ainda', 'Quando precisar de ajuda, abra um chamado nesta página.')}
   </section>
 </div>`, { active: '/app/suporte' });
@@ -110,4 +123,4 @@ ${chat({
   })}`, { active: '/app/suporte' });
 }
 
-module.exports = { ownerList, ownerTicket, thread, chat, statusTag };
+module.exports = { ownerList, ownerTicket, thread, chat, statusTag, deviceBox };

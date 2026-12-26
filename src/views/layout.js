@@ -47,7 +47,7 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <link rel="preload" href="${assetBase}fonts/clubpay-logo.woff2" as="font" type="font/woff2" crossorigin>
 ${bodyClass === 'app' ? raw(`<link rel="preload" href="${assetBase}fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>`) : ''}
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
-${manifest ? html`<link rel="manifest" href="${manifest}">
+${manifest ? html`<link rel="manifest" href="${manifest}">${bodyClass === 'app' ? html`<link rel="apple-touch-icon" href="${assetBase}app/icone-180.png"><link rel="stylesheet" href="${asset('avisos.css', assetBase)}"><script src="${asset('avisos.js', assetBase)}" defer></script>` : ''}
 ` : ''}<script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
 ${bodyClass.includes('landing') ? html`<script src="${asset('vendor/lenis.min.js', assetBase)}" defer></script>
@@ -183,17 +183,31 @@ function tabBar(items, active) {
   </nav>`;
 }
 
+/** Cobra o WhatsApp de quem ainda não informou (contas antigas ou campo pulado no cadastro). Some quando a pessoa salva. */
+function whatsappBanner(req, res, active) {
+  const u = req.user;
+  if (u.company.whatsapp || req.session.readOnly || active === '/app/conta' || !['owner', 'admin'].includes(u.role)) return '';
+  return html`<form class="wa-ask" method="post" action="/app/conta/whatsapp"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
+    <p><strong>Falta o seu WhatsApp</strong><span>É por ele que a equipe ClubPay ajuda você e fala sobre a sua conta. Seus clientes não veem.</span></p>
+    <input name="whatsapp" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="(11) 91234-5678" aria-label="Seu WhatsApp, com DDD">
+    <button class="btn btn-primary" type="submit">Salvar</button></form>`;
+}
+
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '', adm = false } = {}) {
   const user = adm ? req.staff : req.user;
   const items = adm ? ADM_NAV : NAV.filter((n) => !n.perm || n.perm.some((p) => user.permissions.has(p)));
   const viewing = !adm && req.session && req.session.readOnly;
+  const support = require('../services/support');
+  const notice = adm ? support.staffNotice() : support.ownerNotice(user.company_id);
+  const supportHref = adm ? '/adm/chamados' : '/app/suporte';
+  const badge = (cls) => html`<span class="${cls}" data-aviso-n ${notice.n ? '' : raw('hidden')}>${notice.n > 99 ? '99+' : notice.n}</span>`;
   const groups = [];
   for (const n of items) {
     const last = groups[groups.length - 1];
     if (last && last[0] === n.group) last[1].push(n); else groups.push([n.group, [n]]);
   }
-  return html`${head(title, { bodyClass: 'app' })}
+  return html`${head(title, { bodyClass: 'app', manifest: `/static/app/${adm ? 'adm' : 'painel'}.webmanifest` })}
 <div class="app-shell${adm ? '' : ' has-tabs'}">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
     <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a>
@@ -203,7 +217,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
     : html`<div class="tenant"><span class="tenant-mark${res.locals.logoUrl ? ' has-img' : ''}" aria-hidden="true">${res.locals.logoUrl ? html`<img src="${res.locals.logoUrl}" alt="">` : user.company.name.slice(0, 1).toUpperCase()}</span>
       <span class="tenant-info"><strong>${user.company.name}</strong><span class="tenant-label">Empresa</span></span>${planChip(res.locals.billing)}</div>`}
     <nav>${groups.map(([g, list]) => html`<div class="nav-group"><p class="nav-group-title">${g}</p><ul>
-      ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span></a></li>`)}
+      ${list.map((n) => html`<li><a href="${n.href}" ${active === n.href ? raw('aria-current="page"') : ''}>${icon(n.icon)}<span>${n.label}</span>${n.href === supportHref ? badge('nav-n') : ''}</a></li>`)}
     </ul></div>`)}
       ${adm ? '' : html`<a class="menu-public" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Abrir a página do cliente</span></a>`}</nav>
     <div class="sidebar-foot">
@@ -220,6 +234,8 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
         ${icon('M4 7h16M4 12h16M4 17h16')}<span class="sr-only">Abrir menu</span></button>
       <div class="topbar-title"><span class="crumb">${adm ? 'Área ClubPay' : user.company.name}</span><h1>${title}</h1></div>
       ${adm ? '' : html`<a class="btn btn-ghost btn-sm topbar-link" href="/c/${user.company.slug}" target="_blank" rel="noopener">${icon('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5')}<span>Página do cliente</span></a>`}
+      <a class="bell" href="${supportHref}" title="${adm ? 'Chamados para responder' : 'Respostas do suporte'}" ${viewing ? '' : raw(`data-aviso="${adm ? '/adm' : '/app'}/avisos"`)} data-aviso-de="${adm ? 'adm' : 'app'}-${user.id}" data-aviso-item="${JSON.stringify(notice)}">
+        ${icon('M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 004 0')}<span class="sr-only">${adm ? 'Chamados para responder' : 'Respostas do suporte'}:</span>${badge('bell-n')}</a>
       ${themePicker}
     </header>
     <main id="conteudo" class="content">
@@ -227,6 +243,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
         <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}"><button class="btn btn-sm btn-primary" type="submit">Encerrar visualização</button></form></div>` : ''}
       ${flashBox(res.locals.flash)}
       ${adm ? '' : billingBanner(res.locals.billing, active)}
+      ${adm ? '' : whatsappBanner(req, res, active)}
       ${body}
     </main>
   </div>

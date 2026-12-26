@@ -1,4 +1,5 @@
 'use strict';
+const whatsapp = require('../services/whatsapp');
 const { appleNoticeText } = require('../services/settings');
 const { html, raw, fmtInt, fmtMoney, fmtDate } = require('./html');
 const { appPage } = require('./layout');
@@ -666,6 +667,11 @@ function account(req, res, { canRenameCompany }) {
       <label>E-mail de acesso<input value="${u.email}" disabled></label>
       <button class="btn btn-primary" type="submit">Salvar</button>
     </form>
+    ${canRenameCompany && !req.session.readOnly ? html`<form method="post" action="/app/conta/whatsapp" class="form">${csrfField(res)}
+      <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="(11) 91234-5678" value="${whatsapp.format(u.company.whatsapp)}">
+        <small class="muted">Para a equipe ClubPay falar com você sobre a sua conta. Seus clientes não veem.</small></label>
+      <button class="btn btn-primary" type="submit">Salvar WhatsApp</button>
+    </form>` : ''}
   </section>
   <section class="card">
     <h2>Trocar senha</h2>

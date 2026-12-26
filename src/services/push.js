@@ -65,15 +65,22 @@ function encrypt(plaintext, p256dh, auth, fixed = {}) {
 }
 
 // ---------- Aparelhos ----------
-/** Guarda o aparelho do cliente para o cartão dele. Retorna false se os dados não servem. */
-function subscribe(cardId, { endpoint, p256dh, auth }) {
-  if (!validEndpoint(endpoint) || unb64(auth).length !== 16) return false;
+/** Confere os dados que o navegador mandou. Retorna null se não servem. */
+function cleanDevice({ endpoint, p256dh, auth }) {
+  if (!validEndpoint(endpoint) || unb64(auth).length !== 16) return null;
   const pub = unb64(p256dh);
   // A conta com uma chave fora da curva falharia no envio: confere já na entrada.
-  try { crypto.ECDH.convertKey(pub, 'prime256v1', undefined, undefined, 'uncompressed'); } catch { return false; }
-  if (pub.length !== 65) return false;
+  try { crypto.ECDH.convertKey(pub, 'prime256v1', undefined, undefined, 'uncompressed'); } catch { return null; }
+  if (pub.length !== 65) return null;
+  return { endpoint: new URL(endpoint).href, p256dh: b64(pub), auth: b64(unb64(auth)) };
+}
+
+/** Guarda o aparelho do cliente para o cartão dele. Retorna false se os dados não servem. */
+function subscribe(cardId, body) {
+  const d = cleanDevice(body);
+  if (!d) return false;
   db().prepare(`INSERT INTO push_subscriptions (card_id, endpoint, p256dh, auth) VALUES (?,?,?,?)
-    ON CONFLICT (card_id, endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth`).run(cardId, new URL(endpoint).href, b64(pub), b64(unb64(auth)));
+    ON CONFLICT (card_id, endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth`).run(cardId, d.endpoint, d.p256dh, d.auth);
   db().prepare(`DELETE FROM push_subscriptions WHERE card_id = ? AND id NOT IN (SELECT id FROM push_subscriptions WHERE card_id = ? ORDER BY id DESC LIMIT ?)`).run(cardId, cardId, MAX_PER_CARD);
   return true;
 }
@@ -83,28 +90,48 @@ const unsubscribeCard = (cardId) => db().prepare('DELETE FROM push_subscriptions
 const countCards = (companyId) => db().prepare(`SELECT COUNT(DISTINCT s.card_id) AS n FROM push_subscriptions s JOIN cards k ON k.id = s.card_id
   JOIN customers c ON c.id = k.customer_id WHERE k.company_id = ? AND k.status = 'active' AND c.marketing_consent = 1`).get(companyId).n;
 
-async function sendOne(sub, payload) {
+async function sendOne(sub, payload, table) {
   const res = await fetch(sub.endpoint, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
     headers: { authorization: vapidHeader(sub.endpoint), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(TTL_SECONDS), urgency: 'normal' },
     body: encrypt(payload, sub.p256dh, sub.auth),
   });
   if (res.status === 404 || res.status === 410) { // o cliente desinstalou ou bloqueou: esquece o aparelho
-    db().prepare('DELETE FROM push_subscriptions WHERE id = ?').run(sub.id);
+    db().prepare(`DELETE FROM ${table} WHERE id = ?`).run(sub.id);
     return false;
   }
   if (!res.ok) throw new Error(`push ${new URL(sub.endpoint).hostname}: ${res.status}`);
   return true;
 }
 
-/** Envia para todos os aparelhos do cartão. Retorna quantos aceitaram. */
-async function sendToCard(cardId, message) {
-  const subs = db().prepare('SELECT * FROM push_subscriptions WHERE card_id = ?').all(cardId);
+async function sendAll(subs, message, table) {
   if (!subs.length) return 0;
   const payload = JSON.stringify(message);
-  const results = await Promise.allSettled(subs.map((s) => sendOne(s, payload)));
+  const results = await Promise.allSettled(subs.map((s) => sendOne(s, payload, table)));
   for (const r of results) if (r.status === 'rejected') console.error('[push]', r.reason.message);
   return results.filter((r) => r.status === 'fulfilled' && r.value).length;
 }
 
-module.exports = { publicKey, encrypt, vapidHeader, validEndpoint, subscribe, unsubscribeCard, countCards, sendToCard };
+/** Envia para todos os aparelhos do cartão. Retorna quantos aceitaram. */
+const sendToCard = (cardId, message) => sendAll(db().prepare('SELECT * FROM push_subscriptions WHERE card_id = ?').all(cardId), message, 'push_subscriptions');
+
+// ---------- Avisos de chamados: aparelhos da equipe ('adm') e das pessoas do comércio ('app') ----------
+/** Guarda o aparelho. Se outra pessoa da mesma área usava este navegador, o aparelho passa a ser da pessoa de agora. */
+function addDevice(area, personId, body) {
+  const d = cleanDevice(body);
+  if (!d) return false;
+  db().prepare(`INSERT INTO support_devices (area, person_id, endpoint, p256dh, auth) VALUES (?,?,?,?,?)
+    ON CONFLICT (area, endpoint) DO UPDATE SET person_id = excluded.person_id, p256dh = excluded.p256dh, auth = excluded.auth`).run(area, personId, d.endpoint, d.p256dh, d.auth);
+  db().prepare(`DELETE FROM support_devices WHERE area = ? AND person_id = ? AND id NOT IN (SELECT id FROM support_devices WHERE area = ? AND person_id = ? ORDER BY id DESC LIMIT ?)`)
+    .run(area, personId, area, personId, MAX_PER_CARD);
+  return true;
+}
+const removeDevice = (area, personId, endpoint) => db().prepare('DELETE FROM support_devices WHERE area = ? AND person_id = ? AND endpoint = ?').run(area, personId, String(endpoint || ''));
+
+/** Só quem ainda está em ADMIN_EMAILS recebe. */
+const sendToStaff = (message) => sendAll(db().prepare(`SELECT d.*, u.email FROM support_devices d JOIN staff_users u ON u.id = d.person_id WHERE d.area = 'adm'`).all()
+  .filter((d) => config.adminEmails.includes(d.email)), message, 'support_devices');
+const sendToUser = (userId, message) => sendAll(db().prepare(`SELECT d.* FROM support_devices d JOIN users u ON u.id = d.person_id JOIN companies c ON c.id = u.company_id
+  WHERE d.area = 'app' AND u.id = ? AND u.active = 1 AND c.status = 'active' AND c.blocked = 0`).all(userId), message, 'support_devices');
+
+module.exports = { publicKey, encrypt, vapidHeader, validEndpoint, subscribe, unsubscribeCard, countCards, sendToCard, addDevice, removeDevice, sendToStaff, sendToUser };
