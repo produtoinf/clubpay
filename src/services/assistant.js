@@ -1,10 +1,11 @@
 'use strict';
 /**
  * Assistente de IA do ClubPay: responde dúvidas no site e no painel do lojista.
- * Usa a API da Anthropic (ANTHROPIC_API_KEY). Não recebe dados de clientes, da loja nem do usuário: só a conversa.
+ * Usa o Workers AI da Cloudflare, que dá 10.000 "neurons" grátis por dia (zera à meia-noite UTC).
+ * No plano gratuito da Cloudflare, passar disso dá erro; no pago, cobraria. Por isso paramos sozinhos antes (FREE_STOP).
+ * Não recebe dados de clientes, da loja nem do usuário: só a conversa.
  * A equipe liga, desliga e define o limite diário de perguntas em /adm/assistente.
  */
-const Anthropic = require('@anthropic-ai/sdk');
 const config = require('../config');
 const dbm = require('../db');
 const billing = require('./billing');
@@ -12,21 +13,17 @@ const settings = require('./settings');
 const wallet = require('../wallet');
 const { DomainError } = require('./loyalty');
 
-const MODEL = 'claude-opus-5-6';
-// US$ por milhão de tokens (tabela da Anthropic, dez/2026). Usado só na estimativa mostrada no adm.
-const USD = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
+const MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const NEURONS = { input: 9091 / 1e6, output: 27273 / 1e6 }; // por token (tabela da Cloudflare, dez/2026)
+const FREE_DAY = 10000;
+const FREE_STOP = 9000;
 const MAX_QUESTION = 600;
 const MAX_TURNS = 12;
 
 const db = () => dbm.get();
-const today = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); // horário de Brasília
+const today = () => new Date().toISOString().slice(0, 10); // UTC, como a cota da Cloudflare
 
-let client = null;
-const getClient = () => client || (client = new Anthropic({ apiKey: config.anthropicKey, timeout: 45000, maxRetries: 1 }));
-/** Só para testes. */
-const setClient = (c) => { client = c; };
-
-const configured = () => Boolean(config.anthropicKey);
+const configured = () => Boolean(config.cloudflareAi.accountId && config.cloudflareAi.token);
 const available = () => configured() && settings.assistant().on;
 
 const money = (cents) => `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
@@ -91,52 +88,67 @@ function cleanMessages(input) {
   return list;
 }
 
-/** Conta a pergunta antes de chamar a IA. Falso quando o limite do dia acabou. */
+/** Conta a pergunta antes de chamar a IA. Falso quando o limite do dia ou a cota grátis acabou. */
 function takeQuestion() {
   const day = today();
   db().prepare('INSERT OR IGNORE INTO assistant_usage (day) VALUES (?)').run(day);
-  return db().prepare('UPDATE assistant_usage SET questions = questions + 1 WHERE day = ? AND questions < ?').run(day, settings.assistant().daily).changes === 1;
+  return db().prepare('UPDATE assistant_usage SET questions = questions + 1 WHERE day = ? AND questions < ? AND neurons < ?').run(day, settings.assistant().daily, FREE_STOP).changes === 1;
 }
 
-function addUsage(u) {
-  if (!u) return;
-  db().prepare('UPDATE assistant_usage SET input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, cache_read = cache_read + ?, cache_write = cache_write + ? WHERE day = ?')
-    .run(u.input_tokens || 0, u.output_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, today());
-}
-
-/** Perguntas e custo estimado (US$) de hoje e dos últimos 30 dias. */
+/** Perguntas de hoje e dos últimos 30 dias, e quanto da cota grátis de hoje já foi (0 a 100). */
 function usage() {
-  const sum = (since) => {
-    const r = db().prepare(`SELECT COALESCE(SUM(questions),0) questions, COALESCE(SUM(input_tokens),0) i, COALESCE(SUM(output_tokens),0) o,
-      COALESCE(SUM(cache_read),0) cr, COALESCE(SUM(cache_write),0) cw FROM assistant_usage WHERE day >= ?`).get(since);
-    return { questions: r.questions, usd: (r.i * USD.input + r.o * USD.output + r.cr * USD.cacheRead + r.cw * USD.cacheWrite) / 1e6 };
-  };
-  return { today: sum(today()), month: sum(new Date(Date.now() - 3 * 3600000 - 29 * 86400000).toISOString().slice(0, 10)) };
+  const t = db().prepare('SELECT questions, neurons FROM assistant_usage WHERE day = ?').get(today()) || { questions: 0, neurons: 0 };
+  const month = db().prepare('SELECT COALESCE(SUM(questions), 0) n FROM assistant_usage WHERE day >= ?').get(new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10)).n;
+  return { today: t.questions, month, percent: Math.min(100, Math.round((t.neurons / FREE_DAY) * 100)) };
+}
+
+/** Eventos JSON de uma resposta em streaming (SSE). */
+async function* events(body) {
+  const dec = new TextDecoder();
+  let buf = '';
+  for await (const chunk of body) {
+    buf += dec.decode(chunk, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop();
+    for (const line of lines) {
+      const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+      if (data && data !== '[DONE]') yield JSON.parse(data);
+    }
+  }
 }
 
 /**
  * Pergunta à IA e entrega o texto aos poucos em `onText`.
- * @returns {Promise<'ok'|'refused'>}
+ * @returns {Promise<'ok'|'ocupado'|'erro'>}
  */
 async function ask(messages, { inPanel = false, signal, onText }) {
-  const stream = getClient().beta.messages.stream({
-    model: MODEL,
-    max_tokens: 4000, // teto de custo; as respostas são curtas
-    output_config: { effort: 'low' },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: [
-      { type: 'text', text: knowledge(), cache_control: { type: 'ephemeral' } },
-      { type: 'text', text: inPanel ? 'A pessoa está no painel, com a conta aberta.' : 'A pessoa está no site público e pode ainda não ter conta.' },
-    ],
-    messages,
-  }, { signal });
-  for await (const e of stream) {
-    if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') onText(e.delta.text);
+  const system = `${knowledge()}\n\n# Agora\n${inPanel ? 'A pessoa está no painel, com a conta aberta.' : 'A pessoa está no site público e pode ainda não ter conta.'}`;
+  const all = [{ role: 'system', content: system }, ...messages];
+  const { accountId, token } = config.cloudflareAi;
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, messages: all, stream: true, stream_options: { include_usage: true }, max_completion_tokens: 800, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+  });
+  if (!res.ok) {
+    console.error('[ClubPay] assistente: Cloudflare respondeu', res.status, (await res.text()).slice(0, 300));
+    return res.status === 429 ? 'ocupado' : 'erro';
   }
-  const final = await stream.finalMessage();
-  addUsage(final.usage);
-  return final.stop_reason === 'refusal' ? 'refused' : 'ok';
+  let text = '', used = null;
+  try {
+    for await (const e of events(res.body)) {
+      if (e.usage) used = e.usage;
+      const t = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content;
+      if (t) { text += t; onText(t); }
+    }
+  } finally {
+    // Sem o total (janela fechada no meio, por exemplo), estima com folga: 1 token a cada 3 letras.
+    const input = (used && used.prompt_tokens) || JSON.stringify(all).length / 3;
+    const output = (used && used.completion_tokens) || text.length / 3;
+    db().prepare('UPDATE assistant_usage SET neurons = neurons + ? WHERE day = ?').run(input * NEURONS.input + output * NEURONS.output, today());
+  }
+  return text.trim() ? 'ok' : 'erro';
 }
 
-module.exports = { MODEL, MAX_QUESTION, configured, available, knowledge, cleanMessages, takeQuestion, usage, ask, setClient };
+module.exports = { MAX_QUESTION, configured, available, knowledge, cleanMessages, takeQuestion, usage, ask };

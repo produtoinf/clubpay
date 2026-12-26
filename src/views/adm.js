@@ -298,12 +298,11 @@ ${chat({
 // ---------------- Atividade da equipe ----------------
 function assistant(req, res, { conf, configured, usage }) {
   const live = configured && conf.on;
-  const usd = (v) => `US$ ${v.toFixed(2).replace('.', ',')}`;
   return page(req, res, 'Assistente de IA', html`
 <section class="card adm-notice">
-  <div class="row-between"><h2>Botão “Tirar dúvidas”</h2>${live ? html`<span class="badge badge-ok">Ligado</span>` : html`<span class="badge">${configured ? 'Desligado' : 'Falta a chave'}</span>`}</div>
+  <div class="row-between"><h2>Botão “Tirar dúvidas”</h2>${live ? html`<span class="badge badge-ok">Ligado</span>` : html`<span class="badge">${configured ? 'Desligado' : 'Falta configurar'}</span>`}</div>
   <p>Responde perguntas sobre o ClubPay no site e no painel das lojas.</p>
-  ${configured ? '' : html`<p class="small">Para funcionar, crie uma chave em console.anthropic.com e coloque no Render, na variável <code>ANTHROPIC_API_KEY</code>. Até lá, o botão não aparece para ninguém.</p>`}
+  ${configured ? '' : html`<p class="small">Para funcionar, abra dash.cloudflare.com, entre em Workers AI e toque em “Use REST API”. Copie os dois valores para o Render: <code>CLOUDFLARE_ACCOUNT_ID</code> e <code>CLOUDFLARE_AI_TOKEN</code>. Até lá, o botão não aparece para ninguém.</p>`}
   <form method="post" action="/adm/assistente" class="form">${csrfField(res)}
     <label>Máximo de perguntas por dia, somando todo mundo<input type="number" name="daily" min="1" max="10000" step="1" required value="${conf.daily}" inputmode="numeric"></label>
     <div class="adm-actions">
@@ -314,9 +313,9 @@ function assistant(req, res, { conf, configured, usage }) {
 </section>
 <section class="card adm-notice">
   <h2>Uso</h2>
-  <p>Hoje: <strong>${fmtInt(usage.today.questions)}</strong> ${usage.today.questions === 1 ? 'pergunta' : 'perguntas'}, cerca de ${usd(usage.today.usd)}.<br>
-    Últimos 30 dias: <strong>${fmtInt(usage.month.questions)}</strong>, cerca de ${usd(usage.month.usd)}.</p>
-  <p class="small muted">Custo estimado pela tabela da Anthropic; o valor certo está na sua conta de lá. As conversas não ficam guardadas no ClubPay.</p>
+  <p>Hoje: <strong>${fmtInt(usage.today)}</strong> ${usage.today === 1 ? 'pergunta' : 'perguntas'}, cerca de ${usage.percent}% da cota grátis do dia.<br>
+    Últimos 30 dias: <strong>${fmtInt(usage.month)}</strong>.</p>
+  <p class="small muted">A IA roda na cota grátis diária da Cloudflare. Perto do fim da cota, o assistente para sozinho e volta às 21h (horário de Brasília). As conversas não ficam guardadas.</p>
 </section>`, '/adm/assistente');
 }
 function wallets(req, res, { notice, status }) {

@@ -71,7 +71,7 @@
               if (near) log.scrollTop = log.scrollHeight;
             }
             if (!c.done) return next();
-            if (flag === 'ok' && shown.trim()) { chat.push({ role: 'assistant', content: shown }); save(); } else stop(say(flag === 'refused' ? 'refused' : 'fail'));
+            if (flag === 'ok' && shown.trim()) { chat.push({ role: 'assistant', content: shown }); save(); } else stop(say(flag === 'ocupado' ? 'busy' : 'fail'));
           });
         })();
       })

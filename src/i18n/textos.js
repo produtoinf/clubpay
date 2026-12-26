@@ -265,7 +265,6 @@ const TEXTOS = [
   ['Pensando…', 'Thinking…', 'Pensando…'],
   ['Não consegui responder agora. Tente de novo em instantes.', 'I couldn’t answer right now. Please try again shortly.', 'No pude responder ahora. Inténtalo de nuevo en un momento.'],
   ['Muitas perguntas por agora. Tente de novo mais tarde.', 'Too many questions for now. Please try again later.', 'Demasiadas preguntas por ahora. Inténtalo más tarde.'],
-  ['Com esse assunto eu não consigo ajudar. Pode perguntar sobre o ClubPay.', 'I can’t help with that topic. Feel free to ask about ClubPay.', 'No puedo ayudar con ese tema. Puedes preguntar sobre ClubPay.'],
 ];
 
 /** Textos do app.js usados no site. */

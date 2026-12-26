@@ -14,7 +14,7 @@ const router = express.Router();
 const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Muitas tentativas de login. Aguarde 15 minutos.' });
 const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: 'Muitos cadastros a partir deste endereço. Tente mais tarde.' });
 
-// Assistente de IA: a resposta chega aos poucos, em texto. O final vem depois de um \0: "ok", "refused" ou "erro".
+// Assistente de IA: a resposta chega aos poucos, em texto. O final vem depois de um \0: "ok", "ocupado" ou "erro".
 const assistant = require('../services/assistant');
 const who = (req) => (req.user ? `u${req.user.id}` : req.ip);
 const iaBurst = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 15, key: who });
@@ -37,7 +37,7 @@ router.post('/assistente', (req, res, next) => {
     res.end(`\0${end}`);
   } catch (e) {
     if (ctl.signal.aborted) return;
-    console.error('[ClubPay] assistente:', e.status || '', e.name, e.message);
+    console.error('[ClubPay] assistente:', e.name, e.message);
     res.end('\0erro');
   }
 });

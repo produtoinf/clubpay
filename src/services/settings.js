@@ -27,10 +27,10 @@ function setAppleNotice({ on, days }) {
   return write('apple_notice', value);
 }
 
-/** Assistente de IA: ligado por padrão (só funciona com a chave no servidor), com teto de perguntas por dia. */
+/** Assistente de IA: ligado por padrão (só funciona com o token no servidor), com teto de perguntas por dia. */
 function assistant() {
   const v = read('assistant');
-  return { on: v.on !== false, daily: v.daily || 100 };
+  return { on: v.on !== false, daily: v.daily || 300 };
 }
 function setAssistant({ on, daily }) {
   const n = Number(daily);

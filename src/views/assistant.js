@@ -5,7 +5,7 @@ const icon = (d) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${
 const SITE = ['Como funciona na prática?', 'Quanto custa?', 'Serve para o meu negócio?'];
 const PANEL = ['Por onde eu começo?', 'Que prêmio devo oferecer?', 'Como imprimo o QR Code?'];
 
-/** Botão flutuante e janela da conversa. Vazio quando a IA está desligada ou sem chave. */
+/** Botão flutuante e janela da conversa. Vazio quando a IA está desligada ou sem token. */
 function widget({ inPanel = false } = {}) {
   const assistant = require('../services/assistant');
   if (!assistant.available()) return '';
@@ -25,7 +25,7 @@ function widget({ inPanel = false } = {}) {
       <button type="submit" aria-label="Enviar">${icon('M12 19V5M6 11l6-6 6 6')}</button></form>
     <p class="ia-note">Não envie senhas nem dados de clientes.</p>
     <span hidden data-ia-wait>Pensando…</span><span hidden data-ia-fail>Não consegui responder agora. Tente de novo em instantes.</span>
-    <span hidden data-ia-busy>Muitas perguntas por agora. Tente de novo mais tarde.</span><span hidden data-ia-refused>Com esse assunto eu não consigo ajudar. Pode perguntar sobre o ClubPay.</span>
+    <span hidden data-ia-busy>Muitas perguntas por agora. Tente de novo mais tarde.</span>
   </section>
 </div>`;
 }
