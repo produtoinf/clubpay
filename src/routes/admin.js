@@ -8,6 +8,7 @@ const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const views = require('../views/admin');
 const { qrSvg } = require('./customer');
+const settings = require('../services/settings');
 const qrViews = require('../views/qrcode');
 const billing = require('../services/billing');
 const support = require('../services/support');
@@ -429,6 +430,6 @@ router.get('/auditoria', perm('audit.view'), (req, res) => {
   send(res, views.auditLog(req, res, { rows }));
 });
 
-router.get('/integracoes', perm('program.edit'), (req, res) => send(res, views.integrations(req, res, { wallets: wallet.status() })));
+router.get('/integracoes', perm('program.edit'), (req, res) => send(res, views.integrations(req, res, { wallets: wallet.status(), appleNotice: settings.appleNotice() })));
 
 module.exports = router;

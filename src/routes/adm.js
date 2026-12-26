@@ -8,6 +8,8 @@ const sec = require('../security');
 const staff = require('../services/staff');
 const support = require('../services/support');
 const analytics = require('../services/analytics');
+const settings = require('../services/settings');
+const wallet = require('../wallet');
 const views = require('../views/adm');
 
 const router = express.Router();
@@ -179,6 +181,15 @@ router.post('/chamados/:id/situacao', action((req, res) => {
   staff.log(req.staff, status === 'open' ? 'support.staff_reopened' : 'support.staff_closed', t.company_id, { ticket: t.id }, req);
   res.flash('ok', status === 'open' ? 'Chamado reaberto.' : 'Chamado encerrado.');
   res.redirect(`/adm/chamados/${t.id}`);
+}));
+
+// Carteiras digitais: aviso da Apple Wallet para as lojas
+router.get('/carteiras', (req, res) => send(res, views.wallets(req, res, { notice: settings.appleNotice(), status: wallet.status() })));
+router.post('/carteiras/aviso-apple', action((req, res) => {
+  const v = settings.setAppleNotice({ on: req.body.on === '1', days: req.body.days });
+  staff.log(req.staff, v.on ? 'settings.apple_notice_on' : 'settings.apple_notice_off', null, { days: v.days }, req);
+  res.flash('ok', v.on ? 'Aviso ativado. As lojas já estão vendo.' : 'Aviso desativado.');
+  res.redirect('/adm/carteiras');
 }));
 
 // Atividade

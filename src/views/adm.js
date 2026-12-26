@@ -5,6 +5,7 @@ const { appPage } = require('./layout');
 const { csrfField, emptyState } = require('./components');
 const { chat, statusTag } = require('./support');
 const { PLANS } = require('../services/billing');
+const { appleNoticeText } = require('../services/settings');
 
 const page = (req, res, title, body, active) => appPage(req, res, title, body, { active, adm: true });
 const STATE = {
@@ -16,6 +17,7 @@ const dateOnly = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone:
 const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encerrado' };
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
+  'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
   'auth.login': 'Entrou', 'auth.failed': 'Senha errada', 'auth.locked': 'Bloqueio por tentativas', 'auth.logout': 'Saiu',
   'company.plan_granted': 'Deu plano', 'company.plan_removed': 'Tirou plano', 'company.trial_extended': 'Estendeu teste',
@@ -293,6 +295,23 @@ ${chat({
 }
 
 // ---------------- Atividade da equipe ----------------
+function wallets(req, res, { notice, status }) {
+  const ready = status.apple.configured;
+  return page(req, res, 'Carteiras digitais', html`
+<section class="card adm-notice">
+  <div class="row-between"><h2>Aviso da Apple Wallet</h2>${notice.on ? html`<span class="badge badge-ok">Ativado</span>` : html`<span class="badge">Desativado</span>`}</div>
+  <p>Mostra para todas as lojas, na tela Carteiras digitais do painel, o aviso:</p>
+  <p><strong>“${appleNoticeText(notice.days)}”</strong></p>
+  ${ready ? html`<p class="small muted">A Apple Wallet já está funcionando neste servidor, então as lojas veem “Configurada” e o aviso não aparece.</p>` : ''}
+  <form method="post" action="/adm/carteiras/aviso-apple" class="form">${csrfField(res)}
+    <label>Dias após o pagamento<input type="number" name="days" min="1" max="60" step="1" required value="${notice.days}" inputmode="numeric"></label>
+    <div class="adm-actions">
+      <button class="btn btn-primary" type="submit" name="on" value="1">${notice.on ? 'Salvar dias' : 'Ativar aviso'}</button>
+      ${notice.on ? html`<button class="btn btn-ghost" type="submit" name="on" value="0">Desativar aviso</button>` : ''}
+    </div>
+  </form>
+</section>`, '/adm/carteiras');
+}
 function activityTable(rows, withCompany = true) {
   return html`<div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">O quê</th>${withCompany ? html`<th scope="col">Empresa</th>` : ''}<th scope="col">Detalhe</th></tr></thead>
     <tbody>${rows.map((a) => html`<tr><td>${fmtDate(a.created_at)}</td><td>${a.staff_email || '—'}</td><td>${ACTIONS[a.action] || a.action}</td>
@@ -307,4 +326,4 @@ function activity(req, res, { rows }) {
 </section>`, '/adm/atividade');
 }
 
-module.exports = { login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };
+module.exports = { wallets, login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };

@@ -3007,3 +3007,9 @@ html[data-theme="light"] .lang ul { background: #fffdfa; border-color: rgba(40,2
 html[data-theme="light"] .lang a:hover { background: rgba(40,28,18,.06); }
 @media (max-width: 560px) { .lang svg { display: none; } .nav-end { gap: 6px; } .nav-end .nav-link-thin { font-size: .92rem; white-space: nowrap; } }
 @media (max-width: 345px) { .nav-end { gap: 2px; } .nav-end .nav-link-thin { font-size: .84rem; } .lang summary { padding: 0 4px; } }
+
+/* Adm > Carteiras digitais */
+.adm-notice { max-width: 560px; }
+.adm-notice form { margin-top: 20px; }
+.adm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .adm-actions > * { flex: 1 1 100%; } }
