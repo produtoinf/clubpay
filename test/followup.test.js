@@ -87,3 +87,30 @@ test('follow-up: recusa dados inválidos, não redireciona para fora e é só da
   assert.equal((await ana.get('/adm/followup')).headers.get('location'), '/adm/entrar');
   assert.doesNotMatch(await (await ana.get('/app/conta')).text(), /Gostou/);
 });
+
+test('follow-up: mensagens prontas podem ser editadas, criadas e apagadas, e entram na conversa', async () => {
+  const m = require('../src/services/followup-messages');
+  assert.equal(m.fill('Oi, {nome}! {loja}', { nome: '$&', loja: '{nome}' }), 'Oi, $&! {nome}');
+  assert.equal(m.fill('Oi, {nome}! {loja}', { nome: '', loja: 'X' }), 'Oi! X');
+  const post = (data) => equipe.post('/adm/followup/mensagens', data);
+  await post({ title: 'Plano <anual>', text: 'Oi, {nome}! Já viu o plano anual para a {loja}?' });
+  let own = m.list().filter((x) => x.own);
+  assert.equal(own.length, 1);
+  const h = await get('/adm/followup?aba=todos');
+  assert.match(h, /Plano &lt;anual&gt;<\/option>/);
+  assert.match(h, /data-nome="Ana" data-loja="Loja &lt;Um&gt;"/);
+  assert.match(h, /src="\/static\/followup\.js/);
+  await post({ id: own[0].id, title: 'Anual', text: 'Texto novo {nome}' });
+  assert.equal(m.list().find((x) => x.own).title, 'Anual');
+  await post({ id: 'geral', text: 'Tudo bem, {nome}?' });
+  assert.ok(m.list().find((x) => x.id === 'geral').edited);
+  await post({ id: 'geral', remove: '1' });
+  await post({ id: own[0].id, remove: '1' });
+  await post({ title: 'x', text: '' });
+  await post({ id: 'nao-existe', title: 'Teste', text: 'Texto qualquer' });
+  own = m.list();
+  assert.ok(own.length === 8 && !own.some((x) => x.edited || x.own));
+  // Todo motivo da fila tem a sua mensagem
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/services/followup.js'), 'utf8');
+  for (const [, key] of src.matchAll(/key: [`']([a-z_]+)/g)) assert.ok(own.some((x) => x.id === key), key);
+});

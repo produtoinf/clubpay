@@ -59,4 +59,7 @@ body.app .fu-item { margin: 0; display: grid; gap: 10px; }
 .fu-body { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .fu-fields { grid-template-columns: 1fr 1fr; } }
 #followup { scroll-margin-top: 90px; }
-.adm-tabs { gap: 8px; }
+body.app .adm-tabs { display: flex; gap: 8px; }
+.fu-sum { cursor: pointer; overflow-wrap: anywhere; }
+.fu-sum .muted { display: block; margin-top: 6px; }
+.fu-item details[open] > .fu-sum .muted { display: none; }

@@ -10,6 +10,7 @@ const support = require('../services/support');
 const push = require('../services/push');
 const live = require('../services/live');
 const followup = require('../services/followup');
+const followupMessages = require('../services/followup-messages');
 const followupViews = require('../views/followup');
 const analytics = require('../services/analytics');
 const settings = require('../services/settings');
@@ -170,6 +171,14 @@ router.get('/followup', (req, res) => {
   const tab = followup.TABS.includes(req.query.aba) ? req.query.aba : 'hoje';
   send(res, followupViews.page(req, res, { ...followup.list({ tab, q }), tab, q }));
 });
+router.get('/followup/mensagens', (req, res) => send(res, followupViews.messagesPage(req, res)));
+router.post('/followup/mensagens', action((req, res) => {
+  const id = String(req.body.id || '');
+  if (req.body.remove === '1') followupMessages.remove(id); else followupMessages.save(id, req.body);
+  staff.log(req.staff, 'followup.messages', null, null, req);
+  res.flash('ok', req.body.remove === '1' ? 'Pronto, mensagem atualizada.' : 'Mensagem salva.');
+  res.redirect('/adm/followup/mensagens');
+}));
 router.post('/followup/:id', action((req, res) => {
   const c = followup.save(req.staff, req.params.id, req.body);
   staff.log(req.staff, 'followup.saved', c.id, null, req);
