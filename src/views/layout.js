@@ -130,6 +130,7 @@ const NAV = [
 /** Menu da área da equipe ClubPay (/adm). */
 const ADM_NAV = [
   { group: 'Visão', href: '/adm', label: 'Visão geral', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
+  { group: 'Gestão', href: '/adm/followup', label: 'Follow-up', icon: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM9 14.5l2 2 4-4' },
   { group: 'Gestão', href: '/adm/empresas', label: 'Empresas', icon: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6M4 20h16' },
   { group: 'Gestão', href: '/adm/usuarios', label: 'Usuários', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8' },
   { group: 'Gestão', href: '/adm/chamados', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },

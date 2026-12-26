@@ -40,3 +40,23 @@ body.app .card > .form + .form { margin-top: 20px; padding-top: 20px; border-top
 
 .aviso-box .aviso-som { margin-top: 12px; }
 .chat-badge { display: contents; }
+
+/* Follow-up (adm) */
+.fu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+body.app .fu-item { margin: 0; display: grid; gap: 10px; }
+.fu-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; }
+.fu-who { display: grid; gap: 2px; min-width: 0; }
+.fu-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.fu-last { margin: 0; overflow-wrap: anywhere; }
+.fu-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.fu-actions summary { list-style: none; cursor: pointer; }
+.fu-actions summary::-webkit-details-marker { display: none; }
+.fu-actions details[open] { flex: 1 1 100%; }
+.fu-form { margin-top: 12px; }
+.fu-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.fu-form .btn { justify-self: start; }
+.fu-history { margin-top: 20px; }
+.fu-body { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .fu-fields { grid-template-columns: 1fr 1fr; } }
+#followup { scroll-margin-top: 90px; }
+.adm-tabs { gap: 8px; }
