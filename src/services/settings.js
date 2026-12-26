@@ -5,10 +5,18 @@ const { DomainError } = require('./loyalty');
 
 const DEFAULT_DAYS = 3;
 
+function read(name) {
+  const row = dbm.get().prepare('SELECT value FROM app_settings WHERE name = ?').get(name);
+  return row ? JSON.parse(row.value) : {};
+}
+function write(name, value) {
+  dbm.get().prepare('INSERT INTO app_settings (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value').run(name, JSON.stringify(value));
+  return value;
+}
+
 /** Aviso "Apple Wallet disponível X dias após o pagamento" na tela Carteiras digitais das lojas. */
 function appleNotice() {
-  const row = dbm.get().prepare("SELECT value FROM app_settings WHERE name = 'apple_notice'").get();
-  const v = row ? JSON.parse(row.value) : {};
+  const v = read('apple_notice');
   return { on: v.on === true, days: v.days || DEFAULT_DAYS };
 }
 
@@ -16,10 +24,20 @@ function setAppleNotice({ on, days }) {
   const n = Number(days);
   if (!Number.isInteger(n) || n < 1 || n > 60) throw new DomainError('Informe de 1 a 60 dias.');
   const value = { on: Boolean(on), days: n };
-  dbm.get().prepare("INSERT INTO app_settings (name, value) VALUES ('apple_notice', ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value").run(JSON.stringify(value));
-  return value;
+  return write('apple_notice', value);
+}
+
+/** Assistente de IA: ligado por padrão (só funciona com a chave no servidor), com teto de perguntas por dia. */
+function assistant() {
+  const v = read('assistant');
+  return { on: v.on !== false, daily: v.daily || 100 };
+}
+function setAssistant({ on, daily }) {
+  const n = Number(daily);
+  if (!Number.isInteger(n) || n < 1 || n > 10000) throw new DomainError('Informe de 1 a 10.000 perguntas por dia.');
+  return write('assistant', { on: Boolean(on), daily: n });
 }
 
 const appleNoticeText = (days) => `Apple Wallet disponível ${days} ${days === 1 ? 'dia' : 'dias'} após o pagamento`;
 
-module.exports = { appleNotice, setAppleNotice, appleNoticeText };
+module.exports = { appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant };

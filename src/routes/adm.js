@@ -192,6 +192,16 @@ router.post('/carteiras/aviso-apple', action((req, res) => {
   res.redirect('/adm/carteiras');
 }));
 
+// Assistente de IA
+const assistant = require('../services/assistant');
+router.get('/assistente', (req, res) => send(res, views.assistant(req, res, { conf: settings.assistant(), configured: assistant.configured(), usage: assistant.usage() })));
+router.post('/assistente', action((req, res) => {
+  const v = settings.setAssistant({ on: req.body.on === '1', daily: req.body.daily });
+  staff.log(req.staff, v.on ? 'settings.assistant_on' : 'settings.assistant_off', null, { daily: v.daily }, req);
+  res.flash('ok', v.on ? 'Assistente ligado.' : 'Assistente desligado.');
+  res.redirect('/adm/assistente');
+}));
+
 // Atividade
 router.get('/atividade', (req, res) => send(res, views.activity(req, res, { rows: staff.activity() })));
 

@@ -52,3 +52,6 @@ services:
         sync: false
       - key: GOOGLE_SERVICE_ACCOUNT_JSON
         sync: false
+      # Assistente de IA (opcional): chave de console.anthropic.com
+      - key: ANTHROPIC_API_KEY
+        sync: false

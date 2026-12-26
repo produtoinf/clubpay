@@ -59,6 +59,8 @@ const config = {
   // E-mails (separados por vírgula) das pessoas da equipe ClubPay que entram na área /adm.
   // Precisam ter login no ClubPay com o mesmo e-mail.
   adminEmails: String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  // Assistente de IA (console.anthropic.com). Sem a chave, o botão de dúvidas não aparece.
+  anthropicKey: env.ANTHROPIC_API_KEY || '',
   infinitepay: {
     // InfiniteTag da conta que recebe as assinaturas, sem o "$" (não é segredo).
     handle: String(env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, ''),

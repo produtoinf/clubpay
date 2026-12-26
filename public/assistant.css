@@ -1,0 +1,43 @@
+/* Assistente de IA (site e painel). Cores do tema da página. */
+/* --surface é translúcida em alguns temas: a base sólida fica por baixo */
+.ia { --ia-base: var(--bg); --ia-bg: var(--surface); --ia-ink: var(--ink); --ia-muted: var(--muted); --ia-line: var(--line); position: fixed; right: 22px; bottom: 22px; z-index: 55; font: 400 15px/1.5 "Inter", system-ui, sans-serif; color: var(--ia-ink); }
+.ia[hidden], .ia [hidden] { display: none !important; }
+.ia button { font: inherit; cursor: pointer; }
+.ia svg { width: 20px; height: 20px; display: block; flex: none; }
+.ia-open { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #c2500d; color: #fff; font-weight: 600 !important; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .55); transition: background .15s; }
+.ia-open:hover { background: #a94409; }
+.ia-open svg { width: 23px; height: 23px; }
+.ia.is-open .ia-open { display: none; }
+.ia-box { display: flex; flex-direction: column; width: min(390px, calc(100vw - 32px)); height: min(590px, calc(100dvh - 110px)); overflow: hidden; border: 1px solid var(--ia-line); border-radius: 18px; background: linear-gradient(var(--ia-bg), var(--ia-bg)), var(--ia-base); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6); }
+.ia-box header { display: flex; align-items: center; gap: 4px; padding: 14px 10px 14px 18px; border-bottom: 1px solid var(--ia-line); }
+.ia-box header div { flex: 1; display: grid; line-height: 1.35; }
+.ia-box header b { font-weight: 600; }
+.ia-box small, .ia-note { font-size: 12.5px; color: var(--ia-muted); }
+.ia-box header button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ia-muted); }
+.ia-box header button:hover { background: color-mix(in srgb, var(--ia-ink) 8%, transparent); color: var(--ia-ink); }
+.ia-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.ia-msg { margin: 0; max-width: 88%; align-self: flex-start; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ia-ink) 7%, transparent); color: var(--ia-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ia-msg.is-me { align-self: flex-end; background: #c2500d; color: #fff; }
+.ia-msg.is-wait { color: var(--ia-muted); animation: ia-wait 1.4s ease-in-out infinite; }
+.ia-msg.is-error { color: var(--bad); }
+.ia-msg a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+@keyframes ia-wait { 50% { opacity: .5; } }
+.ia-tips { display: grid; justify-items: start; gap: 8px; }
+.ia-tips button { min-height: 42px; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--ia-ink) 22%, transparent); border-radius: 12px; background: none; color: var(--ia-ink); text-align: left; }
+.ia-tips button:hover { background: color-mix(in srgb, var(--ia-ink) 6%, transparent); }
+.ia-box form { display: flex; align-items: flex-end; gap: 8px; margin: 0; padding: 12px 14px 6px; border-top: 1px solid var(--ia-line); }
+.ia-box form textarea { flex: 1; min-width: 0; min-height: 44px !important; max-height: 120px; margin: 0; padding: 10px 14px !important; resize: none; border: 1px solid color-mix(in srgb, var(--ia-ink) 22%, transparent) !important; border-radius: 14px !important; background: transparent !important; color: var(--ia-ink) !important; font: 400 16px/1.4 "Inter", system-ui, sans-serif !important; }
+.ia-box form button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #c2500d; color: #fff; }
+.ia.is-busy form button { opacity: .45; }
+.ia-note { margin: 0; padding: 0 18px 12px; }
+.ia :focus-visible { outline: 2px solid #ed660d; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .ia { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .ia-open { width: 54px; min-height: 54px; padding: 0; justify-content: center; }
+  .ia-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ia.is-open { inset: 0; z-index: 90; }
+  .ia-box { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+}
+@media (max-width: 900px) { .ia.in-panel:not(.is-open) { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 29; } .ia.in-panel .ia-open { width: 48px; min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .ia-msg.is-wait { animation: none; } }
+@media print { .ia { display: none !important; } }

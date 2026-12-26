@@ -17,6 +17,7 @@ const dateOnly = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone:
 const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encerrado' };
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
+  'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
   'auth.login': 'Entrou', 'auth.failed': 'Senha errada', 'auth.locked': 'Bloqueio por tentativas', 'auth.logout': 'Saiu',
@@ -295,6 +296,29 @@ ${chat({
 }
 
 // ---------------- Atividade da equipe ----------------
+function assistant(req, res, { conf, configured, usage }) {
+  const live = configured && conf.on;
+  const usd = (v) => `US$ ${v.toFixed(2).replace('.', ',')}`;
+  return page(req, res, 'Assistente de IA', html`
+<section class="card adm-notice">
+  <div class="row-between"><h2>Botão “Tirar dúvidas”</h2>${live ? html`<span class="badge badge-ok">Ligado</span>` : html`<span class="badge">${configured ? 'Desligado' : 'Falta a chave'}</span>`}</div>
+  <p>Responde perguntas sobre o ClubPay no site e no painel das lojas.</p>
+  ${configured ? '' : html`<p class="small">Para funcionar, crie uma chave em console.anthropic.com e coloque no Render, na variável <code>ANTHROPIC_API_KEY</code>. Até lá, o botão não aparece para ninguém.</p>`}
+  <form method="post" action="/adm/assistente" class="form">${csrfField(res)}
+    <label>Máximo de perguntas por dia, somando todo mundo<input type="number" name="daily" min="1" max="10000" step="1" required value="${conf.daily}" inputmode="numeric"></label>
+    <div class="adm-actions">
+      <button class="btn btn-primary" type="submit" name="on" value="1">${conf.on ? 'Salvar limite' : 'Ligar assistente'}</button>
+      ${conf.on ? html`<button class="btn btn-ghost" type="submit" name="on" value="0">Desligar assistente</button>` : ''}
+    </div>
+  </form>
+</section>
+<section class="card adm-notice">
+  <h2>Uso</h2>
+  <p>Hoje: <strong>${fmtInt(usage.today.questions)}</strong> ${usage.today.questions === 1 ? 'pergunta' : 'perguntas'}, cerca de ${usd(usage.today.usd)}.<br>
+    Últimos 30 dias: <strong>${fmtInt(usage.month.questions)}</strong>, cerca de ${usd(usage.month.usd)}.</p>
+  <p class="small muted">Custo estimado pela tabela da Anthropic; o valor certo está na sua conta de lá. As conversas não ficam guardadas no ClubPay.</p>
+</section>`, '/adm/assistente');
+}
 function wallets(req, res, { notice, status }) {
   const ready = status.apple.configured;
   return page(req, res, 'Carteiras digitais', html`
@@ -326,4 +350,4 @@ function activity(req, res, { rows }) {
 </section>`, '/adm/atividade');
 }
 
-module.exports = { wallets, login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };
+module.exports = { assistant, wallets, login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };

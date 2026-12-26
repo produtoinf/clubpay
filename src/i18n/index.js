@@ -93,7 +93,7 @@ const SLOT = '<!--idiomas-->';
 /** Página do site no idioma de quem está vendo, já com o seletor de idiomas no cabeçalho. */
 function page(req, res, view) {
   const lang = req.lang || 'pt';
-  let out = String(view);
+  let out = String(view).replace('<!--assistente-->', () => String(require('../views/assistant').widget()));
   if (lang !== 'pt') {
     const texts = Object.fromEntries([...scriptTexts(SCRIPT_SITE, lang), ...(out.includes('data-builder') ? scriptTexts(SCRIPT_BUILDER, lang) : [])]);
     out = translateHtml(out, lang).replace('<html lang="pt-BR">', () => `<html lang="${LANGS[lang].html}" data-tx="${esc(JSON.stringify(texts))}">`);
