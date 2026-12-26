@@ -19,7 +19,7 @@ const dateOnly = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone:
 const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encerrado' };
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
-  'followup.saved': 'Registrou follow-up',
+  'followup.saved': 'Registrou follow-up', 'followup.messages': 'Mudou as mensagens do follow-up',
   'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',

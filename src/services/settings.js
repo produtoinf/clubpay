@@ -40,4 +40,4 @@ function setAssistant({ on, daily }) {
 
 const appleNoticeText = (days) => `Apple Wallet disponível ${days} ${days === 1 ? 'dia' : 'dias'} após o pagamento`;
 
-module.exports = { appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant };
+module.exports = { read, write, appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant };

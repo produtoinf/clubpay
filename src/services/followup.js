@@ -7,6 +7,7 @@
 const dbm = require('../db');
 const staff = require('./staff');
 const billing = require('./billing');
+const messages = require('./followup-messages');
 const { DomainError } = require('./loyalty');
 
 const db = () => dbm.get();
@@ -23,32 +24,34 @@ function reasonOf(c, now = new Date()) {
   const b = c.billing, until = b.until && dayOf(b.until);
   const age = now - billing.sqlDate(c.created_at);
   const seen = c.last_login_at ? now - billing.sqlDate(c.last_login_at) : age;
-  if (b.state === 'expired' && b.plan) return { key: `plano_vencido:${until}`, order: 1, label: 'Plano vencido', text: 'vi que o seu plano venceu. Quer ajuda para renovar e voltar a usar o painel?' };
-  if (b.state === 'trial' && b.daysLeft <= 1) return { key: `teste_fim:${until}`, order: 2, label: 'Teste grátis acabando', text: 'o seu teste grátis está acabando. O que achou até aqui? Posso ajudar você a escolher o plano?' };
-  if (b.state === 'active' && b.daysLeft <= 5) return { key: `plano_fim:${until}`, order: 3, label: 'Plano vencendo', text: 'o seu plano está perto de vencer. Quer ajuda para renovar?' };
-  if (b.state === 'expired') return { key: `teste_vencido:${until}`, order: 4, label: 'Teste acabou sem assinar', text: 'o seu teste grátis terminou. Ficou alguma dúvida? Posso ajudar você a continuar.' };
-  if (c.customers === 0 && age > DAY) return { key: 'sem_clientes', order: 5, label: 'Ainda sem clientes', text: 'vi que a sua loja ainda não tem clientes cadastrados. Quer ajuda para colocar o cartão para funcionar?' };
-  if (b.state === 'active' && seen > 7 * DAY) return { key: `parado:${String(c.last_login_at).slice(0, 10)}`, order: 6, label: 'Sem entrar há mais de 7 dias', text: 'faz alguns dias que você não entra no painel. Está tudo certo por aí? Posso ajudar em algo?' };
-  if (!c.contacted_at) return { key: 'boas_vindas', order: 7, label: 'Cadastro novo', text: 'vi que você criou a sua conta. Quer ajuda para montar o seu cartão fidelidade?' };
+  if (b.state === 'expired' && b.plan) return { key: `plano_vencido:${until}`, order: 1, label: 'Plano vencido' };
+  if (b.state === 'trial' && b.daysLeft <= 1) return { key: `teste_fim:${until}`, order: 2, label: 'Teste grátis acabando' };
+  if (b.state === 'active' && b.daysLeft <= 5) return { key: `plano_fim:${until}`, order: 3, label: 'Plano vencendo' };
+  if (b.state === 'expired') return { key: `teste_vencido:${until}`, order: 4, label: 'Teste acabou sem assinar' };
+  if (c.customers === 0 && age > DAY) return { key: 'sem_clientes', order: 5, label: 'Ainda sem clientes' };
+  if (b.state === 'active' && seen > 7 * DAY) return { key: `parado:${String(c.last_login_at).slice(0, 10)}`, order: 6, label: 'Sem entrar há mais de 7 dias' };
+  if (!c.contacted_at) return { key: 'boas_vindas', order: 7, label: 'Cadastro novo' };
   return null;
 }
-const message = (c, text) => `Oi${c.owner_name ? `, ${c.owner_name.split(' ')[0]}` : ''}! Aqui é da equipe ClubPay. Sobre a ${c.name}: ${text || 'como estão as coisas por aí? Posso ajudar em algo?'}`;
+const firstName = (c) => (c.owner_name || '').trim().split(/\s+/)[0];
 
 function withFollowup(rows) {
   const saved = new Map(db().prepare('SELECT * FROM followups').all().map((f) => [f.company_id, f]));
   const last = new Map(db().prepare('SELECT * FROM followup_notes WHERE id IN (SELECT MAX(id) FROM followup_notes GROUP BY company_id)').all().map((n) => [n.company_id, n]));
   const today = dayOf();
+  const templates = new Map(messages.list().map((m) => [m.id, m.text]));
   return rows.map((c) => {
     const f = saved.get(c.id) || {};
     c.contacted_at = f.contacted_at || null;
     const reason = reasonOf(c);
     const lost = f.stage === 'perdido', due = !!f.next_on && f.next_on <= today;
     const fresh = reason && reason.key !== f.handled && !(reason.key === 'boas_vindas' && c.contacted_at) ? reason : null;
+    const suggested = reason && reason.key !== f.handled ? reason.key.split(':')[0] : 'geral';
     return Object.assign(c, {
       stage: f.stage || 'novo', next_on: f.next_on || null, due, lost, reason, lastNote: last.get(c.id) || null,
       // Com retorno marcado para depois, só um motivo de prazo (plano ou teste) fura a data.
       inQueue: !lost && !c.blocked && (due || (!!fresh && (!f.next_on || fresh.order <= 3))),
-      text: message(c, reason && reason.key !== f.handled ? reason.text : ''),
+      suggested, first_name: firstName(c), text: messages.fill(templates.get(suggested), { nome: firstName(c), loja: c.name }),
     });
   });
 }
