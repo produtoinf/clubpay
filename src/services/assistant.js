@@ -122,7 +122,7 @@ async function* events(body) {
  * @returns {Promise<'ok'|'ocupado'|'erro'>}
  */
 async function ask(messages, { inPanel = false, signal, onText }) {
-  const system = `${knowledge()}\n\n# Agora\n${inPanel ? 'A pessoa está no painel, com a conta aberta.' : 'A pessoa está no site público e pode ainda não ter conta.'}`;
+  const system = `${knowledge()}\n\n# Agora\n${inPanel ? 'A pessoa está no painel, com a conta aberta.' : 'A pessoa está no site público e pode ainda não ter conta.'}\nIMPORTANT: write the whole answer in the language of the person's last message (English question, English answer; pregunta en español, respuesta en español; pergunta em português, resposta em português).`;
   const all = [{ role: 'system', content: system }, ...messages];
   const { accountId, token } = config.cloudflareAi;
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`, {
