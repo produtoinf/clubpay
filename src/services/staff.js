@@ -192,7 +192,7 @@ function convertedBetween(from, to) {
 }
 
 const STATE_FILTERS = ['trial', 'active', 'expired', 'blocked'];
-function companies({ q = '', state = '', noWhatsapp = false } = {}) {
+function companies({ q = '', state = '', noWhatsapp = false, id = null } = {}) {
   const term = String(q || '').trim().toLowerCase().slice(0, 80);
   const digits = /[a-z@]/.test(term) ? '' : term.replace(/\D/g, ''); // busca por telefone
   const rows = db().prepare(`SELECT c.id, c.name, c.slug, c.created_at, c.plan, c.plan_cycle, c.paid_until, c.blocked, c.whatsapp,
@@ -202,8 +202,8 @@ function companies({ q = '', state = '', noWhatsapp = false } = {}) {
       (SELECT COUNT(*) FROM customers k WHERE k.company_id = c.id) AS customers,
       (SELECT COUNT(*) FROM support_tickets t WHERE t.company_id = c.id AND t.status = 'open') AS open_tickets
     FROM companies c
-    WHERE (? = '' OR lower(c.name) LIKE ? OR lower(c.slug) LIKE ? OR (? != '' AND c.whatsapp LIKE ?) OR EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (lower(u.email) LIKE ? OR lower(u.name) LIKE ?)))
-    ORDER BY c.id DESC LIMIT 2000`).all(term, `%${term}%`, `%${term}%`, digits, `%${digits}%`, `%${term}%`, `%${term}%`).filter((r) => !noWhatsapp || !r.whatsapp);
+    WHERE (? IS NULL OR c.id = ?) AND (? = '' OR lower(c.name) LIKE ? OR lower(c.slug) LIKE ? OR (? != '' AND c.whatsapp LIKE ?) OR EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (lower(u.email) LIKE ? OR lower(u.name) LIKE ?)))
+    ORDER BY c.id DESC LIMIT 2000`).all(id, id, term, `%${term}%`, `%${term}%`, digits, `%${digits}%`, `%${term}%`, `%${term}%`).filter((r) => !noWhatsapp || !r.whatsapp);
   for (const r of rows) { r.billing = billing.status(r.id); r.state = r.blocked ? 'blocked' : r.billing.state; }
   return STATE_FILTERS.includes(state) ? rows.filter((r) => r.state === state) : rows;
 }

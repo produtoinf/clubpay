@@ -19,6 +19,7 @@ const dateOnly = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone:
 const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encerrado' };
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
+  'followup.saved': 'Registrou follow-up',
   'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
@@ -180,7 +181,7 @@ function companies(req, res, { rows, q, state, noWhatsapp }) {
 </section>`, '/adm/empresas');
 }
 
-function companyDetail(req, res, { c, today }) {
+function companyDetail(req, res, { c, today, followupCard }) {
   const b = c.billing;
   const plans = Object.values(PLANS);
   const situation = {
@@ -225,6 +226,7 @@ function companyDetail(req, res, { c, today }) {
     </form>
   </section>
 </div>
+${followupCard}
 <section class="card"><h2>Pessoas com acesso</h2>
   <div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Função</th><th scope="col">Último acesso</th><th scope="col">Senha</th></tr></thead>
   <tbody>${c.users.map((u) => html`<tr><td>${u.name}${u.active ? '' : html` <span class="badge badge-bad">Desativado</span>`}</td><td>${u.email}</td><td>${ROLE[u.role] || u.role}</td><td>${fmtDate(u.last_login_at)}</td>

@@ -215,6 +215,20 @@ test('WhatsApp do assinante: opcional no cadastro, cobrado no painel e visível 
   const number = () => dbm.get().prepare("SELECT whatsapp FROM companies WHERE name = 'Sem Zap'").get().whatsapp;
   assert.equal(number(), null);
   role('owner');
+  // Número de outra conta: recusado no painel e no cadastro, em qualquer formato
+  const flashOf = async (r) => (await fetch(`${baseUrl}/app`, { headers: { cookie: `${sem.session}; ${r.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ')}` } })).text();
+  const no = await sem.post('/app/conta/whatsapp', { whatsapp: '+55 11 91234 5678' }, '/app');
+  assert.equal(number(), null);
+  assert.match(await flashOf(no), /já está em uso em outra conta/);
+  const dup = await signup({ company_name: 'Repetida', email: 'rep@exemplo.com', whatsapp: '11912345678' });
+  assert.equal(dup.status, 400);
+  assert.match(await dup.text(), /já está em uso em outra conta/);
+  assert.equal(dbm.get().prepare("SELECT COUNT(*) AS n FROM companies WHERE name = 'Repetida'").get().n, 0);
+  // Quem já tinha o número repetido continua conseguindo salvar o próprio
+  dbm.get().prepare("UPDATE companies SET whatsapp = '5511912345678' WHERE name = 'Sem Zap'").run();
+  const again = await sem.post('/app/conta/whatsapp', { whatsapp: '11912345678' }, '/app/conta');
+  assert.match(await flashOf(again), /WhatsApp salvo/);
+  dbm.get().prepare("UPDATE companies SET whatsapp = NULL WHERE name = 'Sem Zap'").run();
   await sem.post('/app/conta/whatsapp', { whatsapp: '(21) 98888-7777' }, '/app');
   assert.equal(number(), '5521988887777');
   assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);

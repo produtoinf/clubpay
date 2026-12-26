@@ -270,6 +270,7 @@ router.post('/conta/whatsapp', action((req, res) => {
   if (!canRenameCompany(req)) throw new loyalty.DomainError('Só o proprietário ou um administrador pode mudar o WhatsApp da empresa.');
   const number = whatsapp.clean(req.body.whatsapp);
   if (!number) throw new loyalty.DomainError('Informe um WhatsApp válido, com DDD.');
+  whatsapp.assertFree(number, cid(req));
   db().prepare('UPDATE companies SET whatsapp = ? WHERE id = ?').run(number, cid(req));
   audit(req, 'account.whatsapp', 'company', cid(req));
   res.flash('ok', 'WhatsApp salvo. Obrigado!');

@@ -9,6 +9,8 @@ const staff = require('../services/staff');
 const support = require('../services/support');
 const push = require('../services/push');
 const live = require('../services/live');
+const followup = require('../services/followup');
+const followupViews = require('../views/followup');
 const analytics = require('../services/analytics');
 const settings = require('../services/settings');
 const wallet = require('../wallet');
@@ -117,7 +119,7 @@ router.get('/empresas', (req, res) => {
 router.get('/empresas/:id', (req, res, next) => {
   try {
     const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
-    send(res, views.companyDetail(req, res, { c: staff.company(req.params.id), today }));
+    send(res, views.companyDetail(req, res, { c: staff.company(req.params.id), today, followupCard: followupViews.companyCard(res, followup.forCompany(req.params.id)) }));
   } catch (e) { next(e); }
 });
 const back = (req) => `/adm/empresas/${Number(req.params.id) || ''}`;
@@ -161,6 +163,21 @@ router.get('/usuarios', (req, res) => {
   const q = String(req.query.q || '').slice(0, 80);
   send(res, views.users(req, res, { rows: staff.users({ q }), q }));
 });
+
+// Follow-up
+router.get('/followup', (req, res) => {
+  const q = String(req.query.q || '').slice(0, 80);
+  const tab = followup.TABS.includes(req.query.aba) ? req.query.aba : 'hoje';
+  send(res, followupViews.page(req, res, { ...followup.list({ tab, q }), tab, q }));
+});
+router.post('/followup/:id', action((req, res) => {
+  const c = followup.save(req.staff, req.params.id, req.body);
+  staff.log(req.staff, 'followup.saved', c.id, null, req);
+  res.flash('ok', c.next_on ? `Contato com ${c.name} salvo. Retorno em ${c.next_on.split('-').reverse().join('/')}.` : `Contato com ${c.name} salvo.`);
+  // Volta para onde a pessoa estava (só páginas do follow-up ou da empresa)
+  const to = String(req.body.back || '');
+  res.redirect(/^\/adm\/(followup\?aba=[a-z]+(&q=[\w%.~!*'()-]*)?|empresas\/\d+#followup)$/.test(to) ? to : '/adm/followup');
+}));
 
 // Avisos de chamados: o sino pergunta de tempos em tempos; o aparelho recebe mesmo com o site fechado
 router.get('/avisos', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(support.staffNotice()); });

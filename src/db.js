@@ -248,6 +248,27 @@ CREATE TABLE IF NOT EXISTS support_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_support_msgs ON support_messages(ticket_id, id);
 
+-- Follow-up da equipe ClubPay com os comércios
+CREATE TABLE IF NOT EXISTS followups (
+  company_id INTEGER PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+  stage TEXT NOT NULL DEFAULT 'novo',
+  next_on TEXT,      -- dia do retorno (AAAA-MM-DD, Brasília)
+  handled TEXT,      -- último motivo já tratado
+  contacted_at TEXT
+);
+CREATE TABLE IF NOT EXISTS followup_notes (
+  id INTEGER PRIMARY KEY,
+  company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  staff_id INTEGER,
+  staff_name TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  stage TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  next_on TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_followup_notes ON followup_notes(company_id, id);
+
 -- Aparelhos que recebem avisos de chamados: 'adm' = equipe ClubPay (staff_users), 'app' = pessoa do comércio (users)
 CREATE TABLE IF NOT EXISTS support_devices (
   id INTEGER PRIMARY KEY,
