@@ -105,3 +105,9 @@ test('assistente: limite do dia e botão de desligar no adm', async () => {
   assert.equal((await post(q('oi'))).status, 404);
   assert.match(await (await staff.get('/adm/atividade')).text(), /Desligou o assistente de IA/);
 });
+
+test('assistente: aceita o token puro ou a linha inteira copiada da Cloudflare', () => {
+  const { execFileSync } = require('node:child_process');
+  const read = (v) => execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', '-e', "process.stdout.write(require('./src/config').cloudflareAi.token)"], { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, CLOUDFLARE_AI_TOKEN: v } }).toString();
+  for (const v of ['cfut_abc-123_X', ' "cfut_abc-123_X" ', '-H "Authorization: Bearer cfut_abc-123_X"', '  -H "Authorization: Bearer\ncfut_abc-123_X" \\\n']) assert.equal(read(v), 'cfut_abc-123_X');
+});
