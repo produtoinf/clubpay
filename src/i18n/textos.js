@@ -247,6 +247,24 @@ const TEXTOS = [
   ['Erro inesperado. Tente novamente.', 'Unexpected error. Please try again.', 'Error inesperado. Inténtalo de nuevo.'],
   ['Arquivo ou formulário grande demais.', 'File or form too large.', 'Archivo o formulario demasiado grande.'],
   ['Voltar ao início', 'Back to home', 'Volver al inicio'],
+  // Assistente de IA
+  ['Tirar dúvidas', 'Ask a question', 'Resolver dudas'],
+  ['Assistente do ClubPay', 'ClubPay assistant', 'Asistente de ClubPay'],
+  ['Inteligência artificial. Pode errar.', 'Artificial intelligence. It can make mistakes.', 'Inteligencia artificial. Puede equivocarse.'],
+  ['Começar outra conversa', 'Start a new conversation', 'Empezar otra conversación'],
+  ['Fechar', 'Close', 'Cerrar'],
+  ['Conversa', 'Conversation', 'Conversación'],
+  ['Oi! Pergunte o que quiser sobre o ClubPay ou sobre como fazer seu cliente voltar.', 'Hi! Ask anything about ClubPay or about bringing your customers back.', '¡Hola! Pregunta lo que quieras sobre ClubPay o sobre cómo hacer que tus clientes vuelvan.'],
+  ['Como funciona na prática?', 'How does it work in practice?', '¿Cómo funciona en la práctica?'],
+  ['Quanto custa?', 'How much does it cost?', '¿Cuánto cuesta?'],
+  ['Serve para o meu negócio?', 'Is it right for my business?', '¿Sirve para mi negocio?'],
+  ['Escreva sua pergunta', 'Type your question', 'Escribe tu pregunta'],
+  ['Sua pergunta', 'Your question', 'Tu pregunta'],
+  ['Enviar', 'Send', 'Enviar'],
+  ['Não envie senhas nem dados de clientes.', 'Don’t send passwords or customer data.', 'No envíes contraseñas ni datos de clientes.'],
+  ['Pensando…', 'Thinking…', 'Pensando…'],
+  ['Não consegui responder agora. Tente de novo em instantes.', 'I couldn’t answer right now. Please try again shortly.', 'No pude responder ahora. Inténtalo de nuevo en un momento.'],
+  ['Muitas perguntas por agora. Tente de novo mais tarde.', 'Too many questions for now. Please try again later.', 'Demasiadas preguntas por ahora. Inténtalo más tarde.'],
 ];
 
 /** Textos do app.js usados no site. */

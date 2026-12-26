@@ -14,6 +14,34 @@ const router = express.Router();
 const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Muitas tentativas de login. Aguarde 15 minutos.' });
 const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: 'Muitos cadastros a partir deste endereço. Tente mais tarde.' });
 
+// Assistente de IA: a resposta chega aos poucos, em texto. O final vem depois de um \0: "ok", "ocupado" ou "erro".
+const assistant = require('../services/assistant');
+const who = (req) => (req.user ? `u${req.user.id}` : req.ip);
+const iaBurst = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 15, key: who });
+const iaDay = sec.rateLimit({ windowMs: 24 * 3600 * 1000, max: 60, key: who });
+router.post('/assistente', (req, res, next) => {
+  // JSON de outro site exige autorização prévia do navegador (CORS), que não damos; o cabeçalho reforça.
+  const from = req.get('sec-fetch-site');
+  if ((from && from !== 'same-origin') || !req.is('application/json')) return res.status(403).send('Requisição inválida.');
+  if (!assistant.available()) return res.status(404).send('Assistente desligado.');
+  next();
+}, iaBurst, iaDay, express.json({ limit: '64kb' }), async (req, res) => {
+  let messages;
+  try { messages = assistant.cleanMessages(req.body && req.body.messages); } catch (e) { return res.status(400).send(e.expose ? e.message : 'Conversa inválida.'); }
+  if (!assistant.takeQuestion()) return res.status(429).send('Limite de hoje atingido.');
+  const ctl = new AbortController();
+  res.on('close', () => ctl.abort()); // fechou a janela: para de gastar
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
+  try {
+    const end = await assistant.ask(messages, { inPanel: Boolean(req.user && req.body.painel), signal: ctl.signal, onText: (t) => res.write(t.replace(/\0/g, '')) });
+    res.end(`\0${end}`);
+  } catch (e) {
+    if (ctl.signal.aborted) return;
+    console.error('[ClubPay] assistente:', e.name, e.message);
+    res.end('\0erro');
+  }
+});
+
 router.get('/', (req, res) => res.send(i18n.page(req, res, views.landing({ user: req.user }))));
 
 // Endereços da antiga vitrine estática (GitHub Pages), para links já divulgados continuarem funcionando.

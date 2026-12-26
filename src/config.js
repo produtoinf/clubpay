@@ -36,6 +36,13 @@ if (env.GOOGLE_SERVICE_ACCOUNT_JSON && !env.GOOGLE_SERVICE_ACCOUNT_JSON_PATH) {
   env.GOOGLE_SERVICE_ACCOUNT_JSON_PATH = secretFile('google-sa.json', raw.startsWith('{') ? raw : fromB64(raw));
 }
 
+/** Aceita só o token ou a linha inteira do exemplo da Cloudflare (-H "Authorization: Bearer …"), que é o que o botão de copiar dela entrega. */
+function bearerToken(v) {
+  const text = String(v || '').trim();
+  const m = /Bearer\s+([\w.-]+)/i.exec(text);
+  return m ? m[1] : text.replace(/^["']|["']$/g, '');
+}
+
 const config = {
   isProd,
   port: Number(env.PORT || 3000),
@@ -59,6 +66,8 @@ const config = {
   // E-mails (separados por vírgula) das pessoas da equipe ClubPay que entram na área /adm.
   // Precisam ter login no ClubPay com o mesmo e-mail.
   adminEmails: String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  // Assistente de IA (Workers AI da Cloudflare, cota grátis diária). Sem os dois, o botão de dúvidas não aparece.
+  cloudflareAi: { accountId: (env.CLOUDFLARE_ACCOUNT_ID || '').trim(), token: bearerToken(env.CLOUDFLARE_AI_TOKEN) },
   infinitepay: {
     // InfiniteTag da conta que recebe as assinaturas, sem o "$" (não é segredo).
     handle: String(env.INFINITEPAY_HANDLE || '').trim().replace(/^\$/, ''),

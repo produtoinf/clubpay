@@ -164,6 +164,12 @@ CREATE TABLE IF NOT EXISTS app_settings (
   name TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+-- Assistente de IA: só totais por dia (as conversas não são guardadas)
+CREATE TABLE IF NOT EXISTS assistant_usage (
+  day TEXT PRIMARY KEY,
+  questions INTEGER NOT NULL DEFAULT 0,
+  neurons REAL NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS campaigns (
   id INTEGER PRIMARY KEY,
   company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
