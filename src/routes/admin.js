@@ -13,6 +13,7 @@ const qrViews = require('../views/qrcode');
 const billing = require('../services/billing');
 const support = require('../services/support');
 const whatsapp = require('../services/whatsapp');
+const live = require('../services/live');
 const supportViews = require('../views/support');
 
 const router = express.Router();
@@ -295,6 +296,7 @@ router.post('/conta/senha', passwordLimiter, action((req, res) => {
 const supportLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 30, key: (req) => `s${req.user.id}`, message: 'Muitas mensagens em pouco tempo. Tente de novo mais tarde.' });
 // Avisos de resposta do suporte
 router.get('/avisos', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(support.ownerNotice(cid(req))); });
+router.get('/avisos/vivo', (req, res) => live.connect(req, res, `app:${cid(req)}`, `app-${req.user.id}`));
 router.post('/avisos/aparelho', (req, res) => {
   const who = req.user.id;
   if (req.body.off === '1') { push.removeDevice('app', who, req.body.endpoint); return res.json({ ok: true }); }

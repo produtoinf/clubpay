@@ -65,9 +65,9 @@ function chat({ t, me, title, subtitle, badge, menu = '', action, csrf, composeE
   <header class="chat-head">
     <span class="chat-ava" aria-hidden="true">${initial(title)}</span>
     <div class="chat-who"><strong>${title}</strong><small>${subtitle}</small></div>
-    <div class="chat-tools">${badge}${menu}</div>
+    <div class="chat-tools"><span class="chat-badge" data-live>${badge}</span>${menu}</div>
   </header>
-  <ol class="chat-body" data-chat-scroll>${items}</ol>
+  <ol class="chat-body" data-chat-scroll data-live>${items}</ol>
   <form method="post" action="${action}" class="chat-compose" data-chat-form>${csrf}
     ${composeExtra}
     <label class="sr-only" for="chat-msg">Mensagem</label>
@@ -85,6 +85,7 @@ function deviceBox(res, { area, personId, text }) {
   <div data-push-state="blocked" hidden><p><strong>As notificações estão bloqueadas neste navegador.</strong><br><span class="muted">Toque no cadeado ao lado do endereço do site, libere "Notificações" e recarregue a página.</span></p></div>
   <div data-push-state="ios" hidden><p><strong>Receba o aviso neste iPhone</strong><br><span class="muted">No Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Abra o ClubPay pelo ícone novo, entre e volte nesta página para ativar.</span></p></div>
   <div data-push-state="other" hidden><p class="muted">Este navegador não recebe notificações. O aviso continua aparecendo no sino e no e-mail.</p></div>
+  <button class="btn btn-ghost btn-sm aviso-som" type="button" data-aviso-som>Testar o som do aviso</button>
 </section>`;
 }
 
@@ -102,7 +103,7 @@ ${req.session.readOnly ? '' : deviceBox(res, { area: 'app', personId: req.user.i
       <button class="btn btn-primary" type="submit">Enviar chamado</button>
     </form>
   </section>
-  <section class="card">
+  <section class="card" data-live>
     <h2>Seus chamados</h2>
     ${tickets.length ? html`<ul class="activity ticket-list">${tickets.map((t) => html`<li><a class="act-main" href="/app/suporte/${t.id}">
       <strong>#${t.id} · ${t.subject}</strong><small>Atualizado em ${fmtDate(t.updated_at)} · ${fmtInt(t.messages)} ${t.messages === 1 ? 'mensagem' : 'mensagens'}</small></a>

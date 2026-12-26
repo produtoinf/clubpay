@@ -274,8 +274,8 @@ function tickets(req, res, { rows, counts, status }) {
   const tab = (value, label, n) => html`<a class="btn btn-sm ${status === value ? 'btn-primary' : 'btn-ghost'}" href="/adm/chamados?status=${value || 'todos'}">${label}${n != null ? ` (${fmtInt(n)})` : ''}</a>`;
   return page(req, res, 'Chamados', html`
 ${deviceBox(res, { area: 'adm', personId: req.staff.id, text: 'Quando uma loja abrir ou responder um chamado, a notificação chega aqui mesmo com o site fechado.' })}
-<div class="row-actions adm-tabs">${tab('open', 'Para responder', counts.open)} ${tab('answered', 'Respondidos', counts.answered)} ${tab('closed', 'Encerrados', counts.closed)} ${tab('', 'Todos')}</div>
-<section class="card">
+<div class="row-actions adm-tabs" data-live>${tab('open', 'Para responder', counts.open)} ${tab('answered', 'Respondidos', counts.answered)} ${tab('closed', 'Encerrados', counts.closed)} ${tab('', 'Todos')}</div>
+<section class="card" data-live>
   ${rows.length ? html`<div class="table-wrap"><table class="table compact"><thead><tr>
     <th scope="col">#</th><th scope="col">Assunto</th><th scope="col">Empresa</th><th scope="col">Atualizado</th><th scope="col">Situação</th></tr></thead>
     <tbody>${rows.map((t) => html`<tr><td>${t.id}</td><td><a href="/adm/chamados/${t.id}"><strong>${t.subject}</strong></a><br><small class="muted">${fmtInt(t.messages)} ${t.messages === 1 ? 'mensagem' : 'mensagens'}</small></td>

@@ -7,6 +7,7 @@ const config = require('../config');
 const dbm = require('../db');
 const mailer = require('./mailer');
 const push = require('./push');
+const live = require('./live');
 const { DomainError } = require('./loyalty');
 
 const db = () => dbm.get();
@@ -78,6 +79,7 @@ function staffReply(user, ticketId, body, { close = false } = {}) {
   const b = cleanBody(body, 1);
   addMessage(t.id, { authorType: 'staff', user, body: b });
   db().prepare(`UPDATE support_tickets SET status = ?, updated_at = datetime('now') WHERE id = ?`).run(close ? 'closed' : 'answered', t.id);
+  changed(t.company_id);
   if (t.user_id) alertDevices(push.sendToUser(t.user_id, notification('Resposta do suporte ClubPay', b, `/app/suporte/${t.id}`)));
   if (t.user_email) {
     const link = `${config.baseUrl}/app/suporte/${t.id}`;
@@ -95,6 +97,7 @@ function setStatus(ticketId, status, companyId = null) {
   if (!STATUS_LABELS[status]) throw new DomainError('Situação inválida.');
   const t = getTicket(ticketId, companyId);
   db().prepare(`UPDATE support_tickets SET status = ?, updated_at = datetime('now') WHERE id = ?`).run(status, t.id);
+  changed(t.company_id);
   return t;
 }
 
@@ -134,10 +137,14 @@ const notification = (title, body, url) => ({ title, body: short(body), url, ico
 /** O aviso no aparelho é um extra: falhar nele nunca atrapalha o chamado. */
 const alertDevices = (sending) => { sending.catch((e) => console.error('[suporte] aviso no aparelho:', e.message)); };
 
+/** Telas abertas da equipe e da loja se atualizam na hora. */
+const changed = (companyId) => { live.notify('adm'); live.notify(`app:${companyId}`); };
+
 /** O comércio abriu a conversa: as respostas da equipe contam como lidas. */
 function markSeen(ticket) {
   const last = ticket.messages.length ? ticket.messages[ticket.messages.length - 1].id : 0;
-  db().prepare('UPDATE support_tickets SET owner_seen = ? WHERE id = ? AND owner_seen < ?').run(last, ticket.id, last);
+  const r = db().prepare('UPDATE support_tickets SET owner_seen = ? WHERE id = ? AND owner_seen < ?').run(last, ticket.id, last);
+  if (r.changes) live.notify(`app:${ticket.company_id}`); // apaga o número nas outras abas
 }
 
 /** O que o sino da equipe mostra: chamados esperando resposta e a mensagem mais recente deles. */
@@ -155,6 +162,7 @@ function ownerNotice(companyId) {
 }
 
 function notifyStaff(ticketId, user, subject, body, title, line) {
+  changed(user.company_id);
   alertDevices(push.sendToStaff(notification(title, line, `/adm/chamados/${ticketId}`)));
   if (!config.adminEmails.length) return;
   const link = `${config.baseUrl}/adm/chamados/${ticketId}`;
