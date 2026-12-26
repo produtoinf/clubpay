@@ -248,6 +248,18 @@ CREATE TABLE IF NOT EXISTS support_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_support_msgs ON support_messages(ticket_id, id);
 
+-- Aparelhos que recebem avisos de chamados: 'adm' = equipe ClubPay (staff_users), 'app' = pessoa do comércio (users)
+CREATE TABLE IF NOT EXISTS support_devices (
+  id INTEGER PRIMARY KEY,
+  area TEXT NOT NULL CHECK (area IN ('adm','app')),
+  person_id INTEGER NOT NULL,
+  endpoint TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (area, endpoint)
+);
+
 -- Equipe ClubPay (área /adm): login próprio, separado das contas dos comércios.
 CREATE TABLE IF NOT EXISTS staff_users (
   id INTEGER PRIMARY KEY,
@@ -340,6 +352,10 @@ const ADDED_COLUMNS = {
     read_only: 'INTEGER NOT NULL DEFAULT 0',
     staff_id: 'INTEGER',
   },
+  support_tickets: {
+    // Última mensagem que o comércio já viu: resposta da equipe depois dela conta como não lida.
+    owner_seen: 'INTEGER NOT NULL DEFAULT 0',
+  },
   programs: {
     loyalty_mode: "TEXT NOT NULL DEFAULT 'points' CHECK (loyalty_mode IN ('points','stamps'))",
     stamps_per_purchase: 'INTEGER NOT NULL DEFAULT 1',
@@ -353,7 +369,10 @@ function migrate(db) {
   for (const [table, cols] of Object.entries(ADDED_COLUMNS)) {
     const have = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
     for (const [name, def] of Object.entries(cols)) {
-      if (!have.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+      if (have.has(name)) continue;
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+      // Conversas de antes desta coluna entram como lidas.
+      if (name === 'owner_seen') db.exec('UPDATE support_tickets SET owner_seen = (SELECT COALESCE(MAX(m.id), 0) FROM support_messages m WHERE m.ticket_id = support_tickets.id)');
     }
   }
 }

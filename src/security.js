@@ -107,7 +107,8 @@ function loadSession(req, res, next) {
     return next();
   }
   // expiração deslizante (atualiza no máximo a cada 5 min)
-  if (!row.read_only && row.expires_at - Date.now() < SESSION_TTL_MS - 5 * 60 * 1000) {
+  // O sino pergunta sozinho a cada 30 s: isso não é uso, então não prolonga o login.
+  if (!row.read_only && req.path !== '/app/avisos' && row.expires_at - Date.now() < SESSION_TTL_MS - 5 * 60 * 1000) {
     db.prepare('UPDATE sessions SET expires_at = ? WHERE id_hash = ?').run(Date.now() + SESSION_TTL_MS, row.id_hash);
   }
   req.session = { csrf: row.csrf, idHash: row.id_hash, readOnly: !!row.read_only, staffId: row.staff_id || null };

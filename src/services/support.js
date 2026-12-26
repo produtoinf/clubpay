@@ -6,6 +6,7 @@
 const config = require('../config');
 const dbm = require('../db');
 const mailer = require('./mailer');
+const push = require('./push');
 const { DomainError } = require('./loyalty');
 
 const db = () => dbm.get();
@@ -39,14 +40,15 @@ function createTicket(user, { subject, body }) {
     const id = Number(d.prepare('INSERT INTO support_tickets (company_id, user_id, subject) VALUES (?, ?, ?)').run(user.company_id, user.id, s).lastInsertRowid);
     addMessage(id, { authorType: 'owner', user, body: b });
     d.exec('COMMIT');
-    notifyStaff(id, user, `Novo chamado: ${s}`, b);
+    notifyStaff(id, user, `Novo chamado: ${s}`, b, `Novo chamado de ${user.company.name}`, s);
     return id;
   } catch (e) { d.exec('ROLLBACK'); throw e; }
 }
 
 /** Chamados de uma empresa (mais recentes primeiro). */
 function listForCompany(companyId) {
-  return db().prepare(`SELECT t.*, (SELECT COUNT(*) FROM support_messages m WHERE m.ticket_id = t.id) AS messages
+  return db().prepare(`SELECT t.*, (SELECT COUNT(*) FROM support_messages m WHERE m.ticket_id = t.id) AS messages,
+      EXISTS (SELECT 1 FROM support_messages m WHERE m.ticket_id = t.id AND m.author_type = 'staff' AND m.id > t.owner_seen) AS unread
     FROM support_tickets t WHERE t.company_id = ? ORDER BY t.updated_at DESC, t.id DESC LIMIT 100`).all(companyId);
 }
 
@@ -66,7 +68,7 @@ function ownerReply(user, ticketId, body) {
   const b = cleanBody(body, 1);
   addMessage(t.id, { authorType: 'owner', user, body: b });
   db().prepare(`UPDATE support_tickets SET status = 'open', updated_at = datetime('now') WHERE id = ?`).run(t.id);
-  notifyStaff(t.id, user, `Nova mensagem no chamado #${t.id}: ${t.subject}`, b);
+  notifyStaff(t.id, user, `Nova mensagem no chamado #${t.id}: ${t.subject}`, b, `${user.company.name} respondeu o chamado #${t.id}`, b);
   return t;
 }
 
@@ -76,6 +78,7 @@ function staffReply(user, ticketId, body, { close = false } = {}) {
   const b = cleanBody(body, 1);
   addMessage(t.id, { authorType: 'staff', user, body: b });
   db().prepare(`UPDATE support_tickets SET status = ?, updated_at = datetime('now') WHERE id = ?`).run(close ? 'closed' : 'answered', t.id);
+  if (t.user_id) alertDevices(push.sendToUser(t.user_id, notification('Resposta do suporte ClubPay', b, `/app/suporte/${t.id}`)));
   if (t.user_email) {
     const link = `${config.baseUrl}/app/suporte/${t.id}`;
     mailer.send({
@@ -125,7 +128,34 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
-function notifyStaff(ticketId, user, subject, body) {
+// ---------- Avisos dentro do sistema (sino, aviso na tela) e no aparelho ----------
+const short = (s) => { const v = String(s).replace(/\s+/g, ' ').trim(); return v.length > 140 ? `${v.slice(0, 139)}…` : v; };
+const notification = (title, body, url) => ({ title, body: short(body), url, icon: '/static/app/icone-192.png', tag: url, renotify: true });
+/** O aviso no aparelho é um extra: falhar nele nunca atrapalha o chamado. */
+const alertDevices = (sending) => { sending.catch((e) => console.error('[suporte] aviso no aparelho:', e.message)); };
+
+/** O comércio abriu a conversa: as respostas da equipe contam como lidas. */
+function markSeen(ticket) {
+  const last = ticket.messages.length ? ticket.messages[ticket.messages.length - 1].id : 0;
+  db().prepare('UPDATE support_tickets SET owner_seen = ? WHERE id = ? AND owner_seen < ?').run(last, ticket.id, last);
+}
+
+/** O que o sino da equipe mostra: chamados esperando resposta e a mensagem mais recente deles. */
+function staffNotice() {
+  const m = db().prepare(`SELECT m.id, m.ticket_id, t.subject, c.name AS company FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id JOIN companies c ON c.id = t.company_id
+    WHERE t.status = 'open' AND m.author_type = 'owner' ORDER BY m.id DESC LIMIT 1`).get();
+  return { n: counts().open, last: m ? m.id : 0, title: m ? `Chamado de ${m.company}` : '', body: m ? short(m.subject) : '', url: m ? `/adm/chamados/${m.ticket_id}` : '' };
+}
+/** O que o sino do comércio mostra: chamados com resposta da equipe ainda não lida. */
+function ownerNotice(companyId) {
+  const rows = db().prepare(`SELECT MAX(m.id) AS id, t.id AS ticket_id, t.subject FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id
+    WHERE t.company_id = ? AND m.author_type = 'staff' AND m.id > t.owner_seen GROUP BY t.id ORDER BY id DESC`).all(companyId);
+  const m = rows[0];
+  return { n: rows.length, last: m ? m.id : 0, title: m ? 'O suporte respondeu você' : '', body: m ? short(m.subject) : '', url: m ? `/app/suporte/${m.ticket_id}` : '' };
+}
+
+function notifyStaff(ticketId, user, subject, body, title, line) {
+  alertDevices(push.sendToStaff(notification(title, line, `/adm/chamados/${ticketId}`)));
   if (!config.adminEmails.length) return;
   const link = `${config.baseUrl}/adm/chamados/${ticketId}`;
   for (const to of config.adminEmails) {
@@ -139,5 +169,5 @@ function notifyStaff(ticketId, user, subject, body) {
 
 module.exports = {
   STATUS_LABELS, SUBJECT_MAX, BODY_MAX,
-  createTicket, listForCompany, getTicket, ownerReply, staffReply, setStatus, listAll, counts, companies,
+  createTicket, listForCompany, getTicket, ownerReply, staffReply, setStatus, listAll, counts, companies, markSeen, staffNotice, ownerNotice,
 };

@@ -3,7 +3,7 @@
 const { html, fmtInt, fmtMoney, fmtDate } = require('./html');
 const { appPage } = require('./layout');
 const { csrfField, emptyState } = require('./components');
-const { chat, statusTag } = require('./support');
+const { chat, statusTag, deviceBox } = require('./support');
 const { PLANS } = require('../services/billing');
 const { appleNoticeText } = require('../services/settings');
 
@@ -269,6 +269,7 @@ function users(req, res, { rows, q }) {
 function tickets(req, res, { rows, counts, status }) {
   const tab = (value, label, n) => html`<a class="btn btn-sm ${status === value ? 'btn-primary' : 'btn-ghost'}" href="/adm/chamados?status=${value || 'todos'}">${label}${n != null ? ` (${fmtInt(n)})` : ''}</a>`;
   return page(req, res, 'Chamados', html`
+${deviceBox(res, { area: 'adm', personId: req.staff.id, text: 'Quando uma loja abrir ou responder um chamado, a notificação chega aqui mesmo com o site fechado.' })}
 <div class="row-actions adm-tabs">${tab('open', 'Para responder', counts.open)} ${tab('answered', 'Respondidos', counts.answered)} ${tab('closed', 'Encerrados', counts.closed)} ${tab('', 'Todos')}</div>
 <section class="card">
   ${rows.length ? html`<div class="table-wrap"><table class="table compact"><thead><tr>

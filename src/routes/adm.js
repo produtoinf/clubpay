@@ -7,6 +7,7 @@ const express = require('express');
 const sec = require('../security');
 const staff = require('../services/staff');
 const support = require('../services/support');
+const push = require('../services/push');
 const analytics = require('../services/analytics');
 const settings = require('../services/settings');
 const wallet = require('../wallet');
@@ -157,6 +158,15 @@ router.post('/empresas/:id/visualizar', action((req, res) => {
 router.get('/usuarios', (req, res) => {
   const q = String(req.query.q || '').slice(0, 80);
   send(res, views.users(req, res, { rows: staff.users({ q }), q }));
+});
+
+// Avisos de chamados: o sino pergunta de tempos em tempos; o aparelho recebe mesmo com o site fechado
+router.get('/avisos', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(support.staffNotice()); });
+router.post('/avisos/aparelho', (req, res) => {
+  const who = req.staff.id;
+  if (req.body.off === '1') { push.removeDevice('adm', who, req.body.endpoint); return res.json({ ok: true }); }
+  const ok = push.addDevice('adm', who, req.body);
+  res.status(ok ? 200 : 400).json({ ok });
 });
 
 // Chamados

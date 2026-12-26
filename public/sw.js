@@ -6,7 +6,7 @@ self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data.json(); } catch (err) { /* sem conteúdo: usa o texto padrão */ }
   e.waitUntil(self.registration.showNotification(d.title || 'Novidade no seu cartão', {
-    body: d.body || '', icon: d.icon, tag: d.tag, lang: 'pt-BR', data: { url: d.url || '/' },
+    body: d.body || '', icon: d.icon, tag: d.tag, renotify: !!(d.tag && d.renotify), lang: 'pt-BR', data: { url: d.url || '/' },
   }));
 });
 self.addEventListener('notificationclick', function (e) {

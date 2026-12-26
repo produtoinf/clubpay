@@ -62,7 +62,7 @@ Troca o cartão de papel por um cartão no celular do cliente, sem baixar aplica
 - Clientes /app/clientes: lista, busca, cadastro manual e histórico de cada um.
 - Campanhas /app/campanhas: mensagem com texto do lojista. Chega na tela de quem tocou em "Ativar mensagens" no cartão; quem não ativou lê a mensagem ao abrir o cartão. No iPhone, o cliente precisa antes adicionar o cartão à Tela de Início pelo Safari.
 - Aviso perto da loja /app/programa: usa o endereço da loja para o cartão da carteira digital avisar quem passa por perto. Depende da carteira digital, da localização e das notificações do celular do cliente; não é garantido.
-- Relatórios /app/relatorios, Equipe /app/equipe (cada funcionário com seu acesso e permissões), Auditoria /app/auditoria, Minha conta /app/conta (nome da empresa e senha), Assinatura /app/assinatura, Carteiras digitais /app/integracoes, Suporte /app/suporte.
+- Relatórios /app/relatorios, Equipe /app/equipe (cada funcionário com seu acesso e permissões), Auditoria /app/auditoria, Minha conta /app/conta (nome da empresa e senha), Assinatura /app/assinatura, Carteiras digitais /app/integracoes, Suporte /app/suporte (a resposta da equipe aparece no sino no topo do painel e por e-mail; nessa página dá para ativar a notificação no aparelho).
 - Não existe lista automática de clientes sumidos nem envio por WhatsApp ou SMS.
 
 # Carteiras digitais

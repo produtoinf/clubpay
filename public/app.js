@@ -20,7 +20,7 @@
       box.hidden = false;
       $$('[data-push-state]', box).forEach(function (el) { el.hidden = el.getAttribute('data-push-state') !== name; });
     };
-    var url = box.getAttribute('data-push'), flag = 'cp-push:' + url.split('/')[2].slice(0, 12);
+    var url = box.getAttribute('data-push'), flag = 'cp-push:' + (box.getAttribute('data-push-flag') || url.split('/')[2].slice(0, 12));
     var remember = function (on) { try { if (on) localStorage.setItem(flag, '1'); else localStorage.removeItem(flag); } catch (e) { /* sem armazenamento */ } };
     var saved = false; try { saved = localStorage.getItem(flag) === '1'; } catch (e) { /* sem armazenamento */ }
     var iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
