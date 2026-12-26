@@ -719,6 +719,36 @@
   }
 })();
 
+/* QR Code da loja: opções do cartaz e impressão. */
+(function () {
+  var box = document.querySelector('[data-qp]');
+  if (!box) return;
+  var sheet = box.querySelector('[data-qp-sheet]');
+  var each = function (sel, fn) { Array.prototype.forEach.call(box.querySelectorAll(sel), fn); };
+  // Cada folha repete o mesmo cartaz: 1, 4 ou 9 vezes.
+  each('[data-qp-n]', function (r) {
+    r.addEventListener('change', function () {
+      var n = Number(r.value), first = sheet.firstElementChild;
+      while (sheet.children.length > 1) sheet.removeChild(sheet.lastElementChild);
+      for (var i = 1; i < n; i++) { var c = first.cloneNode(true); c.setAttribute('aria-hidden', 'true'); sheet.appendChild(c); }
+      sheet.setAttribute('data-n', n);
+    });
+    if (r.checked && r.value !== '1') r.dispatchEvent(new Event('change')); // o navegador lembra a opção ao voltar
+  });
+  each('[data-qp-look]', function (r) {
+    var set = function () { if (r.checked) sheet.setAttribute('data-look', r.value); };
+    r.addEventListener('change', set); set();
+  });
+  each('[data-qp-in]', function (i) {
+    var set = function () { each('[data-qp-out="' + i.getAttribute('data-qp-in') + '"]', function (o) {
+      o.textContent = i.value.trim();
+      o.classList.toggle('is-long', o.textContent.length > (o.tagName === 'H2' ? 48 : 26)); // texto comprido: letra menor para caber na folha
+    }); };
+    i.addEventListener('input', set); set();
+  });
+  box.querySelector('[data-qp-print]').addEventListener('click', function () { window.print(); });
+})();
+
 /* Tooltip dos gráficos do painel: passar o mouse ou focar com o teclado em [data-tip] dentro de .viz/.viz-list. */
 (function () {
   var hosts = document.querySelectorAll('.viz [data-tip], .viz-list [data-tip]');

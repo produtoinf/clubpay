@@ -91,7 +91,7 @@ function dashboard(req, res, { totals, daily, recent }, wallets) {
     { done: Boolean(res.locals.logoUrl), title: 'Adicione a foto do comércio', text: 'Sua logo ou fachada no cartão do cliente.', href: '/app/programa#foto', cta: 'Adicionar foto' },
     { done: totals.activeRewards > 0, title: 'Cadastre recompensas', text: 'Dê motivos para o cliente voltar.', href: '/app/recompensas', cta: 'Criar recompensa' },
     { done: wallets.apple.configured || wallets.google.configured, title: 'Ative as carteiras digitais', text: 'Libera os botões de Apple Wallet e Google Wallet.', href: '/app/integracoes', cta: 'Configurar' },
-    { done: totals.customers > 0, title: 'Cadastre o primeiro cliente', text: 'Divulgue a página de cadastro no balcão.', href: `/c/${req.user.company.slug}`, cta: 'Abrir página', external: true },
+    { done: totals.customers > 0, title: 'Cadastre o primeiro cliente', text: 'Imprima o QR Code e deixe no balcão.', href: '/app/qrcode', cta: 'Gerar QR Code' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const check = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -106,7 +106,7 @@ function dashboard(req, res, { totals, daily, recent }, wallets) {
   <ol class="steps">${steps.map((st) => html`<li class="${st.done ? 'is-done' : ''}">
     <span class="step-mark" aria-hidden="true">${st.done ? check : ''}</span>
     <span class="step-body"><strong>${st.title}</strong><small>${st.text}</small></span>
-    ${st.done ? html`<span class="step-status">Concluído</span>` : html`<a class="btn btn-ghost btn-sm" href="${st.href}" ${st.external ? raw('target="_blank" rel="noopener"') : ''}>${st.cta}</a>`}
+    ${st.done ? html`<span class="step-status">Concluído</span>` : html`<a class="btn btn-ghost btn-sm" href="${st.href}">${st.cta}</a>`}
   </li>`)}</ol>
 </section>` : '';
 
