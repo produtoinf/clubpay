@@ -211,4 +211,4 @@ function joinExists(res, { company, program, rewards, logoUrl, emailSent }) {
   }), program, { bodyClass: 'customer join-page', social: joinSocial(company, program, o) });
 }
 
-module.exports = { joinSocial, join, joinDone, joinExists, offer, accentFor, maskEmail };
+module.exports = { joinSocial, join, joinDone, joinExists, offer, accentFor, star, gift, maskEmail };

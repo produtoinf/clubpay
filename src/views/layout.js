@@ -116,6 +116,7 @@ const NAV = [
   { group: 'Operação', href: '/app/clientes', label: 'Clientes', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6z', perm: ['customers.view'] },
   { group: 'Fidelidade', href: '/app/programa', label: 'Programa', icon: 'M4 6h16v12H4zM8 10h8M8 14h5', perm: ['program.edit'] },
   { group: 'Fidelidade', href: '/app/recompensas', label: 'Recompensas', icon: 'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7a3 3 0 10-3-3c0 2 3 3 3 3zm0 0a3 3 0 113-3c0 2-3 3-3 3z', perm: ['program.edit'] },
+  { group: 'Fidelidade', href: '/app/qrcode', label: 'QR Code', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2', perm: null },
   { group: 'Fidelidade', href: '/app/campanhas', label: 'Campanhas', icon: 'M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 010 6', perm: ['notifications.send'] },
   { group: 'Gestão', href: '/app/relatorios', label: 'Relatórios', icon: 'M5 20V10M12 20V4M19 20v-7', perm: ['reports.view'] },
   { group: 'Gestão', href: '/app/equipe', label: 'Equipe', icon: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6zM21 20v-1a4 4 0 00-3-3.9M16 5.1a3 3 0 010 5.8', perm: ['users.manage'] },

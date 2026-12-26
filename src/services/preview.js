@@ -120,12 +120,17 @@ function draw({ name, bg, fg, stamps, logo }) {
   return encodePng(W, H, raw);
 }
 
+/** Cores do cartão; se a letra for quase da cor do fundo, troca por branco ou preto para dar para ler. */
+function readableColors(program) {
+  const bg = program.bg_color, back = luma(hexToRgb(bg));
+  const clash = Math.abs(back - luma(hexToRgb(program.fg_color))) < 0.25;
+  return { bg, fg: clash ? (back > 0.6 ? '#1b1410' : '#ffffff') : program.fg_color };
+}
+
 const cache = new Map();
 /** Imagem da loja, guardada na memória até o programa mudar. */
 function storePreview(company, program) {
-  // Cartão com letra quase da cor do fundo: usa branco ou preto para os selos aparecerem.
-  const bg = program.bg_color, clash = Math.abs(luma(hexToRgb(bg)) - luma(hexToRgb(program.fg_color))) < 0.25;
-  const fg = clash ? (luma(hexToRgb(bg)) > 0.6 ? '#1b1410' : '#ffffff') : program.fg_color;
+  const { bg, fg } = readableColors(program);
   const key = [company.id, program.updated_at, company.name, bg, fg, program.loyalty_mode, program.logo_png ? program.logo_png.length : 0].join('|');
   let png = cache.get(key);
   if (!png) {
@@ -136,4 +141,4 @@ function storePreview(company, program) {
   return png;
 }
 
-module.exports = { storePreview, decodePng, W, H };
+module.exports = { storePreview, readableColors, decodePng, W, H };

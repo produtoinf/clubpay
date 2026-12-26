@@ -8,6 +8,7 @@ const loyalty = require('../services/loyalty');
 const wallet = require('../wallet');
 const views = require('../views/admin');
 const { qrSvg } = require('./customer');
+const qrViews = require('../views/qrcode');
 const billing = require('../services/billing');
 const support = require('../services/support');
 const supportViews = require('../views/support');
@@ -212,6 +213,14 @@ router.post('/programa/localizacao', perm('program.edit'), action((req, res) => 
   res.flash('ok', r ? 'Localização salva. Os cartões nas carteiras serão atualizados.' : 'Aviso por proximidade desligado.');
   res.redirect('/app/programa#perto-da-loja');
 }));
+
+// ---------------- QR Code da loja (cartaz para imprimir) ----------------
+const joinUrl = (req) => `${config.baseUrl}/c/${req.user.company.slug}`;
+router.get('/qrcode', (req, res) => send(res, qrViews.qrPage(req, res, {
+  program: loyalty.getProgram(cid(req)), rewards: loyalty.listRewards(cid(req), { onlyActive: true }), joinUrl: joinUrl(req), logoUrl: res.locals.logoUrl,
+})));
+router.get('/qrcode/qr.svg', (req, res) => res.type('svg').send(qrViews.qrSvg(joinUrl(req))));
+router.get('/qrcode/qr.png', (req, res, next) => { qrViews.qrPng(joinUrl(req)).then((png) => res.type('png').send(png)).catch(next); });
 
 router.get('/recompensas', perm('program.edit'), (req, res) => {
   const rows = loyalty.listRewards(cid(req));
