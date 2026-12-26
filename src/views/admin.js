@@ -1,4 +1,5 @@
 'use strict';
+const { appleNoticeText } = require('../services/settings');
 const { html, raw, fmtInt, fmtMoney, fmtDate } = require('./html');
 const { appPage } = require('./layout');
 const { csrfField, idemField, programCard, emptyState, statusBadge, TX_LABELS } = require('./components');
@@ -582,7 +583,9 @@ function auditLog(req, res, { rows }) {
 }
 
 // ---------------- Integrações ----------------
-function integrations(req, res, { wallets }) {
+function integrations(req, res, { wallets, appleNotice }) {
+  // Com o aviso ligado no adm, a loja vê o prazo em vez dos passos técnicos (que são da equipe ClubPay).
+  const waiting = appleNotice.on && !wallets.apple.configured;
   const block = (name, st, steps) => html`<section class="card">
     <div class="row-between"><h2>${name}</h2>${st.configured ? html`<span class="badge badge-ok">Configurada</span>` : html`<span class="badge badge-warn">Não configurada</span>`}</div>
     ${st.configured ? html`<p>Os clientes já podem adicionar cartões a ${name}. As atualizações de saldo são enviadas automaticamente.</p>`
@@ -591,9 +594,13 @@ function integrations(req, res, { wallets }) {
       <ol class="small">${steps.map((s) => html`<li>${s}</li>`)}</ol>`}
   </section>`;
   return appPage(req, res, 'Carteiras digitais', html`
-<p class="muted">As credenciais das carteiras são configuradas pelo responsável técnico da plataforma ClubPay (variáveis de ambiente). O guia completo está em <code>docs/WALLETS.md</code>.</p>
+${waiting && wallets.google.configured ? html`<p class="muted">Onde os seus clientes guardam o cartão fidelidade no celular.</p>` : html`<p class="muted">As credenciais das carteiras são configuradas pelo responsável técnico da plataforma ClubPay (variáveis de ambiente). O guia completo está em <code>docs/WALLETS.md</code>.</p>`}
 <div class="grid-2">
-  ${block('Apple Wallet', wallets.apple, [
+  ${waiting ? html`<section class="card">
+    <div class="row-between"><h2>Apple Wallet</h2><span class="badge badge-warn">Em breve</span></div>
+    <p><strong>${appleNoticeText(appleNotice.days)}.</strong></p>
+    <p class="small muted">Enquanto isso, quem usa iPhone já pode se cadastrar e usar o cartão pelo link, no navegador.</p>
+  </section>` : block('Apple Wallet', wallets.apple, [
     'Conta no Apple Developer Program (US$ 99/ano).',
     'Criar um Pass Type ID (ex.: pass.com.suaempresa.clubpay) e gerar o certificado do Pass Type ID.',
     'Exportar o certificado com a chave privada em .p12 e baixar o certificado intermediário Apple WWDR (G4).',

@@ -225,3 +225,27 @@ test('receita mensal recorrente conta só assinaturas pagas em vigor (anual = 1/
   assert.equal(s.paying - base.paying, 2);
   assert.equal(s.courtesy - base.courtesy, 1);
 });
+
+test('aviso da Apple Wallet: a equipe liga, muda os dias e desliga; a loja vê na hora', async () => {
+  loyalty.createCompany({ companyName: 'Loja do Aviso', ownerName: 'Bia', email: 'loja.aviso@exemplo.com', password: 'SenhaForte123' });
+  const bia = await loginOwner(baseUrl, 'loja.aviso@exemplo.com');
+  const tela = async () => (await bia.get('/app/integracoes')).text();
+  assert.doesNotMatch(await tela(), /após o pagamento/, 'começa desligado');
+
+  assert.equal((await equipe.post('/adm/carteiras/aviso-apple', { on: '1', days: '3' }, '/adm/carteiras')).status, 302);
+  const on = await tela();
+  assert.match(on, /Apple Wallet disponível 3 dias após o pagamento/);
+  assert.doesNotMatch(on, /APPLE_PASS_TYPE_ID/, 'sem os passos técnicos');
+
+  await equipe.post('/adm/carteiras/aviso-apple', { on: '1', days: '1' }, '/adm/carteiras');
+  assert.match(await tela(), /disponível 1 dia após/);
+  await equipe.post('/adm/carteiras/aviso-apple', { on: '1', days: '0' }, '/adm/carteiras');
+  assert.match(await tela(), /disponível 1 dia após/, 'valor inválido não muda nada');
+
+  await equipe.post('/adm/carteiras/aviso-apple', { on: '0', days: '3' }, '/adm/carteiras');
+  assert.doesNotMatch(await tela(), /após o pagamento/);
+  assert.match(await (await equipe.get('/adm/atividade')).text(), /Desativou o aviso da Apple Wallet/);
+
+  // a loja não consegue mexer nisso
+  assert.equal((await bia.get('/adm/carteiras')).headers.get('location'), '/adm/entrar');
+});
