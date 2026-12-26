@@ -346,6 +346,8 @@ const ADDED_COLUMNS = {
     blocked: 'INTEGER NOT NULL DEFAULT 0',
     // Fim do teste grátis quando a equipe estende (sem valor: cadastro + TRIAL_DAYS).
     trial_until: 'TEXT',
+    // WhatsApp do assinante, só números com o código do país (acompanhamento pela equipe ClubPay).
+    whatsapp: 'TEXT',
   },
   sessions: {
     // Sessão aberta pela equipe ClubPay para ver o painel do comércio (somente leitura).

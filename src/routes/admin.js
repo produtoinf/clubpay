@@ -12,6 +12,7 @@ const settings = require('../services/settings');
 const qrViews = require('../views/qrcode');
 const billing = require('../services/billing');
 const support = require('../services/support');
+const whatsapp = require('../services/whatsapp');
 const supportViews = require('../views/support');
 
 const router = express.Router();
@@ -261,6 +262,17 @@ router.post('/conta/perfil', action((req, res) => {
   audit(req, 'account.updated', 'user', req.user.id, changes);
   res.flash('ok', 'Dados atualizados.');
   res.redirect('/app/conta');
+}));
+
+// WhatsApp do assinante, para a equipe ClubPay fazer o acompanhamento
+router.post('/conta/whatsapp', action((req, res) => {
+  if (!canRenameCompany(req)) throw new loyalty.DomainError('Só o proprietário ou um administrador pode mudar o WhatsApp da empresa.');
+  const number = whatsapp.clean(req.body.whatsapp);
+  if (!number) throw new loyalty.DomainError('Informe um WhatsApp válido, com DDD.');
+  db().prepare('UPDATE companies SET whatsapp = ? WHERE id = ?').run(number, cid(req));
+  audit(req, 'account.whatsapp', 'company', cid(req));
+  res.flash('ok', 'WhatsApp salvo. Obrigado!');
+  res.redirect(sec.safeBack(req, '/app/conta', '/app'));
 }));
 
 const passwordLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 10, key: (req) => `pw${req.user.id}`, message: 'Muitas tentativas. Espere alguns minutos e tente de novo.' });

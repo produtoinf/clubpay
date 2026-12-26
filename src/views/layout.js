@@ -183,6 +183,16 @@ function tabBar(items, active) {
   </nav>`;
 }
 
+/** Cobra o WhatsApp de quem ainda não informou (contas antigas ou campo pulado no cadastro). Some quando a pessoa salva. */
+function whatsappBanner(req, res, active) {
+  const u = req.user;
+  if (u.company.whatsapp || req.session.readOnly || active === '/app/conta' || !['owner', 'admin'].includes(u.role)) return '';
+  return html`<form class="wa-ask" method="post" action="/app/conta/whatsapp"><input type="hidden" name="_csrf" value="${res.locals.csrf}">
+    <p><strong>Falta o seu WhatsApp</strong><span>É por ele que a equipe ClubPay ajuda você e fala sobre a sua conta. Seus clientes não veem.</span></p>
+    <input name="whatsapp" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="(11) 91234-5678" aria-label="Seu WhatsApp, com DDD">
+    <button class="btn btn-primary" type="submit">Salvar</button></form>`;
+}
+
 /** Layout do painel administrativo. */
 function appPage(req, res, title, body, { active = '', adm = false } = {}) {
   const user = adm ? req.staff : req.user;
@@ -233,6 +243,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
         <form method="post" action="/sair"><input type="hidden" name="_csrf" value="${res.locals.csrf}"><button class="btn btn-sm btn-primary" type="submit">Encerrar visualização</button></form></div>` : ''}
       ${flashBox(res.locals.flash)}
       ${adm ? '' : billingBanner(res.locals.billing, active)}
+      ${adm ? '' : whatsappBanner(req, res, active)}
       ${body}
     </main>
   </div>

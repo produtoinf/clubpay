@@ -7,6 +7,8 @@ const { chat, statusTag, deviceBox } = require('./support');
 const { PLANS } = require('../services/billing');
 const { appleNoticeText } = require('../services/settings');
 
+const whatsapp = require('../services/whatsapp');
+const waLink = (d) => html`<a class="wa-link" href="${whatsapp.link(d)}" target="_blank" rel="noopener">WhatsApp ${whatsapp.format(d)}</a>`;
 const page = (req, res, title, body, active) => appPage(req, res, title, body, { active, adm: true });
 const STATE = {
   trial: ['Teste grátis', 'badge-info'], active: ['Plano ativo', 'badge-ok'],
@@ -156,12 +158,13 @@ function overview(req, res, { o, a, converted }) {
 }
 
 // ---------------- Empresas ----------------
-function companies(req, res, { rows, q, state }) {
+function companies(req, res, { rows, q, state, noWhatsapp }) {
   return page(req, res, 'Empresas', html`
 <form class="adm-search" method="get" action="/adm/empresas">
-  <input type="search" name="q" value="${q}" placeholder="Buscar por nome, endereço, e-mail ou responsável" aria-label="Buscar">
+  <input type="search" name="q" value="${q}" placeholder="Buscar por nome, e-mail, responsável ou WhatsApp" aria-label="Buscar">
   <select name="situacao" aria-label="Situação"><option value="">Todas as situações</option>
     ${Object.entries(STATE).map(([k, [label]]) => html`<option value="${k}"${state === k ? ' selected' : ''}>${label}</option>`)}</select>
+  <select name="whatsapp" aria-label="WhatsApp"><option value="">Com e sem WhatsApp</option><option value="sem"${noWhatsapp ? ' selected' : ''}>Sem WhatsApp</option></select>
   <button class="btn btn-primary" type="submit">Filtrar</button>
 </form>
 <section class="card">
@@ -170,7 +173,7 @@ function companies(req, res, { rows, q, state }) {
     <th scope="col">Empresa</th><th scope="col">Responsável</th><th scope="col">Situação</th><th scope="col">Clientes</th><th scope="col">Último acesso</th><th scope="col">Cadastro</th></tr></thead>
     <tbody>${rows.map((c) => html`<tr>
       <td><a href="/adm/empresas/${c.id}"><strong>${c.name}</strong></a>${c.open_tickets ? html` <span class="badge badge-warn" title="Chamados para responder">${fmtInt(c.open_tickets)}</span>` : ''}<br><small class="muted">/c/${c.slug}</small></td>
-      <td>${c.owner_name || '—'}<br><small class="muted">${c.owner_email || ''}</small></td>
+      <td>${c.owner_name || '—'}<br><small class="muted">${c.owner_email || ''}<br>${c.whatsapp ? waLink(c.whatsapp) : 'Sem WhatsApp'}</small></td>
       <td>${stateTag(c.state)}<br><small class="muted">${c.state === 'active' ? `${c.billing.plan.name} até ${dateOnly(c.billing.until)}` : c.state === 'trial' ? `até ${dateOnly(c.billing.until)}` : ''}</small></td>
       <td>${fmtInt(c.customers)}</td><td>${fmtDate(c.last_login_at)}</td><td>${fmtDate(c.created_at)}</td></tr>`)}</tbody></table></div>`
     : emptyState('Nenhuma empresa encontrada', 'Tente outra busca ou situação.')}
@@ -193,6 +196,7 @@ function companyDetail(req, res, { c, today }) {
     <p>${situation}${c.blocked ? html` <strong>Painel bloqueado pela equipe.</strong>` : ''}</p>
     <ul class="activity">
       <li><span class="act-main"><strong>Endereço do cliente</strong><small><a href="/c/${c.slug}" target="_blank" rel="noopener">/c/${c.slug}</a></small></span></li>
+      <li><span class="act-main"><strong>Contato</strong><small>${c.whatsapp ? waLink(c.whatsapp) : 'WhatsApp não informado. O painel da empresa mostra um pedido até ela colocar.'}</small></span></li>
       <li><span class="act-main"><strong>Cadastro</strong><small>${fmtDate(c.created_at)}</small></span></li>
       <li><span class="act-main"><strong>Números</strong><small>${fmtInt(c.counts.customers)} clientes · ${fmtInt(c.counts.cards)} cartões · ${fmtInt(c.counts.transactions)} movimentações · ${fmtInt(c.counts.campaigns)} campanhas</small></span></li>
     </ul>
@@ -293,7 +297,7 @@ ${chat({
     badge: statusTag(t.status, STAFF_LABELS), menu, action: `/adm/chamados/${t.id}/responder`, csrf: csrfField(res),
     composeExtra: html`<label class="chat-close" title="Encerrar o chamado junto com a resposta"><input type="checkbox" name="close" value="1"> Encerrar</label>`,
   })}
-<p class="small muted"><a href="/adm/empresas/${t.company_id}">Ver empresa ${t.company_name}</a></p>`, '/adm/chamados');
+<p class="small muted"><a href="/adm/empresas/${t.company_id}">Ver empresa ${t.company_name}</a>${t.company_whatsapp ? html` · ${waLink(t.company_whatsapp)}` : ''}</p>`, '/adm/chamados');
 }
 
 // ---------------- Atividade da equipe ----------------

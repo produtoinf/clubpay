@@ -184,3 +184,38 @@ test('banco antigo: conversas de antes da novidade entram como lidas', () => {
   assert.equal(d.prepare('SELECT owner_seen FROM support_tickets').get().owner_seen, 7);
   d.close();
 });
+
+test('WhatsApp do assinante: opcional no cadastro, cobrado no painel e visível para a equipe', async () => {
+  const wa = require('../src/services/whatsapp');
+  for (const [v, d] of [['(11) 91234-5678', '5511912345678'], ['011 91234 5678', '5511912345678'], ['+55 11 91234-5678', '5511912345678'], ['5511912345678', '5511912345678'], ['(55) 99123-4567', '5555991234567'], ['+351 912 345 678', '351912345678'], ['', '']]) assert.equal(wa.clean(v), d, v);
+  for (const v of ['123', '91234-5678', 'abc', '11 11111111111', '<b>']) assert.throws(() => wa.clean(v), /WhatsApp válido/, v);
+
+  const page = await fetch(`${baseUrl}/cadastro`), cookie = page.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const csrf = csrfOf(await page.text());
+  const signup = (data) => fetch(`${baseUrl}/cadastro`, { method: 'POST', redirect: 'manual', headers: { cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _csrf: csrf, owner_name: 'Lia', password: 'SenhaForte123', accept: '1', ...data }) });
+  const bad = await signup({ company_name: 'Com Zap', email: 'zap@exemplo.com', whatsapp: '123' });
+  assert.equal(bad.status, 400);
+  assert.match(await bad.text(), /WhatsApp válido[\s\S]*value="123"/);
+  assert.equal((await signup({ company_name: 'Com Zap', email: 'zap@exemplo.com', whatsapp: '(11) 91234-5678' })).status, 302);
+  assert.equal((await signup({ company_name: 'Sem Zap', email: 'semzap@exemplo.com' })).status, 302);
+
+  assert.doesNotMatch(await (await (await login('zap@exemplo.com')).get('/app')).text(), /Falta o seu WhatsApp/);
+  const sem = await login('semzap@exemplo.com');
+  assert.match(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+  const equipe = await staffLogin();
+  const semLista = await (await equipe.get('/adm/empresas?whatsapp=sem')).text();
+  assert.ok(semLista.includes('Sem Zap') && !semLista.includes('Com Zap'));
+  assert.match(await (await equipe.get('/adm/empresas?q=91234-5678')).text(), /Com Zap[\s\S]*wa\.me\/5511912345678/);
+
+  // Funcionário não é cobrado nem muda o número
+  const role = (r) => dbm.get().prepare("UPDATE users SET role = ? WHERE email = 'semzap@exemplo.com'").run(r);
+  role('staff');
+  assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+  await sem.post('/app/conta/whatsapp', { whatsapp: '(21) 98888-7777' }, '/app/conta');
+  const number = () => dbm.get().prepare("SELECT whatsapp FROM companies WHERE name = 'Sem Zap'").get().whatsapp;
+  assert.equal(number(), null);
+  role('owner');
+  await sem.post('/app/conta/whatsapp', { whatsapp: '(21) 98888-7777' }, '/app');
+  assert.equal(number(), '5521988887777');
+  assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
+});

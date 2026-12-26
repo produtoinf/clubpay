@@ -65,7 +65,7 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
   try {
     if (!b.accept) throw new loyalty.DomainError('É necessário aceitar os termos de uso.');
     const { companyId, userId } = loyalty.createCompany({
-      companyName: b.company_name, ownerName: b.owner_name, email: b.email, password: b.password,
+      companyName: b.company_name, ownerName: b.owner_name, email: b.email, password: b.password, whatsapp: b.whatsapp,
     });
     const user = dbm.get().prepare('SELECT * FROM users WHERE id = ?').get(userId);
     sec.audit(req, 'company.created', 'company', companyId, { email: user.email }, companyId);

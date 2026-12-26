@@ -98,7 +98,7 @@ function loadSession(req, res, next) {
   const db = dbm.get();
   const row = db.prepare(`
     SELECT s.id_hash, s.csrf, s.expires_at, s.read_only, s.staff_id, u.id, u.company_id, u.name, u.email, u.role, u.permissions, u.active,
-           c.name AS company_name, c.slug AS company_slug, c.status AS company_status, c.blocked AS company_blocked,
+           c.name AS company_name, c.slug AS company_slug, c.status AS company_status, c.blocked AS company_blocked, c.whatsapp AS company_whatsapp,
            (julianday('now') - julianday(s.created_at)) > ${SESSION_MAX_DAYS} AS too_old
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN companies c ON c.id = u.company_id
     WHERE s.id_hash = ?`).get(sha256(sid));
@@ -115,7 +115,7 @@ function loadSession(req, res, next) {
   req.user = {
     id: row.id, company_id: row.company_id, name: row.name, email: row.email, role: row.role,
     permissions: new Set(effectivePermissions(row.role, row.permissions)),
-    company: { id: row.company_id, name: row.company_name, slug: row.company_slug },
+    company: { id: row.company_id, name: row.company_name, slug: row.company_slug, whatsapp: row.company_whatsapp || '' },
   };
   next();
 }

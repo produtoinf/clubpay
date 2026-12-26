@@ -38,13 +38,14 @@ function parseMoneyToCents(v) {
 }
 
 // ---------------- Empresas ----------------
-function createCompany({ companyName, ownerName, email, password }) {
+function createCompany({ companyName, ownerName, email, password, whatsapp = '' }) {
   companyName = clean(companyName, 80);
   ownerName = clean(ownerName, 80);
   email = clean(email, 254).toLowerCase();
   if (companyName.length < 2) throw new DomainError('Informe o nome da empresa.');
   if (ownerName.length < 2) throw new DomainError('Informe seu nome.');
   if (!isEmail(email)) throw new DomainError('Informe um e-mail válido.');
+  whatsapp = require('./whatsapp').clean(whatsapp);
   const pwErr = sec.validatePasswordStrength(password);
   if (pwErr) throw new DomainError(pwErr);
   if (db().prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
@@ -56,7 +57,7 @@ function createCompany({ companyName, ownerName, email, password }) {
     while (db().prepare('SELECT 1 FROM companies WHERE slug = ?').get(slug)) {
       slug = `${slugify(companyName).slice(0, 33)}-${sec.humanCode(5).toLowerCase()}`;
     }
-    const companyId = Number(db().prepare('INSERT INTO companies (name, slug) VALUES (?, ?)').run(companyName, slug).lastInsertRowid);
+    const companyId = Number(db().prepare('INSERT INTO companies (name, slug, whatsapp) VALUES (?, ?, ?)').run(companyName, slug, whatsapp || null).lastInsertRowid);
     db().prepare(`INSERT INTO programs (company_id, name, terms) VALUES (?, ?, ?)`).run(
       companyId, `Clube ${companyName}`.slice(0, 60),
       'Pontos são pessoais e intransferíveis. Recompensas sujeitas à disponibilidade.',

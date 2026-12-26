@@ -192,17 +192,18 @@ function convertedBetween(from, to) {
 }
 
 const STATE_FILTERS = ['trial', 'active', 'expired', 'blocked'];
-function companies({ q = '', state = '' } = {}) {
+function companies({ q = '', state = '', noWhatsapp = false } = {}) {
   const term = String(q || '').trim().toLowerCase().slice(0, 80);
-  const rows = db().prepare(`SELECT c.id, c.name, c.slug, c.created_at, c.plan, c.plan_cycle, c.paid_until, c.blocked,
+  const digits = /[a-z@]/.test(term) ? '' : term.replace(/\D/g, ''); // busca por telefone
+  const rows = db().prepare(`SELECT c.id, c.name, c.slug, c.created_at, c.plan, c.plan_cycle, c.paid_until, c.blocked, c.whatsapp,
       (SELECT u.name FROM users u WHERE u.company_id = c.id AND u.role = 'owner' ORDER BY u.id LIMIT 1) AS owner_name,
       (SELECT u.email FROM users u WHERE u.company_id = c.id AND u.role = 'owner' ORDER BY u.id LIMIT 1) AS owner_email,
       (SELECT MAX(u.last_login_at) FROM users u WHERE u.company_id = c.id) AS last_login_at,
       (SELECT COUNT(*) FROM customers k WHERE k.company_id = c.id) AS customers,
       (SELECT COUNT(*) FROM support_tickets t WHERE t.company_id = c.id AND t.status = 'open') AS open_tickets
     FROM companies c
-    WHERE (? = '' OR lower(c.name) LIKE ? OR lower(c.slug) LIKE ? OR EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (lower(u.email) LIKE ? OR lower(u.name) LIKE ?)))
-    ORDER BY c.id DESC LIMIT 2000`).all(term, `%${term}%`, `%${term}%`, `%${term}%`, `%${term}%`);
+    WHERE (? = '' OR lower(c.name) LIKE ? OR lower(c.slug) LIKE ? OR (? != '' AND c.whatsapp LIKE ?) OR EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (lower(u.email) LIKE ? OR lower(u.name) LIKE ?)))
+    ORDER BY c.id DESC LIMIT 2000`).all(term, `%${term}%`, `%${term}%`, digits, `%${digits}%`, `%${term}%`, `%${term}%`).filter((r) => !noWhatsapp || !r.whatsapp);
   for (const r of rows) { r.billing = billing.status(r.id); r.state = r.blocked ? 'blocked' : r.billing.state; }
   return STATE_FILTERS.includes(state) ? rows.filter((r) => r.state === state) : rows;
 }

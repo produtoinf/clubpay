@@ -110,7 +110,8 @@ router.get('/', (req, res) => {
 router.get('/empresas', (req, res) => {
   const q = String(req.query.q || '').slice(0, 80);
   const state = staff.STATE_FILTERS.includes(req.query.situacao) ? req.query.situacao : '';
-  send(res, views.companies(req, res, { rows: staff.companies({ q, state }), q, state }));
+  const noWhatsapp = req.query.whatsapp === 'sem';
+  send(res, views.companies(req, res, { rows: staff.companies({ q, state, noWhatsapp }), q, state, noWhatsapp }));
 });
 router.get('/empresas/:id', (req, res, next) => {
   try {

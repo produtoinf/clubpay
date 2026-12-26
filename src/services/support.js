@@ -54,7 +54,7 @@ function listForCompany(companyId) {
 
 /** Um chamado com as mensagens. Com companyId, só encontra chamados daquela empresa. */
 function getTicket(id, companyId = null) {
-  const t = db().prepare(`SELECT t.*, c.name AS company_name, c.slug AS company_slug, u.name AS user_name, u.email AS user_email
+  const t = db().prepare(`SELECT t.*, c.name AS company_name, c.slug AS company_slug, c.whatsapp AS company_whatsapp, u.name AS user_name, u.email AS user_email
     FROM support_tickets t JOIN companies c ON c.id = t.company_id LEFT JOIN users u ON u.id = t.user_id
     WHERE t.id = ?`).get(Number(id) || 0);
   if (!t || (companyId != null && t.company_id !== companyId)) throw new DomainError('Chamado não encontrado.', 404);
