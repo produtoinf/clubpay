@@ -230,6 +230,7 @@ const TEXTOS = [
   ['Informe seu nome.', 'Enter your name.', 'Escribe tu nombre.'],
   ['WhatsApp (opcional)', 'WhatsApp (optional)', 'WhatsApp (opcional)'],
   ['Para a equipe ClubPay ajudar você a começar e falar sobre a sua conta.', 'So the ClubPay team can help you get started and talk about your account.', 'Para que el equipo de ClubPay te ayude a empezar y hable contigo sobre tu cuenta.'],
+  ['Este WhatsApp já está em uso em outra conta.', 'This WhatsApp number is already in use on another account.', 'Este WhatsApp ya está en uso en otra cuenta.'],
   ['Informe um WhatsApp válido, com DDD.', 'Enter a valid WhatsApp number. Outside Brazil, start with + and the country code.', 'Escribe un WhatsApp válido. Fuera de Brasil, empieza con + y el código del país.'],
   ['Informe um e-mail válido.', 'Enter a valid email.', 'Escribe un correo válido.'],
   ['Já existe uma conta com este e-mail. Use “Entrar”.', 'An account with this email already exists. Use “Log in”.', 'Ya existe una cuenta con este correo. Usa “Entrar”.'],

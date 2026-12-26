@@ -51,6 +51,7 @@ function createCompany({ companyName, ownerName, email, password, whatsapp = '' 
   if (db().prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
     throw new DomainError('Já existe uma conta com este e-mail. Use “Entrar”.');
   }
+  require('./whatsapp').assertFree(whatsapp);
   const passwordHash = sec.hashPassword(password);
   return dbm.tx(db(), () => {
     let slug = slugify(companyName);
