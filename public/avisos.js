@@ -13,18 +13,31 @@
     document.querySelectorAll('[data-aviso-n]').forEach(function (el) { el.hidden = !n; el.textContent = n > 99 ? '99+' : n; });
     document.title = (n ? '(' + n + ') ' : '') + title;
   };
-  var beep = function () { // o navegador só deixa tocar depois do primeiro clique na página
-    try {
-      var A = window.AudioContext || window.webkitAudioContext, ac = new A();
-      if (ac.state !== 'running') { ac.close(); return; }
-      [[880, 0], [1175, .14]].forEach(function (t) {
-        var o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t[1];
-        o.frequency.value = t[0]; o.connect(g); g.connect(ac.destination);
-        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.16, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .32);
-        o.start(at); o.stop(at + .34);
+  // ---------- Som ----------
+  // O navegador só libera o áudio depois de um clique ou tecla na página: preparamos no primeiro que acontecer.
+  var ac = null;
+  var audio = function () {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!ac && A) ac = new A();
+    return ac && ac.state !== 'running' ? ac.resume() : Promise.resolve();
+  };
+  var unlock = function () { audio().catch(function () { /* tenta no próximo clique */ }); };
+  ['pointerup', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, unlock, { passive: true }); });
+  var ring = function () {
+    var out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+    [[784, 0], [988, .15], [1319, .3], [784, .95], [988, 1.1], [1319, 1.25]].forEach(function (t) { // duas vezes, três notas
+      [[1, .34], [2, .1]].forEach(function (h) {
+        var o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + .02 + t[1];
+        o.type = 'triangle'; o.frequency.value = t[0] * h[0]; o.connect(g); g.connect(out);
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(h[1], at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .5);
+        o.start(at); o.stop(at + .52);
       });
-      setTimeout(function () { ac.close(); }, 900);
-    } catch (e) { /* sem som */ }
+    });
+    bell.setAttribute('data-tocou', String(Number(bell.getAttribute('data-tocou') || 0) + 1));
+  };
+  var beep = function () {
+    var asked = Date.now();
+    try { audio().then(function () { if (ac && ac.state === 'running' && Date.now() - asked < 3000) ring(); }).catch(function () { /* áudio bloqueado */ }); } catch (e) { /* sem áudio */ }
   };
   var region = document.createElement('div');
   region.className = 'aviso-area'; region.setAttribute('role', 'status');
@@ -47,9 +60,29 @@
     store(item.last);
   }
 
+  // ---------- Conversa e listas abertas se atualizam sem recarregar (o texto que a pessoa digita fica) ----------
+  var isLive = !!document.querySelector('[data-live]'), stale = false, loading = false;
+  var refresh = function () {
+    if (!isLive) return;
+    stale = true;
+    if (document.hidden || loading) return; // aba escondida: atualiza quando a pessoa voltar, para não marcar como lida sem ver
+    loading = true; stale = false;
+    fetch(location.href, { credentials: 'same-origin', redirect: 'manual' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      if (!t) return;
+      var fresh = new DOMParser().parseFromString(t, 'text/html').querySelectorAll('[data-live]');
+      document.querySelectorAll('[data-live]').forEach(function (el, i) {
+        if (!fresh[i] || el.innerHTML === fresh[i].innerHTML) return;
+        el.innerHTML = fresh[i].innerHTML;
+        if (el.hasAttribute('data-chat-scroll')) el.scrollTop = el.scrollHeight;
+      });
+    }).catch(function () { stale = true; }).then(function () { loading = false; if (stale && !document.hidden) setTimeout(refresh, 1500); });
+  };
+
+  var stream = null;
+  var stop = function () { clearInterval(timer); if (stream) stream.close(); };
   var check = function () {
-    fetch(url, { credentials: 'same-origin', redirect: 'manual', headers: { accept: 'application/json' } }).then(function (r) {
-      if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) { clearInterval(timer); return null; } // saiu da conta
+    return fetch(url, { credentials: 'same-origin', redirect: 'manual', headers: { accept: 'application/json' } }).then(function (r) {
+      if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) { stop(); return null; } // saiu da conta
       return r.ok ? r.json() : null;
     }).then(function (d) {
       if (!d) return;
@@ -57,14 +90,22 @@
       if (d.last <= last) return;
       last = d.last;
       if (d.last > stored()) { store(d.last); beep(); } // com várias abas abertas, só uma toca
-      var input = document.querySelector('[data-chat-input]');
-      // Na própria conversa (sem texto digitado) ou na fila da equipe, a página se atualiza sozinha.
-      if ((here === d.url && !(input && input.value)) || here === '/adm/chamados') { location.reload(); return; }
-      show(d);
+      if (here !== d.url && here !== bell.getAttribute('href')) show(d);
+      refresh();
     }).catch(function () { /* sem internet: tenta na próxima */ });
   };
-  timer = setInterval(check, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  // Na hora, pela conexão aberta; a consulta a cada 10 s cobre queda de conexão.
+  if ('EventSource' in window) {
+    stream = new EventSource(url + '/vivo');
+    stream.onmessage = function () { check().then(refresh); };
+  }
+  timer = setInterval(check, 10000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { check(); if (stale) refresh(); } });
+  window.addEventListener('pagehide', function () { if (stream) stream.close(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+
+  var test = document.querySelector('[data-aviso-som]');
+  if (test) test.addEventListener('click', beep);
 
   // Desativar as notificações neste aparelho
   var off = document.querySelector('[data-aviso-off]');

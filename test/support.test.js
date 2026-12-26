@@ -219,3 +219,30 @@ test('WhatsApp do assinante: opcional no cadastro, cobrado no painel e visível 
   assert.equal(number(), '5521988887777');
   assert.doesNotMatch(await (await sem.get('/app')).text(), /Falta o seu WhatsApp/);
 });
+
+test('avisos na hora: a tela aberta da equipe e da loja certa é avisada; sem login não conecta', async () => {
+  const live = require('../src/services/live');
+  loyalty.createCompany({ companyName: 'Loja Viva', ownerName: 'Ivo', email: 'ivo@exemplo.com', password: 'SenhaForte123' });
+  loyalty.createCompany({ companyName: 'Loja Vizinha', ownerName: 'Lu', email: 'lu@exemplo.com', password: 'SenhaForte123' });
+  const ivo = await login('ivo@exemplo.com'), lu = await login('lu@exemplo.com'), equipe = await staffLogin();
+  const listen = async (c, area) => {
+    const ctl = new AbortController(), r = await fetch(`${baseUrl}/${area}/avisos/vivo`, { headers: { cookie: c.session }, signal: ctl.signal });
+    assert.match(r.headers.get('content-type'), /text\/event-stream/);
+    const o = { n: 0, stop: () => ctl.abort() };
+    (async () => { try { for await (const b of r.body) o.n += Buffer.from(b).toString().split('data: mudou').length - 1; } catch { /* fechado */ } })();
+    return o;
+  };
+  const [adm, loja, vizinha] = [await listen(equipe, 'adm'), await listen(ivo, 'app'), await listen(lu, 'app')];
+  const wait = () => new Promise((r) => setTimeout(r, 60));
+  const path = (await ivo.post('/app/suporte', { subject: 'Ao vivo', body: 'Chegou na hora?' })).headers.get('location');
+  await wait();
+  assert.deepEqual([adm.n, loja.n, vizinha.n], [1, 1, 0]);
+  const adm1 = path.replace('/app/suporte', '/adm/chamados');
+  await equipe.post(`${adm1}/responder`, { body: 'Chegou!' }, adm1); await wait();
+  assert.deepEqual([adm.n, loja.n, vizinha.n], [2, 2, 0]);
+  assert.equal((await fetch(`${baseUrl}/adm/avisos/vivo`, { redirect: 'manual' })).status, 302);
+  assert.equal((await fetch(`${baseUrl}/app/avisos/vivo`, { redirect: 'manual' })).status, 302);
+  const extra = []; for (let i = 1; i < live.MAX_PER_PERSON; i++) extra.push(await listen(lu, 'app'));
+  assert.equal((await lu.get('/app/avisos/vivo')).status, 204, 'limite de conexões por pessoa');
+  for (const o of [adm, loja, vizinha, ...extra]) o.stop();
+});

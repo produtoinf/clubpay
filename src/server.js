@@ -5,6 +5,7 @@ const wallet = require('./wallet');
 const { createApp } = require('./app');
 const reminders = require('./services/reminders');
 const keepawake = require('./services/keepawake');
+const live = require('./services/live');
 
 dbm.get();
 wallet.init();
@@ -32,6 +33,7 @@ const server = createApp().listen(config.port, () => {
 // Encerramento limpo (deploys e reinícios da plataforma enviam SIGTERM)
 function shutdown(signal) {
   console.log(`[ClubPay] ${signal} recebido, encerrando...`);
+  live.closeAll();
   server.close(() => {
     try { dbm.get().close(); } catch { /* já fechado */ }
     process.exit(0);

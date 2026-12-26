@@ -8,6 +8,7 @@ const sec = require('../security');
 const staff = require('../services/staff');
 const support = require('../services/support');
 const push = require('../services/push');
+const live = require('../services/live');
 const analytics = require('../services/analytics');
 const settings = require('../services/settings');
 const wallet = require('../wallet');
@@ -163,6 +164,7 @@ router.get('/usuarios', (req, res) => {
 
 // Avisos de chamados: o sino pergunta de tempos em tempos; o aparelho recebe mesmo com o site fechado
 router.get('/avisos', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(support.staffNotice()); });
+router.get('/avisos/vivo', (req, res) => live.connect(req, res, 'adm', `adm-${req.staff.id}`));
 router.post('/avisos/aparelho', (req, res) => {
   const who = req.staff.id;
   if (req.body.off === '1') { push.removeDevice('adm', who, req.body.endpoint); return res.json({ ok: true }); }

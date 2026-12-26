@@ -91,9 +91,10 @@ const countCards = (companyId) => db().prepare(`SELECT COUNT(DISTINCT s.card_id)
   JOIN customers c ON c.id = k.customer_id WHERE k.company_id = ? AND k.status = 'active' AND c.marketing_consent = 1`).get(companyId).n;
 
 async function sendOne(sub, payload, table) {
+  const urgent = table === 'support_devices'; // chamado: entrega na hora, mesmo com o celular em repouso
   const res = await fetch(sub.endpoint, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
-    headers: { authorization: vapidHeader(sub.endpoint), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(TTL_SECONDS), urgency: 'normal' },
+    headers: { authorization: vapidHeader(sub.endpoint), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(TTL_SECONDS), urgency: urgent ? 'high' : 'normal' },
     body: encrypt(payload, sub.p256dh, sub.auth),
   });
   if (res.status === 404 || res.status === 410) { // o cliente desinstalou ou bloqueou: esquece o aparelho
