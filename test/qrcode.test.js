@@ -49,5 +49,5 @@ test('QR Code: cartaz mostra a loja e o prêmio dela, com o texto escapado', asy
   const page = await (await a.get('/app/qrcode')).text();
   assert.match(page, /Loja &lt;a&gt; &amp; Cia/);
   assert.ok(!page.includes('Loja <a>'));
-  assert.match(page, /Junte 20 (selos|pontos) e ganhe: Um corte grátis/);
+  assert.match(page, />Junte 20 (selos|pontos) e ganhe<\/p><h2[^>]*>Um corte grátis</);
 });

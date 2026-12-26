@@ -742,7 +742,10 @@
   each('[data-qp-in]', function (i) {
     var set = function () { each('[data-qp-out="' + i.getAttribute('data-qp-in') + '"]', function (o) {
       o.textContent = i.value.trim();
-      o.classList.toggle('is-long', o.textContent.length > (o.tagName === 'H2' ? 48 : 26)); // texto comprido: letra menor para caber na folha
+      if (o.tagName === 'H2') { // letra do prêmio conforme o tamanho do texto, para caber na folha
+        var t = o.textContent, word = Math.max.apply(null, t.split(/\s+/).map(function (w) { return w.length; }));
+        o.style.setProperty('--fs', Math.min(t.length <= 16 ? 14 : t.length <= 28 ? 11.5 : t.length <= 48 ? 8.6 : 6.8, 132 / Math.max(1, word)));
+      } else o.classList.toggle('is-long', o.textContent.length > 26);
     }); };
     i.addEventListener('input', set); set();
   });
