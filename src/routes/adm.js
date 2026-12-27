@@ -293,6 +293,15 @@ router.post('/assistente', action((req, res) => {
   res.redirect('/adm/assistente');
 }));
 
+// Termos e privacidade: e-mail público de contato
+router.get('/documentos', (req, res) => send(res, views.documents(req, res, { email: settings.contact() })));
+router.post('/documentos', action((req, res) => {
+  const email = settings.setContact(req.body.email);
+  staff.log(req.staff, 'settings.contact', null, null, req);
+  res.flash('ok', email ? 'E-mail salvo. Ele já aparece nas duas páginas.' : 'E-mail retirado das páginas.');
+  res.redirect('/adm/documentos');
+}));
+
 // Atividade
 router.get('/atividade', (req, res) => send(res, views.activity(req, res, { rows: staff.activity() })));
 

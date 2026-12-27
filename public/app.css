@@ -3026,3 +3026,14 @@ html[data-theme="light"] .lang a:hover { background: rgba(40,28,18,.06); }
 .tf-code { font-size: 1.5rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
 .tf-more { margin: 16px 0; }
 .tf-more summary { cursor: pointer; }
+
+/* Termos de uso e política de privacidade */
+.legal { max-width: 760px; padding-top: clamp(36px, 7vw, 80px); padding-bottom: 72px; overflow-wrap: anywhere; }
+.legal h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 8px; }
+.legal h2 { margin: 38px 0 10px; font-family: var(--font-inter); font-size: 1.2rem; font-weight: 500; letter-spacing: -.01em; }
+.legal p, .legal li { font-size: 1rem; line-height: 1.7; }
+.legal ul { margin: 10px 0; padding-left: 1.2em; }
+.legal li { margin: 7px 0; }
+.legal strong { font-weight: 500; }
+.legal a { text-decoration: underline; text-underline-offset: 3px; }
+.legal-other { margin-top: 44px; }

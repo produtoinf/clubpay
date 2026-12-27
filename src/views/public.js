@@ -281,7 +281,7 @@ function signup(res, { values = {}, error = null, plan = '', cycle = 'mensal', p
     <small id="wa-hint" class="muted">Para a equipe ClubPay ajudar você a começar e falar sobre a sua conta.</small></label>
   <label>Senha<input name="password" type="password" required minlength="10" autocomplete="new-password" aria-describedby="pw-hint">
     <small id="pw-hint" class="muted">Mínimo de 10 caracteres, com letras e números.</small></label>
-  <label class="check"><input type="checkbox" name="accept" value="1" required> <span>Li e aceito os termos de uso e a política de privacidade.</span></label>
+  <label class="check"><input type="checkbox" name="accept" value="1" required> <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e também a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
   <button class="btn btn-primary btn-block btn-lg" type="submit">Criar conta</button>
   <p class="muted small center">Já tem conta? <a href="/entrar">Entrar</a></p>
 </form>`, error && { type: 'error', message: error });
