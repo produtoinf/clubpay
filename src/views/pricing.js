@@ -7,12 +7,11 @@ const money = (cents) => fmtMoney(cents).replace(/\s/g, ' ');
 /** Quanto o anual economiza frente a 12 mensalidades. */
 const save = (p) => p.monthly * 12 - p.yearly;
 
-/** Valor por mês em destaque, com centavos pequenos; embaixo, o total cobrado por ano e a economia. */
+/** Valor por mês em destaque; embaixo, o total cobrado por ano e a economia. */
 function priceBlock(cycle, label, cents, total, saving) {
-  const [, whole, dec] = money(cents).match(/([\d.]+),(\d\d)$/);
   return html`<div class="plan-value only-${cycle}">
         <p class="pv-label">${label}</p>
-        <p class="plan-price"><span class="sr-only">${money(cents)} por mês</span><span class="pv-num" aria-hidden="true"><i>R$</i><strong>${whole}</strong><sup>,${dec}</sup><i>/mês</i></span></p>
+        <p class="plan-price"><span class="sr-only">${money(cents)} por mês</span><span class="pv-num" aria-hidden="true"><strong>${money(cents)}</strong><i>/mês</i></span></p>
         <p class="pv-total">${total}</p>
         <p class="pv-save">${saving}</p>
       </div>`;
