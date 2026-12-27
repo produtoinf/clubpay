@@ -66,6 +66,8 @@ const config = {
   // E-mails (separados por vírgula) das pessoas da equipe ClubPay que entram na área /adm.
   // Precisam ter login no ClubPay com o mesmo e-mail.
   adminEmails: String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  // Emergência: e-mail da equipe que perdeu o celular e os códigos de reserva. Desliga as duas etapas dele uma vez só.
+  admin2faReset: String(env.ADMIN_2FA_RESET || '').trim().toLowerCase(),
   // Assistente de IA (Workers AI da Cloudflare, cota grátis diária). Sem os dois, o botão de dúvidas não aparece.
   cloudflareAi: { accountId: (env.CLOUDFLARE_ACCOUNT_ID || '').trim(), token: bearerToken(env.CLOUDFLARE_AI_TOKEN) },
   infinitepay: {

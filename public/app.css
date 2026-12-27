@@ -3023,3 +3023,8 @@ html[data-theme="light"] .lang a:hover { background: rgba(40,28,18,.06); }
 .adm-notice form { margin-top: 20px; }
 .adm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 560px) { .adm-actions > * { flex: 1 1 100%; } }
+
+/* Código das duas etapas da área adm (a entrada não carrega avisos.css) */
+.tf-code { font-size: 1.5rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.tf-more { margin: 16px 0; }
+.tf-more summary { cursor: pointer; }

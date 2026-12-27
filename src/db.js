@@ -307,6 +307,17 @@ CREATE TABLE IF NOT EXISTS staff_tokens (
   expires_at INTEGER NOT NULL,
   used_at TEXT
 );
+-- Senha certa, falta o código da verificação em duas etapas (guardamos só o hash do cookie).
+CREATE TABLE IF NOT EXISTS staff_challenges (
+  id_hash TEXT PRIMARY KEY,
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS staff_backup_codes (
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  PRIMARY KEY (staff_id, code_hash)
+);
 CREATE TABLE IF NOT EXISTS staff_audit (
   id INTEGER PRIMARY KEY,
   staff_id INTEGER,
@@ -374,6 +385,14 @@ const ADDED_COLUMNS = {
     // Sessão aberta pela equipe ClubPay para ver o painel do comércio (somente leitura).
     read_only: 'INTEGER NOT NULL DEFAULT 0',
     staff_id: 'INTEGER',
+  },
+  staff_users: {
+    totp_secret: 'TEXT',
+    totp_pending: 'TEXT',
+    totp_pending_at: 'INTEGER NOT NULL DEFAULT 0',
+    totp_last_step: 'INTEGER NOT NULL DEFAULT 0',
+    totp_failed: 'INTEGER NOT NULL DEFAULT 0',
+    totp_locked_until: 'INTEGER NOT NULL DEFAULT 0',
   },
   support_tickets: {
     // Última mensagem que o comércio já viu: resposta da equipe depois dela conta como não lida.

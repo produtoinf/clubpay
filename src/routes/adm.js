@@ -12,6 +12,8 @@ const live = require('../services/live');
 const followup = require('../services/followup');
 const followupMessages = require('../services/followup-messages');
 const followupViews = require('../views/followup');
+const twofactor = require('../services/twofactor');
+const twofactorViews = require('../views/twofactor');
 const analytics = require('../services/analytics');
 const settings = require('../services/settings');
 const wallet = require('../wallet');
@@ -20,6 +22,7 @@ const views = require('../views/adm');
 const router = express.Router();
 const send = (res, page) => res.send(String(page));
 const loginLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 'Muitas tentativas. Aguarde alguns minutos.' });
+const codeLimiter = sec.rateLimit({ windowMs: 15 * 60 * 1000, max: 15, message: 'Muitas tentativas. Aguarde alguns minutos.' });
 const accessLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: 'Muitos pedidos de link. Tente de novo mais tarde.' });
 
 // Nada da área adm vai para cache nem para buscadores.
@@ -31,14 +34,40 @@ router.use((req, res, next) => {
 });
 
 // ---------------- Entrada (sem login) ----------------
+/** Senha conferida: abre a sessão ou, com as duas etapas ligadas, pede o código antes. */
+function enter(req, res, s) {
+  twofactor.applyReset(s, req);
+  if (twofactor.isOn(s.id)) { twofactor.openChallenge(res, s.id); return res.redirect('/adm/codigo'); }
+  staff.openSession(res, req, s);
+  staff.log(s, 'auth.login', null, null, req);
+  return res.redirect('/adm');
+}
+
+router.get('/codigo', (req, res) => {
+  if (req.staff) return res.redirect('/adm');
+  return twofactor.challenged(req) ? send(res, twofactorViews.challenge(res)) : res.redirect('/adm/entrar');
+});
+router.post('/codigo', codeLimiter, sec.verifyCsrf, (req, res, next) => {
+  const s = twofactor.challenged(req);
+  if (!s) return send(res.status(401), views.login(res, { error: 'O tempo para digitar o código acabou. Entre de novo.' }));
+  try {
+    twofactor.spend(s.id, req.body.code, req);
+    twofactor.closeChallenge(res, s.id);
+    staff.openSession(res, req, s);
+    staff.log(s, 'auth.login', null, null, req);
+    return res.redirect('/adm');
+  } catch (e) {
+    if (!e.expose) return next(e);
+    return send(res.status(e.status || 400), twofactorViews.challenge(res, { error: e.message }));
+  }
+});
+
 router.get('/entrar', (req, res) => (req.staff ? res.redirect('/adm') : send(res, views.login(res))));
 
 router.post('/entrar', loginLimiter, sec.verifyCsrf, (req, res, next) => {
   try {
     const s = staff.login(req.body.email, req.body.password);
-    staff.openSession(res, req, s);
-    staff.log(s, 'auth.login', null, null, req);
-    res.redirect('/adm');
+    enter(req, res, s);
   } catch (e) {
     if (!e.expose) return next(e);
     res.status(e.status || 400);
@@ -63,8 +92,7 @@ router.post('/senha/:token', loginLimiter, sec.verifyCsrf, (req, res, next) => {
   const token = req.params.token;
   try {
     const s = staff.setPassword(token, { name: req.body.name, password: String(req.body.password || ''), confirm: String(req.body.confirm || '') });
-    staff.openSession(res, req, s);
-    res.redirect('/adm');
+    enter(req, res, s); // trocar a senha não pula as duas etapas
   } catch (e) {
     if (!e.expose) return next(e);
     let row = null;
@@ -109,6 +137,21 @@ router.get('/', (req, res) => {
   const a = analytics.report(range);
   send(res, views.overview(req, res, { o: staff.overview(), a, converted: staff.convertedBetween(a.from, a.to) }));
 });
+
+// Verificação em duas etapas (cada pessoa cuida da sua)
+const security = (fn) => (req, res, next) => {
+  let codes = null, error = null;
+  try { codes = fn(req) || null; } catch (e) {
+    if (!e.expose) return next(e);
+    error = e.message; res.status(e.status || 400);
+  }
+  return send(res, twofactorViews.page(req, res, { s: twofactor.state(req.staff.id), codes, error }));
+};
+router.get('/seguranca', security(() => null));
+router.post('/seguranca/iniciar', loginLimiter, security((req) => { staff.login(req.staff.email, req.body.password); twofactor.start(req.staff.id); }));
+router.post('/seguranca/confirmar', codeLimiter, security((req) => twofactor.confirm(req.staff, req.body.code, req)));
+router.post('/seguranca/codigos', codeLimiter, security((req) => twofactor.renewBackups(req.staff, req.body.code, req)));
+router.post('/seguranca/desligar', codeLimiter, security((req) => { twofactor.disable(req.staff, req.body.code, req); }));
 
 // Empresas
 router.get('/empresas', (req, res) => {

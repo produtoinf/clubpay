@@ -26,14 +26,14 @@ const cookieAttrs = (maxAgeSec) => `Path=/; HttpOnly; SameSite=Strict; Max-Age=$
 function loadStaff(req) {
   const sid = sec.parseCookies(req.headers.cookie)[COOKIE];
   if (!sid) return null;
-  const row = db().prepare(`SELECT s.id_hash, s.csrf, s.expires_at, u.id, u.email, u.name
+  const row = db().prepare(`SELECT s.id_hash, s.csrf, s.expires_at, u.id, u.email, u.name, u.totp_secret IS NOT NULL AS twofactor
     FROM staff_sessions s JOIN staff_users u ON u.id = s.staff_id WHERE s.id_hash = ?`).get(sec.sha256(sid));
   if (!row) return null;
   if (row.expires_at < Date.now() || !allowed(row.email)) {
     db().prepare('DELETE FROM staff_sessions WHERE id_hash = ?').run(row.id_hash);
     return null;
   }
-  return { id: row.id, email: row.email, name: row.name, csrf: row.csrf, idHash: row.id_hash };
+  return { id: row.id, email: row.email, name: row.name, csrf: row.csrf, idHash: row.id_hash, twofactor: !!row.twofactor };
 }
 
 function openSession(res, req, staff) {

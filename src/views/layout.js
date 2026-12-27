@@ -136,6 +136,7 @@ const ADM_NAV = [
   { group: 'Gestão', href: '/adm/chamados', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },
   { group: 'Gestão', href: '/adm/carteiras', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2' },
   { group: 'Gestão', href: '/adm/assistente', label: 'Assistente de IA', icon: 'M20 11.5a7.5 7.5 0 01-11 6.6L4.5 19.5l1.3-4A7.5 7.5 0 1120 11.5zM9 11.5h.01M12.5 11.5h.01M16 11.5h.01' },
+  { group: 'Segurança', href: '/adm/seguranca', label: 'Duas etapas', icon: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3M12 15v2' },
   { group: 'Segurança', href: '/adm/atividade', label: 'Atividade da equipe', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
 ];
 
