@@ -4,6 +4,20 @@ const billing = require('../services/billing');
 
 const money = (cents) => fmtMoney(cents).replace(/\s/g, ' ');
 
+/** Quanto o anual economiza frente a 12 mensalidades. */
+const save = (p) => p.monthly * 12 - p.yearly;
+
+/** Valor por mês em destaque, com centavos pequenos; embaixo, o total cobrado por ano e a economia. */
+function priceBlock(cycle, label, cents, total, saving) {
+  const [, whole, dec] = money(cents).match(/([\d.]+),(\d\d)$/);
+  return html`<div class="plan-value only-${cycle}">
+        <p class="pv-label">${label}</p>
+        <p class="plan-price"><span class="sr-only">${money(cents)} por mês</span><span class="pv-num" aria-hidden="true"><i>R$</i><strong>${whole}</strong><sup>,${dec}</sup><i>/mês</i></span></p>
+        <p class="pv-total">${total}</p>
+        <p class="pv-save">${saving}</p>
+      </div>`;
+}
+
 /**
  * Tabela de planos com alternância mensal/anual.
  * Os dois preços vão no HTML; o CSS mostra o do ciclo escolhido (data-cycle) e o app.js troca sem recarregar.
@@ -28,10 +42,8 @@ function pricingTable({ cycle = 'mensal', cta, current = '', cycleHref = (c) => 
     ${plans.map((p) => html`<article class="plan${p.featured ? ' is-featured' : ''}${current === p.id ? ' is-current' : ''}${selected === p.id ? ' is-selected' : ''}" data-plan="${p.id}">
       ${p.featured ? html`<span class="plan-flag">Recomendado</span>` : ''}
       <header><h3>${p.name}</h3><p>${p.tagline}</p></header>
-      <div class="plan-price only-mensal"><strong>${money(p.monthly)}</strong><span>/mês</span></div>
-      <div class="plan-price only-anual"><strong>${money(p.yearly)}</strong><span>/ano</span></div>
-      <p class="plan-note only-mensal">ou ${money(p.yearly)} no plano anual</p>
-      <p class="plan-note only-anual">equivale a ${money(Math.round(p.yearly / 12))}/mês · economize ${money(p.monthly * 12 - p.yearly)}</p>
+      ${priceBlock('mensal', 'no plano mensal', p.monthly, `ou ${money(p.yearly)} cobrados por ano`, `Economize ${money(save(p))} no anual`)}
+      ${priceBlock('anual', 'equivale a', Math.round(p.yearly / 12), `${money(p.yearly)} cobrados por ano`, `Economize ${money(save(p))}`)}
       <ul class="plan-feats">${billing.planFeatures(p).map((f) => html`<li>${f}</li>`)}</ul>
       <div class="plan-cta">${cta(p)}</div>
     </article>`)}
