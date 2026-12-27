@@ -23,6 +23,8 @@ const ACTIONS = {
   'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
+  'auth.2fa_on': 'Ligou as duas etapas', 'auth.2fa_off': 'Desligou as duas etapas', 'auth.2fa_codes': 'Gerou códigos de reserva', 'auth.2fa_backup': 'Usou código de reserva',
+  'auth.2fa_failed': 'Código errado', 'auth.2fa_locked': 'Bloqueio por códigos errados', 'auth.2fa_reset': 'Duas etapas desligadas pelo servidor',
   'auth.login': 'Entrou', 'auth.failed': 'Senha errada', 'auth.locked': 'Bloqueio por tentativas', 'auth.logout': 'Saiu',
   'company.plan_granted': 'Deu plano', 'company.plan_removed': 'Tirou plano', 'company.trial_extended': 'Estendeu teste',
   'company.blocked': 'Bloqueou empresa', 'company.unblocked': 'Desbloqueou empresa', 'company.viewed': 'Abriu o painel (visualização)', 'user.password_reset': 'Trocou a senha de um usuário',
@@ -95,6 +97,7 @@ function overview(req, res, { o, a, converted }) {
     { name: 'Vencidas', value: o.states.expired }, { name: 'Bloqueadas', value: o.states.blocked },
   ];
   return page(req, res, 'Visão geral', html`
+${req.staff.twofactor ? '' : html`<p class="card notice small"><strong>Proteja o seu acesso.</strong> Ligue a verificação em duas etapas: além da senha, o adm pede um código do seu celular. <a href="/adm/seguranca">Ligar agora</a></p>`}
 <div class="adm-toolbar">
   <nav class="seg" aria-label="Período">${tab(7, '7 dias')}${tab(30, '30 dias')}${tab(90, '90 dias')}</nav>
   <p class="small muted">${longDay(a.from)} a ${longDay(a.to)} · horário de Brasília</p>
