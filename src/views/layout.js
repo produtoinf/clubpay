@@ -47,7 +47,7 @@ function head(title, { bodyClass = '', description = 'ClubPay — cartões de fi
 <link rel="preload" href="${assetBase}fonts/clubpay-logo.woff2" as="font" type="font/woff2" crossorigin>
 ${bodyClass === 'app' ? raw(`<link rel="preload" href="${assetBase}fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>`) : ''}
 <link rel="icon" href="${assetBase}favicon.svg" type="image/svg+xml">
-${manifest ? html`<link rel="manifest" href="${manifest}">${bodyClass === 'app' ? html`<link rel="apple-touch-icon" href="${assetBase}app/icone-180.png"><link rel="stylesheet" href="${asset('avisos.css', assetBase)}"><script src="${asset('avisos.js', assetBase)}" defer></script>` : ''}
+${manifest ? html`<link rel="manifest" href="${manifest}"${manifest.startsWith('/adm/') ? raw(' crossorigin="use-credentials"') : ''}>${bodyClass === 'app' ? html`<link rel="apple-touch-icon" href="${assetBase}app/icone-180.png"><link rel="stylesheet" href="${asset('avisos.css', assetBase)}"><script src="${asset('avisos.js', assetBase)}" defer></script>` : ''}
 ` : ''}<script src="${asset('js-flag.js', assetBase)}"></script>
 <link rel="stylesheet" href="${asset('app.css', assetBase)}">
 ${bodyClass.includes('landing') ? html`<script src="${asset('vendor/lenis.min.js', assetBase)}" defer></script>
@@ -136,7 +136,7 @@ const ADM_NAV = [
   { group: 'Gestão', href: '/adm/chamados', label: 'Chamados', icon: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12zM8.5 10.5h7M8.5 13.5h4' },
   { group: 'Gestão', href: '/adm/carteiras', label: 'Carteiras digitais', icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2' },
   { group: 'Gestão', href: '/adm/assistente', label: 'Assistente de IA', icon: 'M20 11.5a7.5 7.5 0 01-11 6.6L4.5 19.5l1.3-4A7.5 7.5 0 1120 11.5zM9 11.5h.01M12.5 11.5h.01M16 11.5h.01' },
-  { group: 'Segurança', href: '/adm/seguranca', label: 'Duas etapas', icon: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3M12 15v2' },
+  { group: 'Segurança', href: '/adm/seguranca', label: 'Segurança do acesso', icon: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3M12 15v2' },
   { group: 'Segurança', href: '/adm/atividade', label: 'Atividade da equipe', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
 ];
 
@@ -209,7 +209,7 @@ function appPage(req, res, title, body, { active = '', adm = false } = {}) {
     const last = groups[groups.length - 1];
     if (last && last[0] === n.group) last[1].push(n); else groups.push([n.group, [n]]);
   }
-  return html`${head(title, { bodyClass: 'app', manifest: `/static/app/${adm ? 'adm' : 'painel'}.webmanifest` })}
+  return html`${head(title, { bodyClass: 'app', manifest: adm ? '/adm/app.webmanifest' : '/static/app/painel.webmanifest' })}
 <div class="app-shell${adm ? '' : ' has-tabs'}">
   <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
     <div class="sidebar-top"><a href="/app" aria-label="ClubPay — visão geral">${navBrand()}</a>

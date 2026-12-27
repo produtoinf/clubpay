@@ -165,7 +165,7 @@ function notifyStaff(ticketId, user, subject, body, title, line) {
   changed(user.company_id);
   alertDevices(push.sendToStaff(notification(title, line, `/adm/chamados/${ticketId}`)));
   if (!config.adminEmails.length) return;
-  const link = `${config.baseUrl}/adm/chamados/${ticketId}`;
+  const link = `${config.baseUrl}${require('./admindoor').link(`/adm/chamados/${ticketId}`)}`;
   for (const to of config.adminEmails) {
     mailer.send({
       to, subject: `[Suporte] ${subject}`,

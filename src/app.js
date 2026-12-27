@@ -41,6 +41,10 @@ function createApp() {
   app.get('/sw.js', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'sw.js'), { cacheControl: false, headers: { 'Cache-Control': 'no-cache' } }));
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+  const door = require('./services/admindoor');
+  if (door.status() === 'invalid') console.warn('[ClubPay] ADMIN_PATH ignorado: use de 10 a 60 letras minúsculas, números e hífen, com pelo menos um número.');
+  app.use(door.entrance);
+
   app.use(express.urlencoded({ extended: false, limit: '1mb', parameterLimit: 200 }));
   app.use(sec.loadSession);
   app.use(sec.ensureCsrf);
@@ -51,7 +55,7 @@ function createApp() {
   app.use(require('./routes/public'));
   app.use(require('./routes/customer').router);
   app.use('/app', require('./routes/admin'));
-  app.use('/adm', require('./routes/adm'));
+  app.use('/adm', door.guard(require('./routes/adm')));
 
   app.use((req, res) => res.status(404).send(i18n.page(req, res, views.errorPage(404, 'O endereço acessado não existe.'))));
   // eslint-disable-next-line no-unused-vars

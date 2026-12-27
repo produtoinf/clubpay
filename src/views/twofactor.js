@@ -21,6 +21,15 @@ function challenge(res, { error = null } = {}) {
 <p class="muted small center"><a href="/adm/entrar">Voltar</a></p>`, error && { type: 'error', message: error });
 }
 
+/** Situação do endereço secreto. O endereço em si não aparece na tela: ele fica só no Render. */
+function address() {
+  const st = require('../services/admindoor').status();
+  return html`<section class="card tf-card"><span class="badge ${st === 'on' ? 'badge-ok' : 'badge-warn'}">${st === 'on' ? 'Escondido' : st === 'invalid' ? 'Valor inválido' : 'Aberto'}</span><h2>Endereço do adm</h2>
+  ${st === 'on' ? html`<p>Quem digita <strong>/adm</strong> num aparelho novo vê "página não existe". Para entrar por outro aparelho, use o seu endereço secreto (no Render, em <strong>ADMIN_PATH</strong>).</p>`
+    : html`<p>Hoje qualquer pessoa chega à tela de entrada digitando <strong>/adm</strong>. Para esconder, crie no Render a variável <strong>ADMIN_PATH</strong> com um endereço só seu.</p>
+  <p class="small muted">${st === 'invalid' ? html`<strong>O valor de agora não serve.</strong> ` : ''}Use de 10 a 60 letras minúsculas, números e hífen, com pelo menos um número.</p>`}</section>`;
+}
+
 function page(req, res, { s, codes = null, error = null }) {
   const err = error ? html`<p class="card notice tf-error" role="alert">${error}</p>` : '';
   let body;
@@ -55,7 +64,7 @@ function page(req, res, { s, codes = null, error = null }) {
     <label>Confirme a sua senha do adm<input name="password" type="password" required autocomplete="current-password"></label>
     <button class="btn btn-primary" type="submit">Começar</button></form></section>`;
   }
-  return appPage(req, res, 'Duas etapas', html`${err}${body}`, { active: '/adm/seguranca', adm: true });
+  return appPage(req, res, 'Segurança do acesso', html`${err}${body}${codes ? '' : address()}`, { active: '/adm/seguranca', adm: true });
 }
 
 module.exports = { challenge, page };

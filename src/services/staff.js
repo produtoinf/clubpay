@@ -81,7 +81,7 @@ async function requestAccess(emailIn) {
   const token = sec.randomToken(32);
   db().prepare('DELETE FROM staff_tokens WHERE email = ? OR expires_at < ?').run(email, Date.now());
   db().prepare('INSERT INTO staff_tokens (token_hash, email, expires_at) VALUES (?, ?, ?)').run(sec.sha256(token), email, Date.now() + TOKEN_TTL_MS);
-  const link = `${config.baseUrl}/adm/senha/${token}`;
+  const link = `${config.baseUrl}${require('./admindoor').link(`/adm/senha/${token}`)}`;
   log({ email }, 'auth.access_link', null, null, null);
   const sent = await mailer.send({
     to: email,

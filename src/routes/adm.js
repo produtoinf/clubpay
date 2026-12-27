@@ -3,6 +3,8 @@
  * Área da equipe ClubPay (/adm), com login próprio (separado das contas dos comércios).
  * Só e-mails em ADMIN_EMAILS entram. Tudo o que a equipe faz fica em staff_audit.
  */
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const sec = require('../security');
 const staff = require('../services/staff');
@@ -12,6 +14,7 @@ const live = require('../services/live');
 const followup = require('../services/followup');
 const followupMessages = require('../services/followup-messages');
 const followupViews = require('../views/followup');
+const door = require('../services/admindoor');
 const twofactor = require('../services/twofactor');
 const twofactorViews = require('../views/twofactor');
 const analytics = require('../services/analytics');
@@ -31,6 +34,12 @@ router.use((req, res, next) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   req.staff = staff.loadStaff(req);
   next();
+});
+
+// Atalho instalado no celular: abre pela porta, porque o aplicativo da Tela de Início não herda os cookies do navegador.
+router.get('/app.webmanifest', (req, res) => {
+  const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'app', 'adm.webmanifest'), 'utf8'));
+  res.type('application/manifest+json').send(JSON.stringify(req.staff ? { ...m, start_url: door.link('/adm') } : m));
 });
 
 // ---------------- Entrada (sem login) ----------------

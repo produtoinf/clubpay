@@ -66,6 +66,8 @@ const config = {
   // E-mails (separados por vírgula) das pessoas da equipe ClubPay que entram na área /adm.
   // Precisam ter login no ClubPay com o mesmo e-mail.
   adminEmails: String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  // Endereço secreto da área adm (ex.: equipe-7k2m9x). Com ele, /adm só abre para quem já entrou por lá. Não vai para o código.
+  adminPath: String(env.ADMIN_PATH || '').trim().toLowerCase().replace(/^https?:\/\/[^/]+/, '').replace(/^\/+|\/+$/g, ''),
   // Emergência: e-mail da equipe que perdeu o celular e os códigos de reserva. Desliga as duas etapas dele uma vez só.
   admin2faReset: String(env.ADMIN_2FA_RESET || '').trim().toLowerCase(),
   // Assistente de IA (Workers AI da Cloudflare, cota grátis diária). Sem os dois, o botão de dúvidas não aparece.
