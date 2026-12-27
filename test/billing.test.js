@@ -151,3 +151,9 @@ test('painel vencido redireciona para a Assinatura', async () => {
   assert.match(htmlText, /R\$\s169,90/);
   assert.match(bill.headers.get('content-security-policy'), /form-action 'self' https:\/\/pay\.google\.com https:\/\/checkout\.infinitepay\.io/);
 });
+
+test('planos: valor por mês em destaque, total cobrado por ano e economia', () => {
+  const h = String(require('../src/views/pricing').pricingTable({ cta: () => '' })).replace(/\u00a0/g, ' ');
+  assert.match(h, /equivale a[\s\S]*?R\$ 79,08 por mês[\s\S]*?R\$ 949,00 cobrados por ano[\s\S]*?Economize R\$ 369,80</);
+  assert.match(h, /no plano mensal[\s\S]*?R\$ 109,90 por mês/);
+});
