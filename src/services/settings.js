@@ -38,6 +38,14 @@ function setAssistant({ on, daily }) {
   return write('assistant', { on: Boolean(on), daily: n });
 }
 
+/** E-mail público de contato, mostrado nos termos e na política de privacidade. Vazio até a equipe informar. */
+const contact = () => read('contact').email || '';
+function setContact(email) {
+  const v = String(email || '').trim().toLowerCase();
+  if (v && (v.length > 254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(v))) throw new DomainError('Informe um e-mail válido.');
+  return write('contact', { email: v }).email;
+}
+
 const appleNoticeText = (days) => `Apple Wallet disponível ${days} ${days === 1 ? 'dia' : 'dias'} após o pagamento`;
 
-module.exports = { read, write, appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant };
+module.exports = { read, write, appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant, contact, setContact };

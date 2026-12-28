@@ -103,7 +103,7 @@ function shell({ company, program, logoUrl, o, panel, demo, demoBack, assetBase,
     <p><b>Quem cuida dos dados:</b> <span data-j-name-pv>${company.name}</span>, com a plataforma ClubPay.
       <b>Quais dados:</b> nome, e-mail, aniversário (se você informar) e o histórico de ${o.stamps ? 'selos' : 'pontos'} e resgates.
       <b>Para quê:</b> emitir e atualizar o seu cartão de fidelidade e, só se você aceitar, mandar avisos de presentes e novidades no cartão.
-      <b>Seus direitos (LGPD):</b> você pode pedir acesso, correção ou exclusão dos seus dados ao estabelecimento. Os avisos podem ser desligados a qualquer momento na página do seu cartão.</p>
+      <b>Seus direitos (LGPD):</b> você pode pedir acesso, correção ou exclusão dos seus dados ao estabelecimento. Os avisos podem ser desligados a qualquer momento na página do seu cartão.${demo ? '' : html` <a href="/privacidade" target="_blank" rel="noopener">Ver a política completa da plataforma</a>.`}</p>
   </section>
   <footer class="jn-foot"><span>Cartão digital para Apple Wallet e Google Wallet. Sem aplicativo.</span>${brandFor(assetBase || '/static/')}</footer>
 </div>

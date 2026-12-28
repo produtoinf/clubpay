@@ -20,6 +20,7 @@ const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encer
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
   'followup.saved': 'Registrou follow-up', 'followup.messages': 'Mudou as mensagens do follow-up',
+  'settings.contact': 'Mudou o e-mail público de contato',
   'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
   'auth.first_access': 'Primeiro acesso', 'auth.password_reset': 'Trocou a senha', 'auth.access_link': 'Pediu link de acesso',
@@ -98,6 +99,7 @@ function overview(req, res, { o, a, converted }) {
   ];
   return page(req, res, 'Visão geral', html`
 ${req.staff.twofactor ? '' : html`<p class="card notice small"><strong>Proteja o seu acesso.</strong> Ligue a verificação em duas etapas: além da senha, o adm pede um código do seu celular. <a href="/adm/seguranca">Ligar agora</a></p>`}
+${require('../services/settings').contact() ? '' : html`<p class="card notice small"><strong>Falta o e-mail de contato</strong> na Política de privacidade. <a href="/adm/documentos">Preencher</a></p>`}
 <div class="adm-toolbar">
   <nav class="seg" aria-label="Período">${tab(7, '7 dias')}${tab(30, '30 dias')}${tab(90, '90 dias')}</nav>
   <p class="small muted">${longDay(a.from)} a ${longDay(a.to)} · horário de Brasília</p>
@@ -345,6 +347,19 @@ function wallets(req, res, { notice, status }) {
   </form>
 </section>`, '/adm/carteiras');
 }
+function documents(req, res, { email }) {
+  return page(req, res, 'Termos e privacidade', html`
+<section class="card adm-notice">
+  <div class="row-between"><h2>E-mail de contato</h2>${email ? html`<span class="badge badge-ok">Publicado</span>` : html`<span class="badge badge-warn">Falta preencher</span>`}</div>
+  <p>Aparece nos Termos de uso e na Política de privacidade, para quem quiser falar sobre os próprios dados. <strong>Fica público</strong>: qualquer pessoa pode ver.</p>
+  <form method="post" action="/adm/documentos" class="form">${csrfField(res)}
+    <label>E-mail<input type="email" name="email" maxlength="254" value="${email}" placeholder="contato@suaempresa.com.br" autocomplete="off"></label>
+    <div class="adm-actions"><button class="btn btn-primary" type="submit">Salvar</button></div>
+  </form>
+  <p class="small"><a href="/termos" target="_blank" rel="noopener">Ver Termos de uso</a> · <a href="/privacidade" target="_blank" rel="noopener">Ver Política de privacidade</a></p>
+</section>`, '/adm/documentos');
+}
+
 function activityTable(rows, withCompany = true) {
   return html`<div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">O quê</th>${withCompany ? html`<th scope="col">Empresa</th>` : ''}<th scope="col">Detalhe</th></tr></thead>
     <tbody>${rows.map((a) => html`<tr><td>${fmtDate(a.created_at)}</td><td>${a.staff_email || '—'}</td><td>${ACTIONS[a.action] || a.action}</td>
@@ -359,4 +374,4 @@ function activity(req, res, { rows }) {
 </section>`, '/adm/atividade');
 }
 
-module.exports = { assistant, wallets, login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };
+module.exports = { assistant, documents, wallets, login, access, setPassword, overview, companies, companyDetail, users, tickets, ticket, activity };

@@ -16,6 +16,7 @@ const signupLimiter = sec.rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message
 
 // Assistente de IA: a resposta chega aos poucos, em texto. O final vem depois de um \0: "ok", "ocupado" ou "erro".
 const assistant = require('../services/assistant');
+const legal = require('../views/legal');
 const who = (req) => (req.user ? `u${req.user.id}` : req.ip);
 const iaBurst = sec.rateLimit({ windowMs: 10 * 60 * 1000, max: 15, key: who });
 const iaDay = sec.rateLimit({ windowMs: 24 * 3600 * 1000, max: 60, key: who });
@@ -48,6 +49,9 @@ router.get('/', (req, res) => res.send(i18n.page(req, res, views.landing({ user:
 const legacy = { '/index.html': '/', '/crie-seu-cartao.html': '/crie-seu-cartao', '/pagina-do-cliente.html': '/pagina-do-cliente' };
 for (const [from, to] of Object.entries(legacy)) router.get(from, (req, res) => res.redirect(301, to));
 
+router.get('/termos', (req, res) => res.send(i18n.page(req, res, legal.terms(res, req.user))));
+router.get('/privacidade', (req, res) => res.send(i18n.page(req, res, legal.privacy(res, req.user))));
+
 router.get('/pagina-do-cliente', (req, res) => res.send(String(views.clientDemo())));
 
 router.get('/crie-seu-cartao', (req, res) => res.send(i18n.page(req, res, views.builder({ user: req.user }))));
@@ -68,7 +72,7 @@ router.post('/cadastro', signupLimiter, sec.verifyCsrf, async (req, res, next) =
       companyName: b.company_name, ownerName: b.owner_name, email: b.email, password: b.password, whatsapp: b.whatsapp,
     });
     const user = dbm.get().prepare('SELECT * FROM users WHERE id = ?').get(userId);
-    sec.audit(req, 'company.created', 'company', companyId, { email: user.email }, companyId);
+    sec.audit(req, 'company.created', 'company', companyId, { email: user.email, terms: legal.VERSION }, companyId);
     sec.createSession(res, user, req);
     // Boas-vindas por e-mail: não atrasa nem derruba o cadastro se o envio falhar.
     mailer.sendWelcome(user.email, {
