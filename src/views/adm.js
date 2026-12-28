@@ -20,6 +20,7 @@ const STAFF_LABELS = { open: 'Responder', answered: 'Respondido', closed: 'Encer
 const ROLE = { owner: 'Proprietário', admin: 'Administrador', staff: 'Funcionário' };
 const ACTIONS = {
   'followup.saved': 'Registrou follow-up', 'followup.messages': 'Mudou as mensagens do follow-up',
+  'settings.support_whatsapp': 'Mudou o WhatsApp de suporte',
   'settings.contact': 'Mudou o e-mail público de contato',
   'settings.assistant_on': 'Ligou o assistente de IA', 'settings.assistant_off': 'Desligou o assistente de IA',
   'settings.apple_notice_on': 'Ativou o aviso da Apple Wallet', 'settings.apple_notice_off': 'Desativou o aviso da Apple Wallet',
@@ -347,8 +348,18 @@ function wallets(req, res, { notice, status }) {
   </form>
 </section>`, '/adm/carteiras');
 }
-function documents(req, res, { email }) {
-  return page(req, res, 'Termos e privacidade', html`
+function documents(req, res, { email, wa }) {
+  return page(req, res, 'Contato e termos', html`
+<section class="card adm-notice">
+  <div class="row-between"><h2>WhatsApp de suporte</h2>${wa.number ? html`<span class="badge badge-ok">Aparece para as lojas</span>` : html`<span class="badge">Desligado</span>`}</div>
+  <p>Mostra um botão <strong>Chamar no WhatsApp</strong> na tela Suporte do painel das lojas. Só quem tem conta vê. Para tirar o botão, apague o número e salve.</p>
+  <form method="post" action="/adm/documentos/whatsapp" class="form">${csrfField(res)}
+    <label>Número com DDD<input type="tel" name="number" maxlength="40" inputmode="tel" value="${whatsapp.format(wa.number)}" placeholder="(11) 91234-5678" autocomplete="off"></label>
+    <label>Horário de atendimento (opcional)<input name="hours" maxlength="80" value="${wa.hours}" placeholder="Segunda a sexta, das 9h às 18h"></label>
+    <div class="adm-actions"><button class="btn btn-primary" type="submit">Salvar</button>
+      ${wa.number ? html`<a class="btn btn-ghost" href="${whatsapp.link(wa.number)}" target="_blank" rel="noopener noreferrer">Testar número</a>` : ''}</div>
+  </form>
+</section>
 <section class="card adm-notice">
   <div class="row-between"><h2>E-mail de contato</h2>${email ? html`<span class="badge badge-ok">Publicado</span>` : html`<span class="badge badge-warn">Falta preencher</span>`}</div>
   <p>Aparece nos Termos de uso e na Política de privacidade, para quem quiser falar sobre os próprios dados. <strong>Fica público</strong>: qualquer pessoa pode ver.</p>

@@ -46,6 +46,15 @@ function setContact(email) {
   return write('contact', { email: v }).email;
 }
 
+/** WhatsApp de atendimento, mostrado só dentro do painel das lojas (tela Suporte). Vazio = botão escondido. */
+function supportWhatsapp() {
+  const v = read('support_whatsapp');
+  return { number: v.number || '', hours: v.hours || '' };
+}
+function setSupportWhatsapp({ number, hours }) {
+  return write('support_whatsapp', { number: require('./whatsapp').clean(number), hours: String(hours || '').replace(/\s+/g, ' ').trim().slice(0, 80) });
+}
+
 const appleNoticeText = (days) => `Apple Wallet disponível ${days} ${days === 1 ? 'dia' : 'dias'} após o pagamento`;
 
-module.exports = { read, write, appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant, contact, setContact };
+module.exports = { read, write, appleNotice, setAppleNotice, appleNoticeText, assistant, setAssistant, contact, setContact, supportWhatsapp, setSupportWhatsapp };
