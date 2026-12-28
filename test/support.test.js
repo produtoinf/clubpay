@@ -260,3 +260,20 @@ test('avisos na hora: a tela aberta da equipe e da loja certa é avisada; sem lo
   assert.equal((await lu.get('/app/avisos/vivo')).status, 204, 'limite de conexões por pessoa');
   for (const o of [adm, loja, vizinha, ...extra]) o.stop();
 });
+
+test('WhatsApp de suporte: a equipe define no adm e só as lojas veem, no Suporte', async () => {
+  const equipe = await staffLogin('equipe@clubpay.test'), rosa = await loginOwner(baseUrl, 'rosa@exemplo.com', 'NovaSenha2026');
+  const suporte = async () => (await rosa.get('/app/suporte')).text();
+  assert.match(await suporte(), /Abrir um chamado/);
+  assert.doesNotMatch(await suporte(), /Chamar no WhatsApp/);
+  const save = (number, hours = '') => equipe.post('/adm/documentos/whatsapp', { number, hours }, '/adm/documentos');
+  await save('123');
+  assert.doesNotMatch(await suporte(), /Chamar no WhatsApp/);
+  await save('(11) 91234-5678', 'Seg a sex <b>');
+  const h = await suporte();
+  assert.match(h, /https:\/\/wa\.me\/5511912345678\?text=Ol%C3%A1!%20Sou%20da%20empresa%20Padaria%20Nova/);
+  assert.match(h, /\(11\) 91234-5678 · Seg a sex &lt;b&gt;/);
+  for (const p of ['/', '/entrar', '/termos']) assert.ok(!(await (await fetch(baseUrl + p)).text()).includes('5511912345678'), 'não fica público');
+  await save('');
+  assert.doesNotMatch(await suporte(), /Chamar no WhatsApp/);
+});

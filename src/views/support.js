@@ -3,6 +3,7 @@ const { html, fmtInt, fmtDate } = require('./html');
 const { appPage } = require('./layout');
 const { csrfField, emptyState } = require('./components');
 const push = require('../services/push');
+const whatsapp = require('../services/whatsapp');
 const { STATUS_LABELS, SUBJECT_MAX, BODY_MAX } = require('../services/support');
 
 const BADGE = { open: 'badge-warn', answered: 'badge-ok', closed: 'badge-muted' };
@@ -90,8 +91,17 @@ function deviceBox(res, { area, personId, text }) {
 }
 
 // ---------------- Painel do comércio ----------------
-function ownerList(req, res, { tickets }) {
+function whatsappBox(req, { number, hours }) {
+  if (!number) return '';
+  const text = `Olá! Sou da empresa ${req.user.company.name} e preciso de ajuda com o ClubPay.`;
+  return html`<section class="card wa-sup"><div><h2>Fale com a gente no WhatsApp</h2>
+    <p class="muted">${whatsapp.format(number)}${hours ? html` · ${hours}` : ''}</p></div>
+  <a class="btn btn-primary" href="${whatsapp.link(number)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></section>`;
+}
+
+function ownerList(req, res, { tickets, wa }) {
   return appPage(req, res, 'Suporte', html`
+${whatsappBox(req, wa)}
 ${req.session.readOnly ? '' : deviceBox(res, { area: 'app', personId: req.user.id, text: 'Quando o suporte responder, a notificação chega aqui mesmo com o site fechado.' })}
 <div class="grid-2">
   <section class="card">

@@ -294,11 +294,18 @@ router.post('/assistente', action((req, res) => {
 }));
 
 // Termos e privacidade: e-mail público de contato
-router.get('/documentos', (req, res) => send(res, views.documents(req, res, { email: settings.contact() })));
+router.get('/documentos', (req, res) => send(res, views.documents(req, res, { email: settings.contact(), wa: settings.supportWhatsapp() })));
 router.post('/documentos', action((req, res) => {
   const email = settings.setContact(req.body.email);
   staff.log(req.staff, 'settings.contact', null, null, req);
   res.flash('ok', email ? 'E-mail salvo. Ele já aparece nas duas páginas.' : 'E-mail retirado das páginas.');
+  res.redirect('/adm/documentos');
+}));
+
+router.post('/documentos/whatsapp', action((req, res) => {
+  const v = settings.setSupportWhatsapp({ number: req.body.number, hours: req.body.hours });
+  staff.log(req.staff, 'settings.support_whatsapp', null, null, req);
+  res.flash('ok', v.number ? 'WhatsApp salvo. As lojas já veem o botão em Suporte.' : 'WhatsApp retirado do painel das lojas.');
   res.redirect('/adm/documentos');
 }));
 

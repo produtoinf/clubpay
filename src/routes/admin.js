@@ -304,7 +304,7 @@ router.post('/avisos/aparelho', (req, res) => {
   const ok = push.addDevice('app', who, req.body);
   res.status(ok ? 200 : 400).json({ ok });
 });
-router.get('/suporte', (req, res) => send(res, supportViews.ownerList(req, res, { tickets: support.listForCompany(cid(req)) })));
+router.get('/suporte', (req, res) => send(res, supportViews.ownerList(req, res, { tickets: support.listForCompany(cid(req)), wa: settings.supportWhatsapp() })));
 router.post('/suporte', supportLimiter, action(async (req, res) => {
   const id = support.createTicket(req.user, { subject: req.body.subject, body: req.body.body });
   audit(req, 'support.ticket_opened', 'support_ticket', id);
